@@ -7,6 +7,7 @@ import { LanguagePicker } from "@/components/share/LanguagePicker";
 import { ThemePicker } from "@/components/share/ThemePicker";
 import { ProfileSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
@@ -48,9 +49,7 @@ export default function PassengerProfileScreen() {
       refreshing={profileQuery.isRefetching}
       onRefresh={profileQuery.refetch}
     >
-      <View className="px-4 pt-4 pb-3">
-        <Text className="text-xl font-bold text-text">{t("profile.title")}</Text>
-      </View>
+      <AppHeader title={t("profile.title")} showBack={false} />
 
       {isLoading ? (
         <ProfileSkeleton />

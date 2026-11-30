@@ -13,7 +13,13 @@ type Props = {
 };
 
 /** Page section: a prominent title with an optional trailing action. */
-export function Section({ title, action, onAction, children, className }: Props) {
+export function Section({
+  title,
+  action,
+  onAction,
+  children,
+  className,
+}: Props) {
   return (
     <View className={cn("mt-6", className)}>
       <View className="flex-row items-center justify-between gap-2">
@@ -23,8 +29,14 @@ export function Section({ title, action, onAction, children, className }: Props)
           </Text>
         </View>
         {action ? (
-          <Ripple onPress={onAction} accessibilityLabel={action} className="px-2 py-1 -mr-2">
-            <Text className="text-base-lg font-semibold text-primary">{action}</Text>
+          <Ripple
+            onPress={onAction}
+            accessibilityLabel={action}
+            className="px-2 py-1 -mr-2"
+          >
+            <Text className="text-base-lg font-semibold text-primary">
+              {action}
+            </Text>
           </Ripple>
         ) : null}
       </View>

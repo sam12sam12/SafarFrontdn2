@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
@@ -9,12 +10,14 @@ import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Icon } from "@/components/ui/Icon";
 import { Screen } from "@/components/ui/Screen";
+import { showToast } from "@/components/ui/Toast";
 import { corridorStops } from "@/lib/corridor";
 import { seatAvailability } from "@/lib/db";
 import type { TripStatus } from "@/lib/db/types";
-import { useBookings } from "@/lib/queries/bookingsQueries";
+import { useBookings, useCancelBooking } from "@/lib/queries/bookingsQueries";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useTrip } from "@/lib/queries/tripsQueries";
 import { formatTripDate } from "@/lib/dates";
@@ -31,6 +34,8 @@ export default function TripDetailsScreen() {
   const { data: trip } = tripQuery;
   const { data: driver } = useDriver(trip?.driverId);
   const bookingsQuery = useBookings("passenger");
+  const cancelBooking = useCancelBooking();
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const myBooking = bookingsQuery.data?.find(
     (booking) =>
@@ -137,6 +142,40 @@ export default function TripDetailsScreen() {
             }
             dateText={formatTripDate(trip.date, i18n.language)}
           />
+
+          {myBooking ? (
+            <View className="flex-row gap-2">
+              <AppButton
+                label={t("common.callDriver")}
+                onPress={() =>
+                  showToast("info", t("common.callDriver"), driver?.phone ?? t("common.highwayCaptain"))
+                }
+                variant="secondary"
+                size="sm"
+                icon="phone"
+                iconPosition="left"
+                className="flex-1"
+              />
+              <AppButton
+                label={t("common.shareTrip")}
+                onPress={() => showToast("success", t("common.shareTrip"), t("tracking.shareSuccessSub"))}
+                variant="secondary"
+                size="sm"
+                icon="share"
+                iconPosition="left"
+                className="flex-1"
+              />
+            </View>
+          ) : null}
+
+          {myBooking && status === "scheduled" ? (
+            <AppButton
+              label={t("bookings.cancelBooking")}
+              onPress={() => setCancelOpen(true)}
+              variant="danger"
+              size="sm"
+            />
+          ) : null}
 
           <TripMap
             height={190}
@@ -248,6 +287,23 @@ export default function TripDetailsScreen() {
           </Card>
         </View>
       )}
+
+      {myBooking ? (
+        <ConfirmSheet
+          visible={cancelOpen}
+          onClose={() => setCancelOpen(false)}
+          title={t("bookings.cancelTitle")}
+          message={t("bookings.cancelBody", { code: myBooking.code })}
+          confirmLabel={t("bookings.cancelConfirm")}
+          cancelLabel={t("bookings.cancelKeep")}
+          onConfirm={() => {
+            cancelBooking.mutate(myBooking.id, {
+              onSuccess: () =>
+                showToast("success", t("bookings.cancelledToast"), t("bookings.cancelledToastSub")),
+            });
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

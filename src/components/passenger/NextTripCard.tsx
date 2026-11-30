@@ -6,21 +6,18 @@ import { useCSSVariable } from "uniwind";
 import type { Booking, Driver, Trip } from "@/lib/db/types";
 import { daysUntil, formatTripDate } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
-import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
+import { Ripple } from "../ui/Ripple";
 
 type Props = {
   booking: Booking;
   trip: Trip;
   driver?: Driver;
-  onCall: () => void;
-  onShare: () => void;
-  onOpen?: () => void;
-  onCancel?: () => void;
+  onPress: () => void;
 };
 
-export function NextTripCard({ booking, trip, driver, onCall, onShare, onOpen, onCancel }: Props) {
+export function NextTripCard({ booking, trip, driver, onPress }: Props) {
   const { t, i18n } = useTranslation();
   const [primaryDark, primary, primaryLight, onPrimary] = useCSSVariable([
     "--color-primaryDark",
@@ -33,173 +30,135 @@ export function NextTripCard({ booking, trip, driver, onCall, onShare, onOpen, o
   const seatPosition = booking.seats.includes("01") ? t("common.frontWindow") : t("common.window");
 
   return (
-    <LinearGradient
-      colors={[primaryDark, primary, primaryLight]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      className="rounded-xl p-4 overflow-hidden"
+    <Ripple
+      onPress={onPress}
+      accessibilityLabel={`${t("common.tripDetails")} ${booking.code}`}
+      className="rounded-xl"
       style={{ borderRadius: 20 }}
     >
-      <View className="absolute -right-7 bottom-8 opacity-10">
-        <Icon name="directions-car" size={190} color="#FFFFFF" />
-      </View>
-
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-1.5 rounded-full bg-card/15 border border-card/20 px-2.5 py-1">
-          <View className="w-1.5 h-1.5 rounded-full bg-success" />
-          <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-onPrimary">
-            {t("bookings.nextTrip")}
-          </Text>
+      <LinearGradient
+        colors={[primaryDark, primary, primaryLight]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="p-4"
+      >
+        <View className="absolute -right-7 bottom-8 opacity-10">
+          <Icon name="directions-car" size={190} color="#FFFFFF" />
         </View>
-        <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
-          <Icon name="check-circle" size={11} color="#10B981" />
-          <Text className="text-2xs font-bold text-text">{t("bookings.confirmedPaid")}</Text>
-        </View>
-      </View>
 
-      <View className="flex-row items-start justify-between mt-4">
-        <View className="flex-1">
-          <View className="flex-row items-baseline gap-1">
-            <Text className="text-2xl font-bold text-onPrimary">{trip.departTime}</Text>
-            <Text className="text-xs font-semibold text-onPrimary/70">{trip.departPeriod}</Text>
-          </View>
-          {/* origin city + direction arrow — "Kandahar →" (flips in RTL) */}
-          <View className="flex-row items-center gap-1 mt-0.5">
-            <Text className="text-md font-bold text-onPrimary shrink" numberOfLines={1}>
-              {t(`common.${trip.from.toLowerCase()}`)}
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-1.5 rounded-full bg-card/15 border border-card/20 px-2.5 py-1">
+            <View className="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-onPrimary">
+              {t("bookings.nextTrip")}
             </Text>
-            <Icon name="arrow-forward" size={13} color={onPrimary} />
+          </View>
+          <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+            <Icon name="check-circle" size={11} color="#10B981" />
+            <Text className="text-2xs font-bold text-text">{t("bookings.confirmedPaid")}</Text>
           </View>
         </View>
 
-        <View className="items-center px-2 pt-1">
-          <Text className="text-2xs text-onPrimary/70 mb-1">{trip.duration}</Text>
-          <View className="flex-row items-center">
-            <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
-            <View className="w-9 h-0.5 bg-onPrimary/40" />
-            <Icon name="directions-car" size={12} color={onPrimary} />
-            <View className="w-9 h-0.5 bg-onPrimary/40" />
-            <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
+        <View className="flex-row items-start justify-between mt-4">
+          <View className="flex-1">
+            <View className="flex-row items-baseline gap-1">
+              <Text className="text-2xl font-bold text-onPrimary">{trip.departTime}</Text>
+              <Text className="text-xs font-semibold text-onPrimary/70">{trip.departPeriod}</Text>
+            </View>
+            {/* origin city + direction arrow — "Kandahar →" (flips in RTL) */}
+            <View className="flex-row items-center gap-1 mt-0.5">
+              <Text className="text-md font-bold text-onPrimary shrink" numberOfLines={1}>
+                {t(`common.${trip.from.toLowerCase()}`)}
+              </Text>
+              <Icon name="arrow-forward" size={13} color={onPrimary} />
+            </View>
           </View>
-          <Text className="text-2xs font-semibold text-onPrimary/70 mt-1" numberOfLines={1}>
-            {formatTripDate(trip.date, i18n.language)}
-          </Text>
-        </View>
 
-        <View className="flex-1 items-end">
-          <Text className="text-2xl font-bold text-onPrimary">
-            {to24Hour(trip.arriveTime, trip.arrivePeriod)}
-          </Text>
-          <Text className="text-md font-bold text-onPrimary mt-0.5">
-            {t(`common.${trip.to.toLowerCase()}`)}
-          </Text>
-        </View>
-      </View>
-
-      <View className="flex-row gap-2 mt-4">
-        <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
-            {t("driver.boarding")}
-          </Text>
-          <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-            {t("bookings.gate", { gate: trip.gate ?? "3" })}
-          </Text>
-        </View>
-        <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
-            {t("common.seat")}
-          </Text>
-          <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-            {booking.seats[0]} · {seatPosition}
-          </Text>
-        </View>
-        <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
-            {t("bookings.departsLabel")}
-          </Text>
-          <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-            {t("bookings.inDays", { count: departsIn })}
-          </Text>
-        </View>
-      </View>
-
-      <View className="flex-row items-center gap-2.5 rounded-md bg-primaryDark/40 border border-card/10 px-2.5 py-2.5 mt-2">
-        <Avatar initials={driver?.initials ?? "?"} photo={driver?.photo} size="sm" verified={Boolean(driver)} />
-        <View className="flex-1">
-          <Text className="text-sm font-bold text-onPrimary" numberOfLines={1}>
-            {driver?.name ?? t("common.highwayCaptain")}
-          </Text>
-          <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
-            {(driver?.vehicleModel ?? "Toyota Fielder")} • {trip.vehiclePlate}
-          </Text>
-        </View>
-      </View>
-
-      <View className="flex-row gap-2 mt-2.5">
-        <AppButton
-          label={t("common.callDriver")}
-          onPress={onCall}
-          variant="glass"
-          size="xs"
-          icon="phone"
-          iconPosition="left"
-          className="flex-1"
-        />
-        <AppButton
-          label={t("common.shareTrip")}
-          onPress={onShare}
-          variant="glass"
-          size="xs"
-          icon="share"
-          iconPosition="left"
-          className="flex-1"
-        />
-      </View>
-
-      <View className="h-px bg-card/20 my-3" />
-
-      <View className="flex-row items-center justify-between">
-        <View>
-          <Text className="text-2xs uppercase tracking-[0.9px] text-onPrimary/60">
-            {t("bookings.bookingId")}
-          </Text>
-          <Text className="text-sm font-semibold text-onPrimary mt-0.5">{booking.code}</Text>
-        </View>
-        <View className="items-end">
-          <Text className="text-2xs uppercase tracking-[0.9px] text-onPrimary/60">
-            {t("bookings.totalPaid")}
-          </Text>
-          <View className="flex-row items-baseline gap-1 mt-0.5">
-            <Text className="text-md font-bold text-onPrimary">
-              {booking.amount.toLocaleString("en-US")}
+          <View className="items-center px-2 pt-1">
+            <Text className="text-2xs text-onPrimary/70 mb-1">{trip.duration}</Text>
+            <View className="flex-row items-center">
+              <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
+              <View className="w-9 h-0.5 bg-onPrimary/40" />
+              <Icon name="directions-car" size={12} color={onPrimary} />
+              <View className="w-9 h-0.5 bg-onPrimary/40" />
+              <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
+            </View>
+            <Text className="text-2xs font-semibold text-onPrimary/70 mt-1" numberOfLines={1}>
+              {formatTripDate(trip.date, i18n.language)}
             </Text>
-            <Text className="text-2xs font-semibold text-onPrimary/70">{t("common.afn")}</Text>
+          </View>
+
+          <View className="flex-1 items-end">
+            <Text className="text-2xl font-bold text-onPrimary">
+              {to24Hour(trip.arriveTime, trip.arrivePeriod)}
+            </Text>
+            <Text className="text-md font-bold text-onPrimary mt-0.5">
+              {t(`common.${trip.to.toLowerCase()}`)}
+            </Text>
           </View>
         </View>
-      </View>
 
-      {onOpen ? (
-        <AppButton
-          label={t("common.tripDetails")}
-          onPress={onOpen}
-          variant="white"
-          className="mt-3"
-          icon="arrow-forward"
-          iconPosition="right"
-        />
-      ) : null}
+        <View className="flex-row gap-2 mt-4">
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("driver.boarding")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {t("bookings.gate", { gate: trip.gate ?? "3" })}
+            </Text>
+          </View>
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("common.seat")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {booking.seats[0]} · {seatPosition}
+            </Text>
+          </View>
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("bookings.departsLabel")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {t("bookings.inDays", { count: departsIn })}
+            </Text>
+          </View>
+        </View>
 
-      {onCancel ? (
-        <AppButton
-          label={t("bookings.cancelBooking")}
-          onPress={onCancel}
-          variant="glass"
-          size="xs"
-          icon="cancel"
-          iconPosition="left"
-          className="mt-2 bg-primaryDark/40"
-        />
-      ) : null}
-    </LinearGradient>
+        <View className="flex-row items-center gap-2.5 rounded-md bg-primaryDark/40 border border-card/10 px-2.5 py-2.5 mt-2">
+          <Avatar initials={driver?.initials ?? "?"} photo={driver?.photo} size="sm" verified={Boolean(driver)} />
+          <View className="flex-1">
+            <Text className="text-sm font-bold text-onPrimary" numberOfLines={1}>
+              {driver?.name ?? t("common.highwayCaptain")}
+            </Text>
+            <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
+              {(driver?.vehicleModel ?? "Toyota Fielder")} • {trip.vehiclePlate}
+            </Text>
+          </View>
+        </View>
+
+        <View className="h-px bg-card/20 my-3" />
+
+        <View className="flex-row items-center justify-between">
+          <View>
+            <Text className="text-2xs uppercase tracking-[0.9px] text-onPrimary/60">
+              {t("bookings.bookingId")}
+            </Text>
+            <Text className="text-sm font-semibold text-onPrimary mt-0.5">{booking.code}</Text>
+          </View>
+          <View className="items-end">
+            <Text className="text-2xs uppercase tracking-[0.9px] text-onPrimary/60">
+              {t("bookings.totalPaid")}
+            </Text>
+            <View className="flex-row items-baseline gap-1 mt-0.5">
+              <Text className="text-md font-bold text-onPrimary">
+                {booking.amount.toLocaleString("en-US")}
+              </Text>
+              <Text className="text-2xs font-semibold text-onPrimary/70">{t("common.afn")}</Text>
+            </View>
+          </View>
+        </View>
+      </LinearGradient>
+    </Ripple>
   );
 }
