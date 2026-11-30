@@ -1061,7 +1061,17 @@
     "addDriverSubmit": "+ Add driver",
     "addPhoto": "ADD PHOTO",
     "addPhotoHint": "Passengers see this photo on their ticket",
-    "newTag": "NEW"
+    "newTag": "NEW",
+    "needsDriverCount_one": "{{count}} trip needs a driver",
+    "needsDriverCount_other": "{{count}} trips need a driver",
+    "breakdownTitle": "Breakdown",
+    "nav": {
+      "trips": "Trips",
+      "bookings": "Bookings",
+      "drivers": "Drivers",
+      "stats": "Stats",
+      "profile": "Profile"
+    }
   },
   "editProfile": {
     "title": "Edit Profile",

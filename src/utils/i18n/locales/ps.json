@@ -312,7 +312,9 @@
     "luggageBags_one": "{{count}} بکس",
     "luggageBags_other": "{{count}} بکسونه",
     "note": "د ډرایور لپاره یادښت (اختیاري)",
-    "notePlaceholder": "لکه ۲ لوی بکسونه — مهرباني وکړئ یوه کړکۍ څوکۍ خالي وساتئ"
+    "notePlaceholder": "لکه ۲ لوی بکسونه — مهرباني وکړئ یوه کړکۍ څوکۍ خالي وساتئ",
+    "confirmTitle": "خپل سفر تایید کړئ",
+    "confirmMessage": "{{count}} څوکۍ به د {{amount}} افغانیو په بدل کې بک شي. تر تایید وروسته څوکۍ نشئ بدلولی."
   },
   "confirmed": {
     "header": "د بکینګ تصدیق",
@@ -1059,7 +1061,17 @@
     "addDriverSubmit": "+ ډرایور اضافه کړئ",
     "addPhoto": "عکس اضافه کړئ",
     "addPhotoHint": "مسافر دا عکس پر ټکټ ویني",
-    "newTag": "نوی"
+    "newTag": "نوی",
+    "needsDriverCount_one": "{{count}} سفر ډرایور ته اړتیا لري",
+    "needsDriverCount_other": "{{count}} سفرونه ډرایور ته اړتیا لري",
+    "breakdownTitle": "ویش",
+    "nav": {
+      "trips": "سفرونه",
+      "bookings": "بکینګونه",
+      "drivers": "ډرایوران",
+      "stats": "احصایې",
+      "profile": "پروفایل"
+    }
   },
   "editProfile": {
     "title": "پروفایل سمون",

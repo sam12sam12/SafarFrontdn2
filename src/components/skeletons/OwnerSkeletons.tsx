@@ -35,15 +35,8 @@ export function OwnerTripsSkeleton() {
 export function OwnerBookingsSkeleton() {
   return (
     <View className="px-4 gap-3">
-      <View className="gap-1.5">
-        <Skeleton className="h-5 w-28" />
-        <Skeleton className="h-3 w-48" />
-      </View>
       <Skeleton className="h-11 w-full rounded-base" />
-      <View className="flex-row gap-2.5">
-        <Skeleton className="h-20 flex-1 rounded-lg" />
-        <Skeleton className="h-20 flex-1 rounded-lg" />
-      </View>
+      <Skeleton className="h-37.5 w-full rounded-[18px]" />
       <Skeleton className="h-9 w-full rounded-full" />
       <Skeleton className="h-9 w-full rounded-full" />
       <RowSkeleton />
@@ -74,10 +67,6 @@ export function OwnerDriversSkeleton() {
 export function OwnerStatsSkeleton() {
   return (
     <View className="px-4 gap-3">
-      <View className="gap-1.5">
-        <Skeleton className="h-5 w-28" />
-        <Skeleton className="h-3 w-48" />
-      </View>
       <Skeleton className="h-9 w-full rounded-full" />
       <Skeleton className="h-[160px] w-full rounded-xl" />
       <View className="flex-row gap-2.5">
