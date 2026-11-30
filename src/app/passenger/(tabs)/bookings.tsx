@@ -7,10 +7,9 @@ import { CancelledBookingCard } from "@/components/passenger/CancelledBookingCar
 import { CompletedBookingCard } from "@/components/passenger/CompletedBookingCard";
 import { NextTripCard } from "@/components/passenger/NextTripCard";
 import { BookingsSkeleton } from "@/components/skeletons/PassengerSkeletons";
+import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { Segmented } from "@/components/ui/Segmented";
@@ -168,14 +167,16 @@ export default function PassengerBookingsScreen() {
             <EmptyState icon="check-circle" title={t("bookings.tabCompleted")} message={t("bookings.emptyMessage")} />
           ) : null}
 
-          <Ripple
+          <AppButton
+            label={t("home.checkAvailable")}
             onPress={() => router.push("/passenger")}
-            accessibilityLabel={t("common.allTrips")}
-            className="flex-row items-center justify-center gap-2 rounded-full border border-primaryBorder py-3 mt-1"
-          >
-            <Icon name="search" size={16} color="#1D4ED8" />
-            <Text className="text-base-lg font-bold text-primary">{t("home.checkAvailable")}</Text>
-          </Ripple>
+            variant="outline"
+            size="sm"
+            pill
+            icon="search"
+            iconPosition="left"
+            className="mt-1"
+          />
         </View>
       )}
 

@@ -4,10 +4,10 @@ import { Text, View } from "react-native";
 import type { Booking, Driver, Trip } from "@/lib/db/types";
 import { formatDateWithYear } from "@/lib/dates";
 import { colors } from "@/utils/theme";
+import { AppButton } from "../ui/AppButton";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
-import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
 type Props = {
@@ -70,14 +70,14 @@ export function CancelledBookingCard({ booking, trip, driver, onBookAgain }: Pro
               : t("bookings.noCharge")}
           </Text>
         </View>
-        <Ripple
+        <AppButton
+          label={t("bookings.bookAgain")}
           onPress={onBookAgain}
-          accessibilityLabel={t("bookings.bookAgain")}
-          className="flex-row items-center justify-center gap-1.5 rounded-base bg-primarySoft px-3 py-2"
-        >
-          <Icon name="replay" size={13} color={colors.primary} />
-          <Text className="text-xs font-bold text-primary">{t("bookings.bookAgain")}</Text>
-        </Ripple>
+          variant="ghost"
+          size="xs"
+          icon="replay"
+          iconPosition="left"
+        />
       </View>
     </Card>
   );

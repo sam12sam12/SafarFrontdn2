@@ -2,11 +2,11 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import type { Booking, Driver, Trip } from "@/lib/db/types";
+import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
-import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 import { formatDateWithYear } from "@/lib/dates";
 import { colors } from "@/utils/theme";
@@ -88,30 +88,25 @@ export function CompletedBookingCard({ booking, trip, driver, onRate, onReceipt 
       </View>
 
       <View className="flex-row gap-2 mt-3">
-        <Ripple
+        <AppButton
+          label={t("bookings.receipt")}
           onPress={onReceipt}
-          accessibilityLabel={t("bookings.receipt")}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-base border border-border bg-card py-2.5"
-        >
-          <Icon name="receipt-long" size={14} color={colors.secText} />
-          <Text className="text-sm font-bold text-text">{t("bookings.receipt")}</Text>
-        </Ripple>
-        <Ripple
+          variant="secondary"
+          size="xs"
+          icon="receipt-long"
+          iconPosition="left"
+          className="flex-1"
+        />
+        <AppButton
+          label={booking.rating ? t("bookings.rated", { rating: booking.rating }) : t("bookings.rateTrip")}
           onPress={onRate}
-          accessibilityLabel={t("bookings.rateTrip")}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-base bg-primarySoft py-2.5"
-        >
-          <Icon
-            name={booking.rating ? "star" : "star-border"}
-            size={14}
-            color={colors.warning}
-          />
-          <Text className="text-sm font-bold text-primary">
-            {booking.rating
-              ? t("bookings.rated", { rating: booking.rating })
-              : t("bookings.rateTrip")}
-          </Text>
-        </Ripple>
+          variant="ghost"
+          size="xs"
+          icon={booking.rating ? "star" : "star-border"}
+          iconPosition="left"
+          iconColor={colors.warning}
+          className="flex-1"
+        />
       </View>
     </Card>
   );

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -93,26 +94,29 @@ export default function AboutScreen() {
                   <Text className="text-sm text-onPrimary/70">{t("about.vipParking")}</Text>
                   <Text className="text-sm text-onPrimary/70">{t("about.bootTagging")}</Text>
                 </View>
-                <Ripple
+                <AppButton
+                  label={t("about.onMap")}
                   onPress={() => showToast("info", t("about.mapToast"), t("about.mapToastSub", { city: t(`common.${agency.city.toLowerCase()}`) }))}
-                  accessibilityLabel={`${t("about.onMap")}: ${t(`common.${agency.city.toLowerCase()}`)}`}
-                  className="flex-row items-center gap-1 rounded-full bg-card px-3 py-1.5"
-                >
-                  <Icon name="map" size={13} color={colors.primary} />
-                  <Text className="text-sm font-bold text-primary">{t("about.onMap")}</Text>
-                </Ripple>
+                  variant="white"
+                  size="xs"
+                  pill
+                  icon="map"
+                  iconPosition="left"
+                />
               </View>
             </View>
           ))}
 
-          <Ripple
+          <AppButton
+            label={t("about.hotline")}
             onPress={() => showToast("success", t("about.hotlineToast"), t("about.hotlineToastSub"))}
-            accessibilityLabel={t("support.callOperations")}
-            className="flex-row items-center justify-center gap-2 rounded-full bg-card py-3 mt-1"
-          >
-            <Icon name="phone" size={17} color={colors.primary} />
-            <Text className="text-base-lg font-bold text-primary">{t("about.hotline")}</Text>
-          </Ripple>
+            variant="white"
+            size="sm"
+            pill
+            icon="phone"
+            iconPosition="left"
+            className="mt-1"
+          />
         </Card>
 
         <Card className="gap-3">

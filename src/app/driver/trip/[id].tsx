@@ -75,14 +75,14 @@ export default function DriverTripManifestScreen() {
               variant="secondary"
               icon="phone"
               iconPosition="left"
-              compact
+              size="sm"
               className="flex-1"
               onPress={() => showToast("info", t("driver.dispatch"), "Kandahar desk · 8844")}
             />
             <AppButton
               label={t("driver.directions")}
               icon="navigation"
-              compact
+              size="sm"
               className="flex-[1.45]"
               onPress={() => showToast("success", t("driver.directions"), t("driver.gateToast"))}
             />

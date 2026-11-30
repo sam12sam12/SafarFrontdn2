@@ -2,11 +2,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { AppButton } from "@/components/ui/AppButton";
 import { Icon } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
 import { TripCard } from "@/components/trip/TripCard";
 import type { Driver, Trip } from "@/lib/db/types";
-import { colors } from "@/utils/theme";
 
 /* ------------------------------------------------------------------ hero */
 
@@ -129,14 +128,14 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
         </View>
       </View>
 
-      <Ripple
+      <AppButton
+        label={t("driver.viewSeats")}
         onPress={onPress}
-        accessibilityLabel={t("driver.viewSeats")}
-        className="bg-card rounded-md py-3 mt-3 flex-row items-center justify-center gap-1.5"
-      >
-        <Text className="text-md font-bold text-primary">{t("driver.viewSeats")}</Text>
-        <Icon name="arrow-forward" size={17} color={colors.primary} />
-      </Ripple>
+        variant="white"
+        className="mt-3"
+        icon="arrow-forward"
+        iconPosition="right"
+      />
     </LinearGradient>
   );
 }

@@ -91,14 +91,15 @@ export default function ManageTripScreen() {
             {formatTripDate(trip.date, i18n.language)} · {trip.service === "vip" ? t("owner.serviceVip") : t("owner.bookingFilterShared")}
           </Text>
         </View>
-        <Ripple
+        <AppButton
+          label={t("owner.edit")}
           onPress={() => showToast("info", t("owner.edit"), t("owner.mockDisclaimer"))}
-          accessibilityLabel={t("owner.edit")}
-          className="flex-row items-center gap-1 rounded-full border border-primaryBorder px-3 py-1.5"
-        >
-          <Icon name="edit" size={14} color={colors.primary} />
-          <Text className="text-sm font-semibold text-primary">{t("owner.edit")}</Text>
-        </Ripple>
+          variant="outline"
+          size="xs"
+          pill
+          icon="edit"
+          iconPosition="left"
+        />
       </View>
 
       <View className="px-4 gap-3">

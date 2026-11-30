@@ -7,19 +7,37 @@ import { Icon, type IconName } from "./Icon";
 import { Ripple } from "./Ripple";
 import { colors } from "@/utils/theme";
 
-type Variant = "primary" | "secondary" | "outline" | "danger" | "ghost" | "dark";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "danger"
+  | "warning"
+  | "ghost"
+  | "dark"
+  | "text"
+  | "white"
+  | "glass";
+
+type Size = "xs" | "sm" | "md";
 
 type Props = {
   label: string;
   onPress?: () => void;
   variant?: Variant;
+  size?: Size;
+  /** fully rounded chip/pill shape instead of the default rounded-base corners */
+  pill?: boolean;
   icon?: IconName;
   iconPosition?: "left" | "right";
+  /** overrides the variant's default icon color — e.g. keeping a rating star amber */
+  iconColor?: string;
+  /** stacks the icon above the label instead of beside it — for icon-tile action rows */
+  direction?: "row" | "column";
   loading?: boolean;
   disabled?: boolean;
   className?: string;
   textClassName?: string;
-  compact?: boolean;
 };
 
 const SHELL: Record<Variant, string> = {
@@ -27,8 +45,14 @@ const SHELL: Record<Variant, string> = {
   secondary: "bg-card border border-border",
   outline: "bg-transparent border border-primaryBorder",
   danger: "bg-transparent border border-error/40",
+  warning: "bg-transparent border border-warning/40",
   ghost: "bg-primarySoft",
   dark: "bg-text",
+  text: "bg-transparent",
+  /** solid surface for a CTA sitting on top of a primary-colored hero/gradient */
+  white: "bg-card",
+  /** translucent surface for a CTA sitting on top of a primary-colored hero/gradient */
+  glass: "bg-card/15 border border-card/20",
 };
 
 const TEXT: Record<Variant, string> = {
@@ -36,21 +60,34 @@ const TEXT: Record<Variant, string> = {
   secondary: "text-text",
   outline: "text-primary",
   danger: "text-error",
+  warning: "text-warning",
   ghost: "text-primary",
   dark: "text-onPrimary",
+  text: "text-primary",
+  white: "text-primary",
+  glass: "text-onPrimary",
+};
+
+const SIZE: Record<Size, { shell: string; text: string; icon: number; gap: string }> = {
+  xs: { shell: "px-3 py-1.5", text: "text-sm", icon: 13, gap: "gap-1" },
+  sm: { shell: "px-4 py-2.5", text: "text-base-lg", icon: 16, gap: "gap-1.5" },
+  md: { shell: "px-5 py-3.5", text: "text-md", icon: 18, gap: "gap-2" },
 };
 
 export function AppButton({
   label,
   onPress,
   variant = "primary",
+  size = "md",
+  pill,
   icon,
   iconPosition = "right",
+  iconColor: iconColorOverride,
+  direction = "row",
   loading,
   disabled,
   className,
   textClassName,
-  compact,
 }: Props) {
   const [primaryLight, primary, onPrimary, primarySoft] = useCSSVariable([
     "--color-primaryLight",
@@ -60,39 +97,40 @@ export function AppButton({
   ]) as string[];
 
   const iconColor =
-    variant === "primary" || variant === "dark"
+    iconColorOverride ??
+    (variant === "primary" || variant === "dark"
       ? onPrimary
-      : variant === "danger"
-        ? colors.error
-        : primary;
+      : variant === "glass"
+        ? colors.onPrimary
+        : variant === "danger"
+          ? colors.error
+          : variant === "warning"
+            ? colors.warning
+            : primary);
+
+  const { shell, text, icon: iconSize, gap } = SIZE[size];
 
   const content = (
     <View
       className={cn(
-        "flex-row items-center justify-center gap-2",
-        compact ? "px-4 py-2.5" : "px-5 py-3.5",
+        direction === "column" ? "flex-col" : "flex-row",
+        "items-center justify-center",
+        gap,
+        shell,
       )}
     >
       {loading ? (
         <ActivityIndicator size="small" color={iconColor} />
+      ) : direction === "column" ? (
+        <>
+          {icon && <Icon name={icon} size={iconSize} color={iconColor} />}
+          <Text className={cn("font-bold", text, TEXT[variant], textClassName)}>{label}</Text>
+        </>
       ) : (
         <>
-          {icon && iconPosition === "left" && (
-            <Icon name={icon} size={compact ? 16 : 18} color={iconColor} />
-          )}
-          <Text
-            className={cn(
-              "font-bold",
-              compact ? "text-base-lg" : "text-md",
-              TEXT[variant],
-              textClassName,
-            )}
-          >
-            {label}
-          </Text>
-          {icon && iconPosition === "right" && (
-            <Icon name={icon} size={compact ? 16 : 18} color={iconColor} />
-          )}
+          {icon && iconPosition === "left" && <Icon name={icon} size={iconSize} color={iconColor} />}
+          <Text className={cn("font-bold", text, TEXT[variant], textClassName)}>{label}</Text>
+          {icon && iconPosition === "right" && <Icon name={icon} size={iconSize} color={iconColor} />}
         </>
       )}
     </View>
@@ -104,7 +142,7 @@ export function AppButton({
       disabled={disabled || loading}
       accessibilityLabel={label}
       className={cn(
-        "rounded-base",
+        pill ? "rounded-full" : "rounded-base",
         SHELL[variant],
         variant === "primary" && "shadow-button shadow-buttonShadow",
         disabled && "opacity-50",
@@ -116,7 +154,7 @@ export function AppButton({
           colors={[primaryLight, primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ borderRadius: 13, backgroundColor: primarySoft }}
+          style={{ borderRadius: pill ? 999 : 13, backgroundColor: primarySoft }}
         >
           {content}
         </LinearGradient>

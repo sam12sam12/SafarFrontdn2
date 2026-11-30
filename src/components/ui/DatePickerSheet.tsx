@@ -1,11 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Text } from "react-native";
 
 import { colors } from "@/utils/theme";
+import { AppButton } from "./AppButton";
 import { BottomSheet } from "./BottomSheet";
 import { CalendarMonth } from "./CalendarMonth";
-import { Icon } from "./Icon";
-import { Ripple } from "./Ripple";
 
 type Props = {
   visible: boolean;
@@ -37,19 +35,19 @@ export function DatePickerSheet({
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title ?? t("common.selectDate")}>
       {onClear ? (
-        <Ripple
+        <AppButton
+          label={clearLabel ?? t("common.reset")}
           onPress={() => {
             onClear();
             onClose();
           }}
-          accessibilityLabel={clearLabel ?? t("common.reset")}
-          className="flex-row items-center gap-2 rounded-base border border-border bg-card px-4 py-3 mb-3"
-        >
-          <Icon name="event-busy" size={18} color={colors.secText} />
-          <Text className="flex-1 text-base-lg font-semibold text-text">
-            {clearLabel ?? t("common.reset")}
-          </Text>
-        </Ripple>
+          variant="secondary"
+          size="sm"
+          icon="event-busy"
+          iconPosition="left"
+          iconColor={colors.secText}
+          className="mb-3"
+        />
       ) : null}
       <CalendarMonth
         value={value}

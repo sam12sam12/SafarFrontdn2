@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -50,17 +51,18 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
       subtitle={unread > 0 ? t("notifications.unread", { count: unread }) : undefined}
       right={
         unread > 0 ? (
-          <Ripple
+          <AppButton
+            label={t("notifications.markAllRead")}
             onPress={() => {
               markAll.mutate();
               showToast("success", t("notifications.allReadToast"), t("notifications.allReadToastBody"));
             }}
-            accessibilityLabel={t("notifications.markAllRead")}
-            className="flex-row items-center gap-1.5 rounded-full bg-primarySoft px-3 py-1.5"
-          >
-            <Icon name="done-all" size={14} color={colors.primary} />
-            <Text className="text-sm font-bold text-primary">{t("notifications.markAllRead")}</Text>
-          </Ripple>
+            variant="ghost"
+            size="xs"
+            pill
+            icon="done-all"
+            iconPosition="left"
+          />
         ) : null
       }
     />

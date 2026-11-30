@@ -24,7 +24,7 @@ export function EmptyState({ icon = "inbox", title, message, actionLabel, onActi
         <Text className="text-base text-secText text-center mt-1.5 leading-5">{message}</Text>
       ) : null}
       {actionLabel && onAction ? (
-        <AppButton label={actionLabel} onPress={onAction} className="mt-5 px-6" compact />
+        <AppButton label={actionLabel} onPress={onAction} className="mt-5 px-6" size="sm" />
       ) : null}
     </View>
   );

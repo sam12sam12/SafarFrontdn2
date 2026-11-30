@@ -68,14 +68,15 @@ export default function OwnerDriverProfileScreen() {
           <Icon name="arrow-back" size={19} color={colors.text} />
         </Ripple>
         <Text className="text-xl font-bold text-text flex-1">{t("seats.driver")}</Text>
-        <Ripple
+        <AppButton
+          label={t("owner.edit")}
           onPress={() => showToast("info", t("owner.edit"), t("owner.mockDisclaimer"))}
-          accessibilityLabel={t("owner.edit")}
-          className="flex-row items-center gap-1 rounded-full border border-primaryBorder px-3 py-1.5"
-        >
-          <Icon name="edit" size={14} color={colors.primary} />
-          <Text className="text-sm font-semibold text-primary">{t("owner.edit")}</Text>
-        </Ripple>
+          variant="outline"
+          size="xs"
+          pill
+          icon="edit"
+          iconPosition="left"
+        />
       </View>
 
       <View className="px-4 gap-3">
@@ -120,15 +121,16 @@ export default function OwnerDriverProfileScreen() {
               { icon: "sms" as const, label: t("owner.message"), onPress: () => showToast("success", t("owner.smsSent"), driver.phone) },
               { icon: "add" as const, label: t("owner.giveTrip"), onPress: () => router.push("/owner/schedule") },
             ].map((action) => (
-              <Ripple
+              <AppButton
                 key={action.label}
+                label={action.label}
                 onPress={action.onPress}
-                accessibilityLabel={action.label}
-                className="flex-1 items-center gap-1 rounded-base bg-onPrimary/15 py-2.5"
-              >
-                <Icon name={action.icon} size={18} color={colors.onPrimary} />
-                <Text className="text-2xs font-semibold text-onPrimary">{action.label}</Text>
-              </Ripple>
+                variant="glass"
+                size="xs"
+                direction="column"
+                icon={action.icon}
+                className="flex-1 bg-onPrimary/15 border-0"
+              />
             ))}
           </View>
         </View>
@@ -301,15 +303,13 @@ export default function OwnerDriverProfileScreen() {
               <Badge label={row.badge} tone={row.tone} compact />
             </View>
           ))}
-          <Ripple
-            onPress={() =>
-              showToast("info", t("owner.remindRenew"), driver.phone)
-            }
-            accessibilityLabel={t("owner.remindRenew")}
-            className="rounded-base border border-warning/50 py-2.5 items-center mt-2"
-          >
-            <Text className="text-base-lg font-semibold text-warning">{t("owner.remindRenew")}</Text>
-          </Ripple>
+          <AppButton
+            label={t("owner.remindRenew")}
+            onPress={() => showToast("info", t("owner.remindRenew"), driver.phone)}
+            variant="warning"
+            size="sm"
+            className="mt-2"
+          />
         </Card>
 
         {driver.review ? (

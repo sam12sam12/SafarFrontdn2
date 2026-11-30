@@ -5,11 +5,11 @@ import type { Driver, Trip } from "@/lib/db/types";
 import { formatRelativeDay } from "@/lib/dates";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
+import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
-import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
 export type TripCardVariant = "passenger" | "driver" | "owner";
@@ -187,27 +187,14 @@ export function TripCard({
             </View>
           </View>
 
-          <Ripple
+          <AppButton
+            label={actionLabel}
             onPress={needsDriver ? (onAssign ?? primaryAction) : primaryAction}
             disabled={actionDisabled}
-            accessibilityLabel={actionLabel}
-            className={cn(
-              "flex-row items-center gap-1.5 rounded-full px-4 py-2.5",
-              actionDisabled ? "bg-disable" : "bg-primary shadow-button shadow-buttonShadow",
-            )}
-          >
-            <Text
-              className={cn(
-                "text-base-lg font-bold",
-                actionDisabled ? "text-muted" : "text-onPrimary",
-              )}
-            >
-              {actionLabel}
-            </Text>
-            {actionDisabled ? null : (
-              <Icon name="chevron-right" size={16} color={colors.onPrimary} />
-            )}
-          </Ripple>
+            size="sm"
+            pill
+            icon="chevron-right"
+          />
         </View>
       </Pressable>
     </Card>

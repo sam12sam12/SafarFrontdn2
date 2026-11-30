@@ -14,6 +14,7 @@ import {
   type StatusFilter,
 } from "@/components/owner/OwnerTripFilterSheets";
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
+import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { DatePickerSheet } from "@/components/ui/DatePickerSheet";
 import { Field } from "@/components/ui/Field";
@@ -159,14 +160,13 @@ export default function OwnerTripsScreen() {
       }}
       footer={
         <View className="items-center py-3">
-          <Ripple
+          <AppButton
+            label={t("owner.scheduleTripCta")}
             onPress={() => router.push("/owner/schedule")}
-            accessibilityLabel={t("owner.scheduleTripCta")}
-            className="flex-row items-center gap-2 rounded-full bg-primary px-5 py-3 shadow-button shadow-buttonShadow"
-          >
-            <Icon name="add" size={19} color={colors.onPrimary} />
-            <Text className="text-md font-bold text-onPrimary">{t("owner.scheduleTripCta")}</Text>
-          </Ripple>
+            pill
+            icon="add"
+            iconPosition="left"
+          />
         </View>
       }
     >

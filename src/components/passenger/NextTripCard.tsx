@@ -6,9 +6,9 @@ import { useCSSVariable } from "uniwind";
 import type { Booking, Driver, Trip } from "@/lib/db/types";
 import { daysUntil, formatTripDate } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
+import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
-import { Ripple } from "../ui/Ripple";
 
 type Props = {
   booking: Booking;
@@ -136,22 +136,24 @@ export function NextTripCard({ booking, trip, driver, onCall, onShare, onOpen, o
       </View>
 
       <View className="flex-row gap-2 mt-2.5">
-        <Ripple
+        <AppButton
+          label={t("common.callDriver")}
           onPress={onCall}
-          accessibilityLabel={t("common.callDriver")}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md bg-card/15 border border-card/20 py-2.5"
-        >
-          <Icon name="phone" size={13} color={onPrimary} />
-          <Text className="text-xs font-bold text-onPrimary">{t("common.callDriver")}</Text>
-        </Ripple>
-        <Ripple
+          variant="glass"
+          size="xs"
+          icon="phone"
+          iconPosition="left"
+          className="flex-1"
+        />
+        <AppButton
+          label={t("common.shareTrip")}
           onPress={onShare}
-          accessibilityLabel={t("common.shareTrip")}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-md bg-card/15 border border-card/20 py-2.5"
-        >
-          <Icon name="share" size={13} color={onPrimary} />
-          <Text className="text-xs font-bold text-onPrimary">{t("common.shareTrip")}</Text>
-        </Ripple>
+          variant="glass"
+          size="xs"
+          icon="share"
+          iconPosition="left"
+          className="flex-1"
+        />
       </View>
 
       <View className="h-px bg-card/20 my-3" />
@@ -177,25 +179,26 @@ export function NextTripCard({ booking, trip, driver, onCall, onShare, onOpen, o
       </View>
 
       {onOpen ? (
-        <Ripple
+        <AppButton
+          label={t("common.tripDetails")}
           onPress={onOpen}
-          accessibilityLabel={t("common.tripDetails")}
-          className="bg-card rounded-md py-3 mt-3 flex-row items-center justify-center gap-1.5"
-        >
-          <Text className="text-md font-bold text-primary">{t("common.tripDetails")}</Text>
-          <Icon name="arrow-forward" size={17} color={primary} />
-        </Ripple>
+          variant="white"
+          className="mt-3"
+          icon="arrow-forward"
+          iconPosition="right"
+        />
       ) : null}
 
       {onCancel ? (
-        <Ripple
+        <AppButton
+          label={t("bookings.cancelBooking")}
           onPress={onCancel}
-          accessibilityLabel={t("bookings.cancelBooking")}
-          className="mt-2 flex-row items-center justify-center gap-1.5 rounded-md border border-card/20 bg-primaryDark/40 py-2.5"
-        >
-          <Icon name="cancel" size={13} color={onPrimary} />
-          <Text className="text-xs font-bold text-onPrimary">{t("bookings.cancelBooking")}</Text>
-        </Ripple>
+          variant="glass"
+          size="xs"
+          icon="cancel"
+          iconPosition="left"
+          className="mt-2 bg-primaryDark/40"
+        />
       ) : null}
     </LinearGradient>
   );

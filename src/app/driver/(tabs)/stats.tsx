@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { DriverStatsSkeleton } from "@/components/skeletons/DriverSkeletons";
+import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
@@ -51,14 +52,15 @@ export default function DriverStatsScreen() {
             </Text>
             <Text className="text-2xl font-bold text-text mt-1">{t("driver.statsTitle")}</Text>
           </View>
-          <Ripple
+          <AppButton
+            label={t("driver.statement")}
             onPress={() => showToast("info", t("driver.statement"), t("driver.statementBody"))}
-            accessibilityLabel={t("driver.statement")}
-            className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2"
-          >
-            <Icon name="receipt-long" size={15} color={colors.primary} />
-            <Text className="text-xs font-semibold text-text">{t("driver.statement")}</Text>
-          </Ripple>
+            variant="secondary"
+            size="xs"
+            pill
+            icon="receipt-long"
+            iconPosition="left"
+          />
         </View>
 
         <Segmented

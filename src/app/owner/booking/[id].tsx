@@ -103,15 +103,13 @@ export default function OwnerBookingDetailsScreen() {
               />
             </>
           ) : (
-            <Ripple
+            <AppButton
+              label={t("owner.messagePassenger")}
               onPress={() =>
                 showToast("success", t("owner.smsSent"), t("owner.smsSentSub", { phone: booking.phone }))
               }
-              accessibilityLabel={t("owner.messagePassenger")}
-              className="flex-1 rounded-base bg-primary py-3.5 items-center shadow-button shadow-buttonShadow"
-            >
-              <Text className="text-md font-bold text-onPrimary">{t("owner.messagePassenger")}</Text>
-            </Ripple>
+              className="flex-1"
+            />
           )}
         </View>
       }
@@ -161,24 +159,26 @@ export default function OwnerBookingDetailsScreen() {
             </View>
           </View>
           <View className="flex-row gap-2">
-            <Ripple
+            <AppButton
+              label={t("owner.call")}
               onPress={() => showToast("info", t("owner.calling"), booking.phone)}
-              accessibilityLabel={t("owner.call")}
-              className="flex-1 flex-row items-center justify-center gap-2 rounded-base bg-primarySoft py-2.5"
-            >
-              <Icon name="phone" size={17} color={colors.primary} />
-              <Text className="text-base-lg font-semibold text-primary">{t("owner.call")}</Text>
-            </Ripple>
-            <Ripple
+              variant="ghost"
+              size="sm"
+              icon="phone"
+              iconPosition="left"
+              className="flex-1"
+            />
+            <AppButton
+              label={t("owner.sms")}
               onPress={() =>
                 showToast("success", t("owner.smsSent"), t("owner.smsSentSub", { phone: booking.phone }))
               }
-              accessibilityLabel={t("owner.sms")}
-              className="flex-1 flex-row items-center justify-center gap-2 rounded-base bg-primarySoft py-2.5"
-            >
-              <Icon name="sms" size={17} color={colors.primary} />
-              <Text className="text-base-lg font-semibold text-primary">{t("owner.sms")}</Text>
-            </Ripple>
+              variant="ghost"
+              size="sm"
+              icon="sms"
+              iconPosition="left"
+              className="flex-1"
+            />
           </View>
         </Card>
 

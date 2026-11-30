@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
+import { AppButton } from "./AppButton";
 import { BottomSheet } from "./BottomSheet";
 import { Icon, type IconName } from "./Icon";
 import { Ripple } from "./Ripple";
@@ -75,17 +76,19 @@ export function SelectMenuSheet<T extends string>({
         })}
 
         {canClear ? (
-          <Ripple
+          <AppButton
+            label={t("common.clearFilter")}
             onPress={() => {
               onSelect(clearTo);
               onClose();
             }}
-            accessibilityLabel={t("common.clearFilter")}
-            className="flex-row items-center justify-center gap-2 py-3 mt-1"
-          >
-            <Icon name="restart-alt" size={16} color={colors.error} />
-            <Text className="text-base-lg font-semibold text-error">{t("common.clearFilter")}</Text>
-          </Ripple>
+            variant="text"
+            icon="restart-alt"
+            iconPosition="left"
+            iconColor={colors.error}
+            textClassName="text-error"
+            className="mt-1"
+          />
         ) : null}
       </View>
     </BottomSheet>

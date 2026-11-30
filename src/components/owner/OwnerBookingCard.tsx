@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import type { Booking, Trip } from "@/lib/db/types";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
+import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
@@ -103,24 +104,22 @@ export function OwnerBookingCard({
 
           {booking.status === "new" ? (
             <View className="flex-row gap-2">
-              <Ripple
+              <AppButton
+                label={t("owner.decline")}
                 onPress={onDecline}
                 disabled={busy}
-                accessibilityLabel={`${t("owner.decline")} ${booking.code}`}
-                className="rounded-full border border-border px-4 py-2 bg-card"
-              >
-                <Text className="text-base-lg font-semibold text-secText">{t("owner.decline")}</Text>
-              </Ripple>
-              <Ripple
+                variant="secondary"
+                size="sm"
+                pill
+                textClassName="text-secText"
+              />
+              <AppButton
+                label={t("owner.acceptBooking")}
                 onPress={onAccept}
                 disabled={busy}
-                accessibilityLabel={`${t("owner.acceptBooking")} ${booking.code}`}
-                className="rounded-full bg-primary px-4 py-2 shadow-button shadow-buttonShadow"
-              >
-                <Text className="text-base-lg font-bold text-onPrimary">
-                  {t("owner.acceptBooking")}
-                </Text>
-              </Ripple>
+                size="sm"
+                pill
+              />
             </View>
           ) : (
             <Badge

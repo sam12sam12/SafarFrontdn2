@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -100,14 +101,14 @@ export default function OwnerDriversScreen() {
       }}
       footer={
         <View className="items-end px-4 py-3">
-          <Ripple
+          <AppButton
+            label={t("owner.addDriverCta")}
             onPress={() => router.push("/owner/add-driver")}
-            accessibilityLabel={t("owner.addDriverCta")}
-            className="flex-row items-center gap-1.5 rounded-full bg-primary px-4 py-3 shadow-button shadow-buttonShadow"
-          >
-            <Icon name="add" size={18} color={colors.onPrimary} />
-            <Text className="text-base-lg font-bold text-onPrimary">{t("owner.addDriverCta")}</Text>
-          </Ripple>
+            size="sm"
+            pill
+            icon="add"
+            iconPosition="left"
+          />
         </View>
       }
     >

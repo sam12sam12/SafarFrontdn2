@@ -118,14 +118,16 @@ export function WhenFilterSheet({ visible, onClose, value, onApply }: Props) {
       <AppButton label={t("common.apply")} icon="check" iconPosition="left" className="mt-4" onPress={apply} />
 
       {dirty ? (
-        <Ripple
+        <AppButton
+          label={t("common.clearFilter")}
           onPress={clearAll}
-          accessibilityLabel={t("common.clearFilter")}
-          className="flex-row items-center justify-center gap-2 py-3 mt-1"
-        >
-          <Icon name="restart-alt" size={16} color={colors.error} />
-          <Text className="text-base-lg font-semibold text-error">{t("common.clearFilter")}</Text>
-        </Ripple>
+          variant="text"
+          icon="restart-alt"
+          iconPosition="left"
+          iconColor={colors.error}
+          textClassName="text-error"
+          className="mt-1"
+        />
       ) : null}
     </BottomSheet>
   );
