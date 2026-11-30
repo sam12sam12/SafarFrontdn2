@@ -1,16 +1,16 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
-import { useCSSVariable } from "uniwind";
+import { Text, TextInput, View } from "react-native";
 
 import { BookedSeatCard } from "@/components/passenger/BookedSeatCard";
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
 import { PaymentSkeleton } from "@/components/skeletons/PassengerSkeletons";
+import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Field } from "@/components/ui/Field";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
@@ -96,12 +96,9 @@ export default function PaymentsScreen() {
       ? t("payment.luggageNone")
       : t("payment.luggageBags", { count: Number(luggage) });
 
-  const [primaryLight, onPrimary] = useCSSVariable([
-    "--color-primaryLight",
-    "--color-onPrimary",
-  ]) as string[];
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
-  const submit = async () => {
+  const requestConfirm = () => {
     if (!trip || selectedSeats.length === 0) return;
     if (!payment) {
       showToast("warning", t("payment.selectMethod"), t("payment.selectMethodSub"));
@@ -111,6 +108,12 @@ export default function PaymentsScreen() {
       showToast("error", t("payment.passengerDetails"), t("payment.fullName"));
       return;
     }
+    setConfirmVisible(true);
+  };
+
+  const submit = async () => {
+    if (!trip || !payment) return;
+    setConfirmVisible(false);
 
     showLoading(payment === "hesabpay" ? "Authorizing HesabPay…" : "Reserving seats…");
     try {
@@ -160,31 +163,13 @@ export default function PaymentsScreen() {
               </View>
             </View>
 
-            <Ripple
-              onPress={submit}
+            <AppButton
+              label={t("payment.confirm")}
+              onPress={requestConfirm}
+              loading={createBooking.isPending}
               disabled={createBooking.isPending}
-              accessibilityLabel={t("payment.pay", { amount: total.toLocaleString("en-US") })}
-              className="mt-3 rounded-full overflow-hidden shadow-button shadow-buttonShadow"
-            >
-              <LinearGradient
-                colors={[primaryLight, "#1D4ED8"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{ paddingVertical: 16, paddingHorizontal: 18 }}
-              >
-                <View className="flex-row items-center justify-center gap-2">
-                  {createBooking.isPending ? (
-                    <ActivityIndicator size="small" color={onPrimary} />
-                  ) : (
-                    <Icon name="shield" size={20} color={onPrimary} />
-                  )}
-                  <Text className="text-lg font-bold text-onPrimary">
-                    {t("payment.pay", { amount: total.toLocaleString("en-US") })}
-                  </Text>
-                  <Icon name="arrow-forward" size={20} color={onPrimary} />
-                </View>
-              </LinearGradient>
-            </Ripple>
+              className="mt-3"
+            />
           </View>
         ) : null
       }
@@ -328,6 +313,18 @@ export default function PaymentsScreen() {
         options={LUGGAGE_OPTIONS}
         value={luggage}
         onSelect={setLuggage}
+      />
+
+      <ConfirmationModal
+        visible={confirmVisible}
+        title={t("payment.confirmTitle")}
+        description={t("payment.confirmMessage", {
+          count: selectedSeats.length,
+          amount: total.toLocaleString("en-US"),
+        })}
+        confirmLabel={t("payment.confirm")}
+        onConfirm={submit}
+        onCancel={() => setConfirmVisible(false)}
       />
     </Screen>
   );
