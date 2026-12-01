@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { db, respond, wait } from "@/lib/db";
 import type { DriverStats, OwnerStats } from "@/lib/db/types";
+import { DEMO_TODAY } from "@/lib/dates";
 import { initialsOf } from "@/lib/format";
 import { queryKeys } from "./queryKeys";
 
@@ -18,8 +19,8 @@ const RANGE_SCALE: Record<StatsRange, number> = {
 
 const RANGE_LABEL: Record<StatsRange, string> = {
   week: "this week",
-  month: "November",
-  year: "2026",
+  month: new Date(DEMO_TODAY).toLocaleString("en-US", { month: "long" }),
+  year: DEMO_TODAY.slice(0, 4),
 };
 
 const scale = (value: number, factor: number) => Math.round(value * factor);

@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { DriverProfileSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { DriverAvatar } from "@/components/driver/DriverAvatar";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -25,9 +26,32 @@ export default function DriverProfileScreen() {
   const { data: driver, isLoading } = driverQuery;
   const setRole = useSessionStore((state) => state.setRole);
 
+  const header = (
+    <AppHeader
+      title={t("driver.profile")}
+      subtitle={t("driver.portal")}
+      showBack={false}
+      right={
+        <View className="flex-row gap-1">
+          <HeaderIcon
+            icon="qr-code-2"
+            accessibilityLabel={t("driver.qr")}
+            onPress={() => showToast("info", t("driver.qr"), t("driver.qrBody"))}
+          />
+          <HeaderIcon
+            icon="settings"
+            accessibilityLabel={t("driver.settings")}
+            onPress={() => showToast("info", t("driver.settings"), t("driver.settingsBody"))}
+          />
+        </View>
+      }
+    />
+  );
+
   if (isLoading || !driver) {
     return (
       <Screen contentClassName="pb-8">
+        {header}
         <DriverProfileSkeleton />
       </Screen>
     );
@@ -41,29 +65,10 @@ export default function DriverProfileScreen() {
       refreshing={driverQuery.isRefetching}
       onRefresh={() => driverQuery.refetch()}
     >
-      <View className="px-4">
-        <View className="flex-row items-start justify-between mt-4">
-          <View>
-            <Text className="text-2xs font-bold uppercase tracking-[1.1px] text-muted">
-              {t("driver.portal")}
-            </Text>
-            <Text className="text-2xl font-bold text-text mt-1">{t("driver.profile")}</Text>
-          </View>
-          <View className="flex-row gap-1">
-            <HeaderIcon
-              icon="qr-code-2"
-              accessibilityLabel={t("driver.qr")}
-              onPress={() => showToast("info", t("driver.qr"), t("driver.qrBody"))}
-            />
-            <HeaderIcon
-              icon="settings"
-              accessibilityLabel={t("driver.settings")}
-              onPress={() => showToast("info", t("driver.settings"), t("driver.settingsBody"))}
-            />
-          </View>
-        </View>
+      {header}
 
-        <Card className="mt-3 p-4">
+      <View className="px-4">
+        <Card className="p-4">
           <View className="flex-row items-start gap-3">
             <DriverAvatar
               initials={driver.initials}

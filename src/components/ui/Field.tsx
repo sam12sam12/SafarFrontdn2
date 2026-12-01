@@ -7,9 +7,13 @@ import { colors } from "@/utils/theme";
 type Props = {
   label?: string;
   hint?: string;
+  /** Validation error message — swaps the border to error-red and renders
+   * this text below instead of `hint`. */
+  error?: string;
   placeholder?: string;
   value: string;
   onChangeText?: (value: string) => void;
+  onBlur?: () => void;
   keyboardType?: KeyboardTypeOptions;
   icon?: IconName;
   prefix?: string;
@@ -22,9 +26,11 @@ type Props = {
 export function Field({
   label,
   hint,
+  error,
   placeholder,
   value,
   onChangeText,
+  onBlur,
   keyboardType,
   icon,
   prefix,
@@ -40,8 +46,9 @@ export function Field({
       ) : null}
       <View
         className={cn(
-          "flex-row items-center gap-2 rounded-base bg-elevated border border-border px-3",
-          multiline ? "py-3 items-start" : "py-3",
+          "flex-row items-center gap-2 rounded-base bg-elevated border px-4",
+          error ? "border-error" : "border-border",
+          multiline ? "py-3 items-start" : "py-1",
         )}
       >
         {prefix ? (
@@ -49,10 +56,11 @@ export function Field({
             {prefix}
           </Text>
         ) : null}
-        {icon ? <Icon name={icon} size={18} color={colors.muted} /> : null}
+        {icon ? <Icon name={icon} size={18} color={error ? colors.error : colors.muted} /> : null}
         <TextInput
           value={value}
           onChangeText={onChangeText}
+          onBlur={onBlur}
           placeholder={placeholder}
           placeholderTextColor={colors.placeholder}
           keyboardType={keyboardType}
@@ -63,7 +71,11 @@ export function Field({
         />
         {right}
       </View>
-      {hint ? <Text className="text-sm text-muted mt-1.5">{hint}</Text> : null}
+      {error ? (
+        <Text className="text-sm text-error mt-1.5">{error}</Text>
+      ) : hint ? (
+        <Text className="text-sm text-muted mt-1.5">{hint}</Text>
+      ) : null}
     </View>
   );
 }

@@ -1,8 +1,16 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import {
+  type AddWalkInFormValues,
+  getAddWalkInDefaults,
+  toAddWalkInInput,
+  useAddWalkInSchema,
+} from "@/Schemas/addWalkInSchema";
 import { OwnerManageTripSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { CabinManifest } from "@/components/trip/CabinManifest";
 import { TripRouteHero } from "@/components/trip/TripRouteHero";
@@ -66,13 +74,16 @@ export default function EditTripScreen() {
 
   // Walk-in form (in a bottom sheet): seat + passenger details.
   const [addSheet, setAddSheet] = useState(false);
-  const [wName, setWName] = useState("");
-  const [wPhone, setWPhone] = useState("");
-  const [wSeat, setWSeat] = useState<string | null>(null);
-  const [wPickup, setWPickup] = useState("");
-  const [wLuggage, setWLuggage] = useState("");
-  const [wNote, setWNote] = useState("");
-  const [wPaid, setWPaid] = useState(true);
+  const walkInSchema = useAddWalkInSchema();
+  const {
+    control: walkInControl,
+    handleSubmit: handleWalkInSubmit,
+    reset: resetWalkIn,
+  } = useForm<AddWalkInFormValues>({
+    resolver: zodResolver(walkInSchema),
+    defaultValues: getAddWalkInDefaults(null, ""),
+  });
+  const wSeat = useWatch({ control: walkInControl, name: "seatId" });
 
   // Passenger card (tapping an occupied seat).
   const [detail, setDetail] = useState<Booking | null>(null);
@@ -148,40 +159,31 @@ export default function EditTripScreen() {
   };
 
   const openAdd = (seatId?: string) => {
-    setWName("");
-    setWPhone("");
-    setWSeat(seatId ?? freeSeats[0]?.id ?? null);
-    setWPickup(trip?.boardingPoint ?? "");
-    setWLuggage("");
-    setWNote("");
-    setWPaid(true);
+    resetWalkIn(getAddWalkInDefaults(seatId ?? freeSeats[0]?.id ?? null, trip?.boardingPoint ?? ""));
     setAddSheet(true);
   };
 
-  const submitWalkIn = async () => {
-    if (!trip || !wSeat) return;
-    if (wName.trim().length < 2) {
+  const onWalkInInvalid = (errors: FieldErrors<AddWalkInFormValues>) => {
+    if (errors.name) {
       showToast("error", t("owner.nameRequired"), t("owner.nameRequiredBody"));
-      return;
     }
+  };
+
+  const submitWalkIn = async (values: AddWalkInFormValues) => {
+    if (!trip || !values.seatId) return;
     try {
-      await addWalkIn.mutateAsync({
-        tripId: trip.id,
-        seatId: wSeat,
-        name: wName.trim(),
-        phone: wPhone.trim(),
-        pickup: wPickup,
-        luggage: wLuggage
-          ? t("payment.luggageBags", { count: Number(wLuggage) })
-          : undefined,
-        note: wNote,
-        paid: wPaid,
-      });
+      await addWalkIn.mutateAsync(
+        toAddWalkInInput(
+          trip.id,
+          values,
+          values.luggage ? t("payment.luggageBags", { count: Number(values.luggage) }) : undefined,
+        ),
+      );
       setAddSheet(false);
       showToast(
         "success",
         t("owner.passengerAdded"),
-        t("owner.passengerAddedSub", { name: wName.trim() }),
+        t("owner.passengerAddedSub", { name: values.name.trim() }),
       );
     } catch {
       showToast("error", t("owner.couldNotAddDriver"), t("owner.tryAgain"));
@@ -280,10 +282,8 @@ export default function EditTripScreen() {
               />
 
               <View className="flex-row items-center justify-around rounded-full bg-elevated border border-secBorder py-2 mt-2">
-                <Legend tone="bg-disable border border-secBorder" label={t("owner.seatOpenShort")} />
-                <Legend tone="bg-primary" label={t("bookings.paid")} />
-                <Legend tone="bg-warning" label={t("owner.unpaidLegend")} />
-                <Legend tone="bg-text" label={t("seats.driver")} />
+                <Legend tone="bg-card border border-border" label={t("owner.seatOpenShort")} />
+                <Legend tone="bg-disable border border-secBorder" label={t("seats.reserved")} />
               </View>
 
               {freeSeats.length > 0 ? (
@@ -537,119 +537,166 @@ export default function EditTripScreen() {
         snapPoints={["92%"]}
       >
         <View className="gap-3">
-          <View>
-            <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
-              {t("owner.seatsHeading")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {freeSeats.map((seat) => {
-                const active = wSeat === seat.id;
-                return (
-                  <Ripple
-                    key={seat.id}
-                    onPress={() => setWSeat(seat.id)}
-                    accessibilityLabel={t("owner.seatPlain", { seat: seat.id })}
-                    accessibilityState={{ selected: active }}
-                    className={cn(
-                      "rounded-base border px-4 py-2",
-                      active ? "border-primary bg-primarySoft" : "border-border bg-card",
-                    )}
-                  >
-                    <Text
-                      className={cn(
-                        "text-base-lg font-bold",
-                        active ? "text-primary" : "text-text",
-                      )}
-                    >
-                      {seat.id}
-                    </Text>
-                  </Ripple>
-                );
-              })}
-            </View>
-          </View>
-
-          <Field
-            label={t("owner.fullName")}
-            placeholder={t("owner.fullNamePlaceholder")}
-            value={wName}
-            onChangeText={setWName}
-          />
-          <Field
-            label={t("owner.mobileNumber")}
-            placeholder="70 000 0000"
-            value={wPhone}
-            onChangeText={setWPhone}
-            prefix="+93"
-            keyboardType="phone-pad"
-          />
-          <Field
-            label={t("owner.mahalla")}
-            placeholder={t("owner.mahallaPlaceholder")}
-            value={wPickup}
-            onChangeText={setWPickup}
-            icon="place"
+          <Controller
+            control={walkInControl}
+            name="seatId"
+            render={({ field }) => (
+              <View>
+                <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
+                  {t("owner.seatsHeading")}
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {freeSeats.map((seat) => {
+                    const active = field.value === seat.id;
+                    return (
+                      <Ripple
+                        key={seat.id}
+                        onPress={() => field.onChange(seat.id)}
+                        accessibilityLabel={t("owner.seatPlain", { seat: seat.id })}
+                        accessibilityState={{ selected: active }}
+                        className={cn(
+                          "rounded-base border px-4 py-2",
+                          active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            "text-base-lg font-bold",
+                            active ? "text-primary" : "text-text",
+                          )}
+                        >
+                          {seat.id}
+                        </Text>
+                      </Ripple>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
           />
 
-          <View>
-            <Text className="text-base-lg font-semibold text-text mb-2">
-              {t("owner.luggage")}
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {LUGGAGE_OPTIONS.map((option) => {
-                const active = wLuggage === option;
-                return (
-                  <Ripple
-                    key={option}
-                    onPress={() => setWLuggage(option)}
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={
-                      option
-                        ? t("payment.luggageBags", { count: Number(option) })
-                        : t("payment.luggageNone")
-                    }
-                    className={cn(
-                      "rounded-full border px-3.5 py-2",
-                      active ? "border-primary bg-primarySoft" : "border-border bg-card",
-                    )}
-                  >
-                    <Text
-                      className={cn(
-                        "text-sm font-semibold",
-                        active ? "text-primary" : "text-secText",
-                      )}
-                    >
-                      {option
-                        ? t("payment.luggageBags", { count: Number(option) })
-                        : t("payment.luggageNone")}
-                    </Text>
-                  </Ripple>
-                );
-              })}
-            </View>
-          </View>
-
-          <Field
-            label={t("owner.noteOptional")}
-            placeholder={t("owner.notePlaceholder")}
-            value={wNote}
-            onChangeText={setWNote}
-            multiline
+          <Controller
+            control={walkInControl}
+            name="name"
+            render={({ field, fieldState }) => (
+              <Field
+                label={t("owner.fullName")}
+                placeholder={t("owner.fullNamePlaceholder")}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Controller
+            control={walkInControl}
+            name="phone"
+            render={({ field }) => (
+              <Field
+                label={t("owner.mobileNumber")}
+                placeholder="70 000 0000"
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                prefix="+93"
+                keyboardType="phone-pad"
+              />
+            )}
+          />
+          <Controller
+            control={walkInControl}
+            name="pickup"
+            render={({ field }) => (
+              <Field
+                label={t("owner.mahalla")}
+                placeholder={t("owner.mahallaPlaceholder")}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                icon="place"
+              />
+            )}
           />
 
-          <View>
-            <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
-              {t("owner.payment")}
-            </Text>
-            <Segmented
-              options={[
-                { label: t("owner.paidNow"), value: "paid" },
-                { label: t("owner.payAtGate"), value: "unpaid" },
-              ]}
-              value={wPaid ? "paid" : "unpaid"}
-              onChange={(value) => setWPaid(value === "paid")}
-            />
-          </View>
+          <Controller
+            control={walkInControl}
+            name="luggage"
+            render={({ field }) => (
+              <View>
+                <Text className="text-base-lg font-semibold text-text mb-2">
+                  {t("owner.luggage")}
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {LUGGAGE_OPTIONS.map((option) => {
+                    const active = field.value === option;
+                    return (
+                      <Ripple
+                        key={option}
+                        onPress={() => field.onChange(option)}
+                        accessibilityState={{ selected: active }}
+                        accessibilityLabel={
+                          option
+                            ? t("payment.luggageBags", { count: Number(option) })
+                            : t("payment.luggageNone")
+                        }
+                        className={cn(
+                          "rounded-full border px-3.5 py-2",
+                          active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            "text-sm font-semibold",
+                            active ? "text-primary" : "text-secText",
+                          )}
+                        >
+                          {option
+                            ? t("payment.luggageBags", { count: Number(option) })
+                            : t("payment.luggageNone")}
+                        </Text>
+                      </Ripple>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+          />
+
+          <Controller
+            control={walkInControl}
+            name="note"
+            render={({ field }) => (
+              <Field
+                label={t("owner.noteOptional")}
+                placeholder={t("owner.notePlaceholder")}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                multiline
+              />
+            )}
+          />
+
+          <Controller
+            control={walkInControl}
+            name="paid"
+            render={({ field }) => (
+              <View>
+                <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
+                  {t("owner.payment")}
+                </Text>
+                <Segmented
+                  options={[
+                    { label: t("owner.paidNow"), value: "paid" },
+                    { label: t("owner.payAtGate"), value: "unpaid" },
+                  ]}
+                  value={field.value ? "paid" : "unpaid"}
+                  onChange={(value) => field.onChange(value === "paid")}
+                />
+              </View>
+            )}
+          />
 
           <AppButton
             label={t("owner.addPassengerSubmit")}
@@ -657,7 +704,7 @@ export default function EditTripScreen() {
             iconPosition="left"
             loading={addWalkIn.isPending}
             disabled={!wSeat}
-            onPress={submitWalkIn}
+            onPress={handleWalkInSubmit(submitWalkIn, onWalkInInvalid)}
           />
         </View>
       </BottomSheet>

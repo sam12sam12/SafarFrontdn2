@@ -664,7 +664,8 @@
     "openManifest": "باز کردن فهرست {{code}}",
     "vipFamily": "خانواده VIP",
     "shared": "مشترک",
-    "hwyDirect": "بزرگراه ۱ مستقیم"
+    "hwyDirect": "بزرگراه ۱ مستقیم",
+    "badge": "راننده"
   },
   "owner": {
     "roleTag": "شاهراه ۱ · مالک",
@@ -1146,7 +1147,11 @@
     "saved": "پروفایل به‌روز شد",
     "savedSub": "معلومات شما به‌روز است.",
     "nameRequired": "نام خود را وارد کنید",
-    "nameRequiredSub": "برای صدور بلیت نام لازم است."
+    "nameRequiredSub": "برای صدور بلیت نام لازم است.",
+    "emailInvalid": "یک ایمیل معتبر وارد کنید",
+    "saving": "در حال ذخیره…",
+    "saveFailed": "ذخیره نشد",
+    "saveFailedSub": "لطفاً دوباره کوشش کنید."
   },
   "savedPassengers": {
     "title": "مسافران ذخیره‌شده",

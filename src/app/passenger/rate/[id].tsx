@@ -1,8 +1,17 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import {
+  getRateTripDefaults,
+  type RateTripFormValues,
+  toRateBookingInput,
+  useRateTripSchema,
+} from "@/Schemas/rateTripSchema";
 import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -30,38 +39,50 @@ export default function RateTripScreen() {
   const { data: trip } = useTrip(booking?.tripId);
   const { data: driver } = useDriver(trip?.driverId);
   const rateBooking = useRateBooking();
+  const schema = useRateTripSchema();
 
-  // An existing rating pre-fills the form; edits live in the local draft.
-  const [draft, setDraft] = useState<{ rating: number; review: string } | null>(null);
-  const rating = draft?.rating ?? booking?.rating ?? 0;
-  const review = draft?.review ?? booking?.review ?? "";
-  const setRating = (value: number) => setDraft({ rating: value, review });
-  const setReview = (value: string) => setDraft({ rating, review: value });
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<RateTripFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getRateTripDefaults(booking),
+  });
 
-  const submit = () => {
-    if (rating === 0) {
-      showToast("warning", t("rate.pickStars"), t("rate.pickStarsSub"));
-      return;
-    }
-    rateBooking.mutate(
-      { bookingId: id, rating, review },
-      {
-        onSuccess: () => {
-          showToast("success", t("rate.saved"), t("rate.savedSub"));
-          router.back();
-        },
+  // defaultValues are captured once at mount, before the booking query may
+  // have resolved — reset for real once the actual booking arrives.
+  useEffect(() => {
+    if (booking) reset(getRateTripDefaults(booking));
+  }, [booking, reset]);
+
+  const showValidationToast = () => {
+    showToast("warning", t("rate.pickStars"), t("rate.pickStarsSub"));
+  };
+
+  const onSubmit = (values: RateTripFormValues) => {
+    rateBooking.mutate(toRateBookingInput(id, values), {
+      onSuccess: () => {
+        showToast("success", t("rate.saved"), t("rate.savedSub"));
+        router.back();
       },
-    );
+    });
   };
 
   return (
-    <Screen contentClassName="pb-8">
+    <Screen scroll={false} contentClassName="pb-8">
       <AppHeader title={t("rate.title")} />
 
       {bookingQuery.isLoading || !booking ? (
         <TripDetailsSkeleton />
       ) : (
-        <View className="px-4">
+        <KeyboardAwareScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={24}
+          contentContainerClassName="px-4 pb-8"
+        >
           <Card className="items-center">
             <Avatar
               initials={driver?.initials ?? "AP"}
@@ -77,45 +98,65 @@ export default function RateTripScreen() {
               {t(`common.${trip?.to.toLowerCase() ?? "kabul"}`)} · {booking.code}
             </Text>
 
-            <View className="flex-row items-center gap-2 mt-5">
-              {STARS.map((value) => (
-                <Ripple
-                  key={value}
-                  onPress={() => setRating(value)}
-                  accessibilityLabel={t("rate.stars", { count: value })}
-                  accessibilityState={{ selected: rating >= value }}
-                  className="p-1"
-                >
-                  <Icon
-                    name={rating >= value ? "star" : "star-border"}
-                    size={34}
-                    color={rating >= value ? colors.warning : colors.muted}
-                  />
-                </Ripple>
-              ))}
-            </View>
-            <Text className={cn("text-sm mt-2", rating > 0 ? "text-text font-semibold" : "text-muted")}>
-              {rating > 0 ? t(`rate.label${rating}`) : t("rate.tapToRate")}
-            </Text>
+            <Controller
+              control={control}
+              name="rating"
+              render={({ field }) => (
+                <>
+                  <View className="flex-row items-center gap-2 mt-5">
+                    {STARS.map((value) => (
+                      <Ripple
+                        key={value}
+                        onPress={() => field.onChange(value)}
+                        accessibilityLabel={t("rate.stars", { count: value })}
+                        accessibilityState={{ selected: field.value >= value }}
+                        className="p-1"
+                      >
+                        <Icon
+                          name={field.value >= value ? "star" : "star-border"}
+                          size={34}
+                          color={field.value >= value ? colors.warning : colors.muted}
+                        />
+                      </Ripple>
+                    ))}
+                  </View>
+                  <Text
+                    className={cn(
+                      "text-sm mt-2",
+                      field.value > 0 ? "text-text font-semibold" : "text-muted",
+                    )}
+                  >
+                    {field.value > 0 ? t(`rate.label${field.value}`) : t("rate.tapToRate")}
+                  </Text>
+                </>
+              )}
+            />
           </Card>
 
-          <Field
-            className="mt-3"
-            label={t("rate.review")}
-            placeholder={t("rate.reviewPlaceholder")}
-            value={review}
-            onChangeText={setReview}
-            multiline
+          <Controller
+            control={control}
+            name="review"
+            render={({ field }) => (
+              <Field
+                className="mt-3"
+                label={t("rate.review")}
+                placeholder={t("rate.reviewPlaceholder")}
+                value={field.value ?? ""}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                multiline
+              />
+            )}
           />
 
           <AppButton
             className="mt-4"
             label={t("rate.submit")}
             icon="send"
-            loading={rateBooking.isPending}
-            onPress={submit}
+            loading={rateBooking.isPending || isSubmitting}
+            onPress={handleSubmit(onSubmit, showValidationToast)}
           />
-        </View>
+        </KeyboardAwareScrollView>
       )}
     </Screen>
   );

@@ -89,6 +89,13 @@ export function CabinManifest({
   );
 }
 
+/**
+ * Three states only, same palette as the passenger seat-selection screen's
+ * own `CabinSeat`: open (card/border, primary icon), this booking's seat
+ * (solid primary, same as "selected" there), or held by someone else
+ * (neutral disable/muted — a seat can't be held without paying, so there is
+ * no separate "confirmed but unpaid" color to track).
+ */
 function OwnerSeat({
   seat,
   booking,
@@ -103,14 +110,10 @@ function OwnerSeat({
   const { t } = useTranslation();
   if (!seat) return <View className="flex-1" />;
 
-  const free = !booking && seat.status === "available";
-  const paid = booking?.paymentStatus === "paid";
+  const reserved = Boolean(booking) && !active;
 
   return (
     <View className="flex-1">
-      {active ? (
-        <View className="absolute -top-1 -right-1 z-10 w-3 h-3 rounded-full bg-warning border border-card" />
-      ) : null}
       <Ripple
         onPress={onPress ? () => onPress(seat, booking) : undefined}
         disabled={!onPress}
@@ -121,17 +124,17 @@ function OwnerSeat({
         }
         className={cn(
           "w-full h-full rounded-md border items-center justify-center px-1 py-1.5",
-          free
-            ? "bg-card border-primaryBorder"
-            : paid
-              ? "bg-primary border-primary"
-              : "bg-warningSoft border-warning",
+          active
+            ? "bg-primary border-primary"
+            : reserved
+              ? "bg-disable border-secBorder"
+              : "bg-card border-border",
         )}
       >
         <Text
           className={cn(
             "text-2xs font-bold uppercase tracking-[0.4px]",
-            paid ? "text-onPrimary/80" : free ? "text-secText" : "text-warning",
+            active ? "text-onPrimary/80" : reserved ? "text-muted" : "text-secText",
           )}
           numberOfLines={1}
         >
@@ -141,32 +144,27 @@ function OwnerSeat({
         <Icon
           name={booking ? "person" : "airline-seat-recline-normal"}
           size={16}
-          color={paid ? colors.onPrimary : free ? colors.primary : colors.warning}
+          color={active ? colors.onPrimary : reserved ? colors.muted : colors.primary}
         />
 
         <Text
           className={cn(
             "text-2xs font-semibold mt-0.5 text-center",
-            paid ? "text-onPrimary" : free ? "text-muted" : "text-warning",
+            active ? "text-onPrimary" : reserved ? "text-muted" : "text-text",
           )}
           numberOfLines={1}
         >
           {booking?.passengerName.split(" ")[0] ?? t("owner.seatOpenShort")}
         </Text>
 
-        <Text
-          className={cn(
-            "text-2xs mt-0.5",
-            paid ? "text-onPrimary/75" : free ? "text-secText" : "text-warning",
-          )}
-          numberOfLines={1}
-        >
-          {booking
-            ? paid
-              ? t("bookings.paid")
-              : t("owner.unpaidLegend")
-            : `${seat.price.toLocaleString("en-US")} AFN`}
-        </Text>
+        {reserved ? null : (
+          <Text
+            className={cn("text-2xs mt-0.5", active ? "text-onPrimary/80" : "text-secText")}
+            numberOfLines={1}
+          >
+            {active ? t("owner.thisBooking") : `${seat.price.toLocaleString("en-US")} AFN`}
+          </Text>
+        )}
       </Ripple>
     </View>
   );

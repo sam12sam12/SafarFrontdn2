@@ -21,7 +21,13 @@ type Props = {
 
 const STATUS: Record<
   Driver["status"],
-  { key: string; tone: "green" | "blue" | "slate"; icon: IconName; color: string; dot: boolean }
+  {
+    key: string;
+    tone: "green" | "blue" | "slate";
+    icon: IconName;
+    color: string;
+    dot: boolean;
+  }
 > = {
   "on-road": {
     key: "owner.statusOnRoad",
@@ -90,9 +96,6 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
                 · {t("trip.tripsCount", { count: driver.totalTrips })}
               </Text>
             </View>
-            <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
-              {driver.base} · {driver.joinedLabel}
-            </Text>
           </View>
           <Badge label={t(status.key)} tone={status.tone} compact />
         </View>
@@ -100,11 +103,16 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
         {/* What they are doing right now — one quiet line, status colour only */}
         <View className="flex-row items-center gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-2.5 py-2">
           <Icon name={status.icon} size={14} color={status.color} />
-          <Text className="text-sm font-semibold text-secText flex-1" numberOfLines={1}>
+          <Text
+            className="text-sm font-semibold text-secText flex-1"
+            numberOfLines={1}
+          >
             {driver.statusNote}
           </Text>
           {activeTrip ? (
-            <Text className="text-2xs font-semibold text-muted">#{activeTrip.code}</Text>
+            <Text className="text-2xs font-semibold text-muted">
+              #{activeTrip.code}
+            </Text>
           ) : null}
         </View>
 
@@ -114,10 +122,15 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
             <Icon name="directions-car" size={18} color={colors.primary} />
           </View>
           <View className="flex-1">
-            <Text className="text-base-lg font-bold text-text" numberOfLines={1}>
+            <Text
+              className="text-base-lg font-bold text-text"
+              numberOfLines={1}
+            >
               {driver.vehicleModel.replace(/\s+\d{4}$/, "")}
             </Text>
-            <Text className="text-sm text-secText">{t("trip.plate", { plate: driver.plate })}</Text>
+            <Text className="text-sm text-secText">
+              {t("trip.plate", { plate: driver.plate })}
+            </Text>
           </View>
           {driver.permitEndsInDays ? (
             <Badge
@@ -142,7 +155,11 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
             value={driver.rating.toFixed(1)}
             icon="star"
           />
-          <Metric label={t("owner.homeBase")} value={driver.base} icon="place" />
+          <Metric
+            label={t("owner.homeBase")}
+            value={driver.base}
+            icon="place"
+          />
         </View>
       </Pressable>
 
@@ -192,11 +209,17 @@ function Metric({
     <View className="flex-1 rounded-base bg-elevated border border-secBorder px-2.5 py-2">
       <View className="flex-row items-center gap-1">
         <Icon name={icon} size={10} color={colors.muted} />
-        <Text className="text-2xs font-semibold uppercase tracking-[0.6px] text-muted" numberOfLines={1}>
+        <Text
+          className="text-2xs font-semibold uppercase tracking-[0.6px] text-muted"
+          numberOfLines={1}
+        >
           {label}
         </Text>
       </View>
-      <Text className="text-base-lg font-bold text-text mt-0.5" numberOfLines={1}>
+      <Text
+        className="text-base-lg font-bold text-text mt-0.5"
+        numberOfLines={1}
+      >
         {value}
       </Text>
     </View>

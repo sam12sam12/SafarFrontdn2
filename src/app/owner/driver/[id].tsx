@@ -15,11 +15,9 @@ import { OwnerDriverProfileSkeleton } from "@/components/skeletons/OwnerSkeleton
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useOwnerStats, useDriverStats } from "@/lib/queries/statsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
-import { formatDayNumber, formatWeekday } from "@/lib/dates";
+import { DEMO_TODAY, formatDayNumber, formatWeekday } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { colors } from "@/utils/theme";
-
-const TODAY = "2026-11-19";
 
 export default function OwnerDriverProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -45,7 +43,7 @@ export default function OwnerDriverProfileScreen() {
 
   const month = (stats?.monthLabel ?? "").split("·")[1]?.trim() ?? "";
   const nextTrips = (trips ?? [])
-    .filter((trip) => trip.driverId === driver.id && trip.date >= TODAY)
+    .filter((trip) => trip.driverId === driver.id && trip.date >= DEMO_TODAY)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 4);
   const perTrip = stats?.trips ? Math.round(stats.earned / stats.trips) : 1500;

@@ -1,3 +1,4 @@
+import { shiftSeedDate, shiftSeedDateTime } from "@/lib/dates";
 import {
   passengerProfile,
   seedBookings,
@@ -42,18 +43,29 @@ export const db: {
   notifications: AppNotification[];
   supportConversations: SupportConversation[];
 } = {
-  trips: seedTrips.map((trip) => ({ ...trip })),
+  // Seeded dates are shifted onto the real calendar (see `shiftSeedDate*` in
+  // `@/lib/dates`) so trips/bookings/notifications keep the same relative
+  // shape (upcoming vs. completed, read order, …) no matter when the app runs.
+  trips: seedTrips.map((trip) => ({ ...trip, date: shiftSeedDate(trip.date) })),
   drivers: seedDrivers.map((driver) => ({ ...driver })),
-  bookings: seedBookings.map((booking) => ({ ...booking })),
+  bookings: seedBookings.map((booking) => ({
+    ...booking,
+    createdAt: shiftSeedDateTime(booking.createdAt),
+    ...(booking.cancelledAt ? { cancelledAt: shiftSeedDateTime(booking.cancelledAt) } : {}),
+  })),
   ownerStats: { ...seedOwnerStats },
   driverStats: { ...seedDriverStats },
   profile: { ...passengerProfile },
   savedPassengers: seedSavedPassengers.map((passenger) => ({ ...passenger })),
   defaultPayment: "hesabpay",
-  notifications: seedNotifications.map((item) => ({ ...item })),
+  notifications: seedNotifications.map((item) => ({ ...item, at: shiftSeedDateTime(item.at) })),
   supportConversations: seedSupportConversations.map((thread) => ({
     ...thread,
-    messages: thread.messages.map((message) => ({ ...message })),
+    updatedAt: shiftSeedDateTime(thread.updatedAt),
+    messages: thread.messages.map((message) => ({
+      ...message,
+      at: shiftSeedDateTime(message.at),
+    })),
   })),
 };
 

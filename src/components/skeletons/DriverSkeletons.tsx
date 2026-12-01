@@ -7,22 +7,21 @@ import { TripCardSkeleton } from "./TripCardSkeleton";
 export function DriverTripsSkeleton() {
   return (
     <View className="px-4">
-      <View className="flex-row items-center justify-between py-2">
+      <View className="flex-row items-center justify-between py-2 mt-1">
         <Skeleton className="h-5 w-36 rounded-full" />
         <Skeleton className="h-4 w-28" />
       </View>
 
-      <View className="flex-row items-center gap-3 mt-2">
-        <Skeleton className="w-12 h-12 rounded-base" />
+      <View className="flex-row items-center gap-3 py-3">
+        <Skeleton className="w-12.5 h-12.5 rounded-full" />
         <View className="flex-1 gap-1.5">
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-5 w-52" />
         </View>
-        <Skeleton className="w-10 h-10 rounded-full" />
       </View>
 
-      <Skeleton className="h-[292px] w-full rounded-xl mt-4" />
       <Skeleton className="h-11 w-full rounded-full mt-3" />
+      <Skeleton className="h-[292px] w-full rounded-xl mt-3" />
 
       <View className="mt-3">
         <TripCardSkeleton rows={2} />
@@ -86,14 +85,7 @@ export function DriverTripDetailsSkeleton() {
 export function DriverStatsSkeleton() {
   return (
     <View className="px-4">
-      <View className="flex-row items-center justify-between mt-4">
-        <View className="gap-2">
-          <Skeleton className="h-3 w-36" />
-          <Skeleton className="h-7 w-32" />
-        </View>
-        <Skeleton className="h-9 w-28 rounded-full" />
-      </View>
-      <Skeleton className="h-11 w-full rounded-full mt-4" />
+      <Skeleton className="h-11 w-full rounded-full" />
       <Skeleton className="h-[196px] w-full rounded-xl mt-3" />
       <View className="flex-row gap-2 mt-3">
         {[0, 1, 2].map((index) => (
@@ -118,16 +110,6 @@ export function DriverStatsSkeleton() {
 export function DriverProfileSkeleton() {
   return (
     <View className="px-4">
-      <View className="flex-row items-center justify-between mt-4">
-        <View className="gap-2">
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className="h-7 w-32" />
-        </View>
-        <View className="flex-row gap-2">
-          <Skeleton className="w-10 h-10 rounded-full" />
-          <Skeleton className="w-10 h-10 rounded-full" />
-        </View>
-      </View>
       <Skeleton className="h-[218px] w-full rounded-lg mt-3" />
       <Skeleton className="h-[180px] w-full rounded-lg mt-3" />
       <Skeleton className="h-[214px] w-full rounded-lg mt-3" />

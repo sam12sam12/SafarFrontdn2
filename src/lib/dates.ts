@@ -20,12 +20,39 @@ const DATE_LOCALES: Record<AppLanguage, string> = { en: "en", fa: "fa", ps: "ps"
 const ISO_DATE = "YYYY-MM-DD";
 const EASTERN_DIGITS = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
 
-/** The demo is anchored to a fixed day so "Today / Tomorrow / in N days" never
- * drift with the wall clock while the seeded data is being reviewed. */
-export const DEMO_TODAY = "2026-11-19";
+/** The day the seed data (trips, bookings, notifications) was authored
+ * against — every seeded date is written relative to this anchor. */
+const SEED_ANCHOR = "2026-11-19";
 
-/** Frozen "now" used by relative booking timestamps. */
+/** The real device date, so calendars and "Today / Tomorrow" labels always
+ * match the wall clock. */
+export const DEMO_TODAY = dayjs.utc().format(ISO_DATE);
+
+/** "Now" used by relative booking timestamps — tracks the real device date. */
 export const DEMO_NOW = `${DEMO_TODAY}T18:00:00Z`;
+
+/** Shifting every seeded date by this many days keeps the seed data's
+ * relative shape (which trips are upcoming vs. completed, notification
+ * order, etc.) identical while "today" tracks the real device date instead
+ * of staying frozen on `SEED_ANCHOR`. */
+const SEED_SHIFT_DAYS = dayjs.utc(DEMO_TODAY).diff(dayjs.utc(SEED_ANCHOR), "day");
+
+/** Shifts a seeded `YYYY-MM-DD` date (e.g. a trip's `date`) onto the real
+ * calendar, preserving its original offset from `SEED_ANCHOR`. */
+export function shiftSeedDate(dateISO: string): string {
+  return dayjs.utc(dateISO, ISO_DATE, true).add(SEED_SHIFT_DAYS, "day").format(ISO_DATE);
+}
+
+/** Same shift for a seeded ISO datetime (`createdAt`, `at`, `updatedAt`…),
+ * preserving the trailing "Z" (or lack of it) and the time-of-day. */
+export function shiftSeedDateTime(isoDateTime: string): string {
+  const hasZ = isoDateTime.endsWith("Z");
+  const shifted = dayjs
+    .utc(isoDateTime)
+    .add(SEED_SHIFT_DAYS, "day")
+    .format("YYYY-MM-DDTHH:mm:ss");
+  return hasZ ? `${shifted}Z` : shifted;
+}
 
 /* Pashto is not shipped with dayjs, so the locale is registered here.
  * Weekday names deliberately use the Dari (Persian) forms: in Afghanistan the

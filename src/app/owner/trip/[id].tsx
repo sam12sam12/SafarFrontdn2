@@ -161,10 +161,8 @@ export default function OwnerTripDetailsScreen() {
             />
 
             <View className="flex-row items-center justify-around rounded-full bg-elevated border border-secBorder py-2">
-              <SeatLegend tone="bg-disable border border-secBorder" label={t("owner.seatOpenShort")} />
-              <SeatLegend tone="bg-primary" label={t("bookings.paid")} />
-              <SeatLegend tone="bg-warning" label={t("owner.unpaidLegend")} />
-              <SeatLegend tone="bg-text" label={t("seats.driver")} />
+              <SeatLegend tone="bg-card border border-border" label={t("owner.seatOpenShort")} />
+              <SeatLegend tone="bg-disable border border-secBorder" label={t("seats.reserved")} />
             </View>
           </Card>
 

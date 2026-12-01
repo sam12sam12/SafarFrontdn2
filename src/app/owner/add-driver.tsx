@@ -1,10 +1,18 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { Controller, type FieldErrors, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
+import {
+  type AddDriverFormValues,
+  getAddDriverDefaults,
+  toAddDriverInput,
+  useAddDriverSchema,
+} from "@/Schemas/addDriverSchema";
 import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
@@ -23,22 +31,14 @@ export default function AddDriverScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const addDriver = useAddDriver();
+  const schema = useAddDriverSchema();
 
-  const [photo, setPhoto] = useState<string | undefined>(undefined);
-  const [name, setName] = useState("");
-  const [fatherName, setFatherName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [tazkira, setTazkira] = useState("");
-  const [licenceNo, setLicenceNo] = useState("");
-  const [licenceExpiry, setLicenceExpiry] = useState("");
-  const [permitExpiry, setPermitExpiry] = useState("");
-  const [base, setBase] = useState<City>("Kandahar");
-  const [pay, setPay] = useState("1500");
-  const [emergencyName, setEmergencyName] = useState("");
-  const [emergencyPhone, setEmergencyPhone] = useState("");
-  const [invite, setInvite] = useState(true);
+  const { control, handleSubmit } = useForm<AddDriverFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getAddDriverDefaults(),
+  });
 
-  const pickPhoto = async () => {
+  const pickPhoto = async (onChange: (uri: string) => void) => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
@@ -46,41 +46,28 @@ export default function AddDriverScreen() {
         aspect: [1, 1],
         quality: 0.7,
       });
-      if (!result.canceled && result.assets[0]) setPhoto(result.assets[0].uri);
+      if (!result.canceled && result.assets[0]) onChange(result.assets[0].uri);
     } catch {
       showToast("error", t("owner.addPhoto"), t("owner.tryAgain"));
     }
   };
 
-  const submit = async () => {
-    if (name.trim().length < 3) {
+  const onInvalid = (errors: FieldErrors<AddDriverFormValues>) => {
+    if (errors.name) {
       showToast("error", t("owner.nameRequired"), t("owner.nameRequiredBody"));
-      return;
-    }
-    if (phone.trim().length < 6) {
+    } else if (errors.phone) {
       showToast("error", t("owner.phoneRequired"), t("owner.phoneRequiredBody"));
-      return;
     }
+  };
 
+  const onSubmit = async (values: AddDriverFormValues) => {
     showLoading(t("owner.addingChauffeur"));
     try {
-      await addDriver.mutateAsync({
-        name: name.trim(),
-        phone: phone.trim(),
-        base,
-        payPerTrip: Number(pay) || 1500,
-        fatherName: fatherName.trim() || undefined,
-        tazkiraNo: tazkira.trim() || undefined,
-        licenceNo: licenceNo.trim() || undefined,
-        licenceExpiry: licenceExpiry.trim() || undefined,
-        permitExpiry: permitExpiry.trim() || undefined,
-        nameRelation: emergencyName.trim() || undefined,
-        photoUri: photo,
-      });
+      await addDriver.mutateAsync(toAddDriverInput(values));
       dismissLoading();
-      showToast("success", t("owner.driverAdded"), t("owner.driverAddedSub", { name: name.trim() }));
-      if (invite) {
-        showToast("success", t("owner.smsSent"), t("owner.smsSentSub", { phone: phone.trim() }));
+      showToast("success", t("owner.driverAdded"), t("owner.driverAddedSub", { name: values.name.trim() }));
+      if (values.invite) {
+        showToast("success", t("owner.smsSent"), t("owner.smsSentSub", { phone: values.phone.trim() }));
       }
       router.back();
     } catch {
@@ -91,6 +78,7 @@ export default function AddDriverScreen() {
 
   return (
     <Screen
+      scroll={false}
       contentClassName="pb-8"
       footer={
         <View className="flex-row gap-2.5 px-4 py-3 bg-mainBack border-t border-border">
@@ -104,7 +92,7 @@ export default function AddDriverScreen() {
             label={t("owner.addDriverSubmit")}
             className="flex-[1.5]"
             loading={addDriver.isPending}
-            onPress={submit}
+            onPress={handleSubmit(onSubmit, onInvalid)}
           />
         </View>
       }
@@ -119,25 +107,40 @@ export default function AddDriverScreen() {
         </Ripple>
       </View>
 
-      <View className="px-4">
+      <KeyboardAwareScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={24}
+        contentContainerClassName="px-4 pb-8"
+      >
         <Text className="text-3xl font-bold text-text">{t("owner.addDriverTitle")}</Text>
         <Text className="text-base text-secText mt-1">{t("owner.addDriverSub")}</Text>
 
         <View className="items-center mt-5 gap-2">
-          <Ripple
-            onPress={pickPhoto}
-            accessibilityLabel={t("owner.addPhoto")}
-            className="w-24 h-24 rounded-full border border-dashed border-primaryBorder bg-primarySoft items-center justify-center overflow-hidden"
-          >
-            {photo ? (
-              <Image source={{ uri: photo }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
-            ) : (
-              <>
-                <Icon name="photo-camera" size={22} color={colors.primary} />
-                <Text className="text-2xs font-bold text-primary mt-1">{t("owner.addPhoto")}</Text>
-              </>
+          <Controller
+            control={control}
+            name="photo"
+            render={({ field }) => (
+              <Ripple
+                onPress={() => pickPhoto(field.onChange)}
+                accessibilityLabel={t("owner.addPhoto")}
+                className="w-24 h-24 rounded-full border border-dashed border-primaryBorder bg-primarySoft items-center justify-center overflow-hidden"
+              >
+                {field.value ? (
+                  <Image
+                    source={{ uri: field.value }}
+                    style={{ width: "100%", height: "100%" }}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <>
+                    <Icon name="photo-camera" size={22} color={colors.primary} />
+                    <Text className="text-2xs font-bold text-primary mt-1">{t("owner.addPhoto")}</Text>
+                  </>
+                )}
+              </Ripple>
             )}
-          </Ripple>
+          />
           <Text className="text-sm text-secText text-center">{t("owner.addPhotoHint")}</Text>
         </View>
 
@@ -146,31 +149,61 @@ export default function AddDriverScreen() {
             <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
               {t("owner.personalDetails")}
             </Text>
-            <Field
-              label={t("owner.fullName")}
-              placeholder={t("owner.fullNamePlaceholder")}
-              value={name}
-              onChangeText={setName}
+            <Controller
+              control={control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field
+                  label={t("owner.fullName")}
+                  placeholder={t("owner.fullNamePlaceholder")}
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                />
+              )}
             />
-            <Field
-              label={t("owner.fatherName")}
-              placeholder={t("owner.fatherNamePlaceholder")}
-              value={fatherName}
-              onChangeText={setFatherName}
+            <Controller
+              control={control}
+              name="fatherName"
+              render={({ field }) => (
+                <Field
+                  label={t("owner.fatherName")}
+                  placeholder={t("owner.fatherNamePlaceholder")}
+                  value={field.value ?? ""}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
-            <Field
-              label={t("owner.mobileNumber")}
-              placeholder="70 000 0000"
-              value={phone}
-              onChangeText={setPhone}
-              prefix="+93"
-              keyboardType="phone-pad"
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <Field
+                  label={t("owner.mobileNumber")}
+                  placeholder="70 000 0000"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  prefix="+93"
+                  keyboardType="phone-pad"
+                />
+              )}
             />
-            <Field
-              label={t("owner.tazkiraNumber")}
-              placeholder={t("owner.tazkiraPlaceholder")}
-              value={tazkira}
-              onChangeText={setTazkira}
+            <Controller
+              control={control}
+              name="tazkira"
+              render={({ field }) => (
+                <Field
+                  label={t("owner.tazkiraNumber")}
+                  placeholder={t("owner.tazkiraPlaceholder")}
+                  value={field.value ?? ""}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
           </Card>
 
@@ -178,28 +211,49 @@ export default function AddDriverScreen() {
             <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
               {t("owner.licencePermits")}
             </Text>
-            <Field
-              label={t("owner.licenceNumber")}
-              placeholder={t("owner.licenceNumber")}
-              value={licenceNo}
-              onChangeText={setLicenceNo}
+            <Controller
+              control={control}
+              name="licenceNo"
+              render={({ field }) => (
+                <Field
+                  label={t("owner.licenceNumber")}
+                  placeholder={t("owner.licenceNumber")}
+                  value={field.value ?? ""}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
             />
             <View className="flex-row gap-2.5">
-              <Field
-                className="flex-1"
-                label={t("owner.licenceExpires")}
-                placeholder="mm/dd/yyyy"
-                value={licenceExpiry}
-                onChangeText={setLicenceExpiry}
-                right={<Icon name="calendar-today" size={16} color={colors.muted} />}
+              <Controller
+                control={control}
+                name="licenceExpiry"
+                render={({ field }) => (
+                  <Field
+                    className="flex-1"
+                    label={t("owner.licenceExpires")}
+                    placeholder="mm/dd/yyyy"
+                    value={field.value ?? ""}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    right={<Icon name="calendar-today" size={16} color={colors.muted} />}
+                  />
+                )}
               />
-              <Field
-                className="flex-1"
-                label={t("owner.permitExpires")}
-                placeholder="mm/dd/yyyy"
-                value={permitExpiry}
-                onChangeText={setPermitExpiry}
-                right={<Icon name="calendar-today" size={16} color={colors.muted} />}
+              <Controller
+                control={control}
+                name="permitExpiry"
+                render={({ field }) => (
+                  <Field
+                    className="flex-1"
+                    label={t("owner.permitExpires")}
+                    placeholder="mm/dd/yyyy"
+                    value={field.value ?? ""}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    right={<Icon name="calendar-today" size={16} color={colors.muted} />}
+                  />
+                )}
               />
             </View>
             <View className="flex-row gap-2.5">
@@ -226,13 +280,19 @@ export default function AddDriverScreen() {
               {t("owner.workSection")}
             </Text>
             <Text className="text-base-lg font-semibold text-text">{t("owner.homeBase")}</Text>
-            <Segmented
-              options={[
-                { label: t("common.kandahar"), value: "Kandahar" },
-                { label: t("common.kabul"), value: "Kabul" },
-              ]}
-              value={base}
-              onChange={(value) => setBase(value as City)}
+            <Controller
+              control={control}
+              name="base"
+              render={({ field }) => (
+                <Segmented
+                  options={[
+                    { label: t("common.kandahar"), value: "Kandahar" },
+                    { label: t("common.kabul"), value: "Kabul" },
+                  ]}
+                  value={field.value}
+                  onChange={(value) => field.onChange(value as City)}
+                />
+              )}
             />
 
             <Text className="text-base-lg font-semibold text-text">{t("owner.car")}</Text>
@@ -246,12 +306,19 @@ export default function AddDriverScreen() {
             </Ripple>
             <Text className="text-2xs text-muted">{t("owner.noCarHint", { count: 10 })}</Text>
 
-            <Field
-              label={t("owner.payPerTrip")}
-              value={pay}
-              onChangeText={setPay}
-              keyboardType="number-pad"
-              right={<Text className="text-sm font-semibold text-muted">{t("owner.payPerTripHint")}</Text>}
+            <Controller
+              control={control}
+              name="pay"
+              render={({ field }) => (
+                <Field
+                  label={t("owner.payPerTrip")}
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  keyboardType="number-pad"
+                  right={<Text className="text-sm font-semibold text-muted">{t("owner.payPerTripHint")}</Text>}
+                />
+              )}
             />
           </Card>
 
@@ -260,20 +327,34 @@ export default function AddDriverScreen() {
               {t("owner.emergencySection")}
             </Text>
             <View className="flex-row gap-2.5">
-              <Field
-                className="flex-1"
-                label={t("owner.nameRelation")}
-                placeholder={t("owner.nameRelationPlaceholder")}
-                value={emergencyName}
-                onChangeText={setEmergencyName}
+              <Controller
+                control={control}
+                name="emergencyName"
+                render={({ field }) => (
+                  <Field
+                    className="flex-1"
+                    label={t("owner.nameRelation")}
+                    placeholder={t("owner.nameRelationPlaceholder")}
+                    value={field.value ?? ""}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                )}
               />
-              <Field
-                className="flex-1"
-                label={t("owner.phone")}
-                placeholder={t("owner.phonePlaceholder")}
-                value={emergencyPhone}
-                onChangeText={setEmergencyPhone}
-                keyboardType="phone-pad"
+              <Controller
+                control={control}
+                name="emergencyPhone"
+                render={({ field }) => (
+                  <Field
+                    className="flex-1"
+                    label={t("owner.phone")}
+                    placeholder={t("owner.phonePlaceholder")}
+                    value={field.value ?? ""}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    keyboardType="phone-pad"
+                  />
+                )}
               />
             </View>
           </Card>
@@ -284,10 +365,16 @@ export default function AddDriverScreen() {
                 <Text className="text-base-lg font-bold text-text">{t("owner.sendSmsInvite")}</Text>
                 <Text className="text-sm text-secText mt-0.5">{t("owner.sendSmsInviteSub")}</Text>
               </View>
-              <Toggle
-                value={invite}
-                onChange={setInvite}
-                accessibilityLabel={t("owner.sendSmsInvite")}
+              <Controller
+                control={control}
+                name="invite"
+                render={({ field }) => (
+                  <Toggle
+                    value={field.value}
+                    onChange={field.onChange}
+                    accessibilityLabel={t("owner.sendSmsInvite")}
+                  />
+                )}
               />
             </View>
             <View className="rounded-base bg-disable px-3 py-2.5">
@@ -295,7 +382,7 @@ export default function AddDriverScreen() {
             </View>
           </Card>
         </View>
-      </View>
+      </KeyboardAwareScrollView>
     </Screen>
   );
 }

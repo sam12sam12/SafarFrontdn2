@@ -1,8 +1,18 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { RefreshControl, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useCSSVariable } from "uniwind";
 
+import {
+  type EditProfileFormValues,
+  getEditProfileDefaults,
+  toUpdateProfileInput,
+  useEditProfileSchema,
+} from "@/Schemas/editProfileSchema";
 import { ProfileSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -12,48 +22,74 @@ import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import { useProfile, useUpdateProfile } from "@/lib/queries/statsQueries";
+import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
 
 export default function EditProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
   const profileQuery = useProfile();
   const { data: profile, isLoading } = profileQuery;
   const updateProfile = useUpdateProfile();
+  const schema = useEditProfileSchema();
 
-  // Editing starts from the loaded profile; the draft only exists once typed.
-  const [draft, setDraft] = useState<{ name: string; phone: string; email: string } | null>(null);
-  const values = draft ?? {
-    name: profile?.name ?? "",
-    phone: profile?.phone ?? "",
-    email: profile?.email ?? "",
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<EditProfileFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getEditProfileDefaults(profile),
+  });
+
+  // defaultValues are captured once at mount, before the profile query may
+  // have resolved — reset for real once the actual profile arrives.
+  useEffect(() => {
+    if (profile) reset(getEditProfileDefaults(profile));
+  }, [profile, reset]);
+
+  const showValidationToast = () => {
+    showToast("error", t("editProfile.nameRequired"), t("editProfile.nameRequiredSub"));
   };
-  const update = (key: "name" | "phone" | "email", value: string) =>
-    setDraft({ ...values, [key]: value });
 
-  const save = () => {
-    if (!values.name.trim()) {
-      showToast("error", t("editProfile.nameRequired"), t("editProfile.nameRequiredSub"));
-      return;
+  const onSubmit = async (values: EditProfileFormValues) => {
+    showLoading(t("editProfile.saving"));
+    try {
+      await updateProfile.mutateAsync(toUpdateProfileInput(values));
+      dismissLoading();
+      showToast("success", t("editProfile.saved"), t("editProfile.savedSub"));
+      router.back();
+    } catch {
+      dismissLoading();
+      showToast("error", t("editProfile.saveFailed"), t("editProfile.saveFailedSub"));
     }
-    updateProfile.mutate(
-      { name: values.name, phone: values.phone, email: values.email },
-      {
-        onSuccess: () => {
-          showToast("success", t("editProfile.saved"), t("editProfile.savedSub"));
-          router.back();
-        },
-      },
-    );
   };
 
   return (
-    <Screen contentClassName="pb-8" refreshing={profileQuery.isRefetching} onRefresh={profileQuery.refetch}>
+    <Screen scroll={false} contentClassName="pb-8">
       <AppHeader title={t("editProfile.title")} />
 
       {isLoading ? (
         <ProfileSkeleton />
       ) : (
-        <View className="px-4">
+        <KeyboardAwareScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={24}
+          contentContainerClassName="px-4 pb-8"
+          refreshControl={
+            <RefreshControl
+              refreshing={profileQuery.isRefetching}
+              onRefresh={() => {
+                profileQuery.refetch();
+              }}
+              tintColor={primary}
+              colors={[primary]}
+              progressBackgroundColor={card}
+            />
+          }
+        >
           <Card>
             <View className="items-center">
               <Avatar
@@ -64,31 +100,55 @@ export default function EditProfileScreen() {
               />
             </View>
 
-            <Field
-              className="mt-4"
-              label={t("editProfile.name")}
-              icon="badge"
-              value={values.name}
-              onChangeText={(value) => update("name", value)}
-              placeholder={t("payment.namePlaceholder")}
+            <Controller
+              control={control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <Field
+                  className="mt-4"
+                  label={t("editProfile.name")}
+                  icon="badge"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  placeholder={t("payment.namePlaceholder")}
+                />
+              )}
             />
-            <Field
-              className="mt-3"
-              label={t("editProfile.phone")}
-              icon="phone"
-              keyboardType="phone-pad"
-              value={values.phone}
-              onChangeText={(value) => update("phone", value)}
-              placeholder={t("payment.phonePlaceholder")}
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <Field
+                  className="mt-3"
+                  label={t("editProfile.phone")}
+                  icon="phone"
+                  keyboardType="phone-pad"
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  placeholder={t("payment.phonePlaceholder")}
+                />
+              )}
             />
-            <Field
-              className="mt-3"
-              label={t("editProfile.email")}
-              icon="mail-outline"
-              keyboardType="email-address"
-              value={values.email}
-              onChangeText={(value) => update("email", value)}
-              placeholder="name@example.com"
+            <Controller
+              control={control}
+              name="email"
+              render={({ field, fieldState }) => (
+                <Field
+                  className="mt-3"
+                  label={t("editProfile.email")}
+                  icon="mail-outline"
+                  keyboardType="email-address"
+                  value={field.value ?? ""}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                  placeholder="name@example.com"
+                />
+              )}
             />
           </Card>
 
@@ -96,10 +156,10 @@ export default function EditProfileScreen() {
             className="mt-4"
             label={t("editProfile.save")}
             icon="check"
-            loading={updateProfile.isPending}
-            onPress={save}
+            loading={updateProfile.isPending || isSubmitting}
+            onPress={handleSubmit(onSubmit, showValidationToast)}
           />
-        </View>
+        </KeyboardAwareScrollView>
       )}
     </Screen>
   );

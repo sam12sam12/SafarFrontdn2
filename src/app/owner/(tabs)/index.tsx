@@ -187,80 +187,77 @@ export default function OwnerTripsScreen() {
             </View>
           </>
         ) : (
-          <>
-            {upcoming ? (
-              <View className="mt-3">
-                <OwnerNextTripCard
-                  trip={upcoming}
-                  driver={drivers?.find((driver) => driver.id === upcoming.driverId)}
-                  onPress={() =>
-                    router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })
-                  }
+          <Section title={t("owner.tripsTitle")}>
+            {/* Filters — date, route, kind and status menus */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-2 pr-4 items-center"
+            >
+              {anyFilterActive ? (
+                <ClearFiltersChip
+                  onPress={() => {
+                    setRouteFilter("all");
+                    setKindFilter("all");
+                    setStatusFilter("all");
+                  }}
                 />
-              </View>
+              ) : null}
+              <FilterTriggerChip
+                label={formatRelativeDay(day, i18n.language)}
+                active
+                onPress={() => setDateSheet(true)}
+              />
+              <FilterTriggerChip
+                label={routeChipLabel}
+                active={routeFilter !== "all"}
+                onPress={() => setRouteSheet(true)}
+              />
+              <FilterTriggerChip
+                label={kindChipLabel}
+                active={kindFilter !== "all"}
+                onPress={() => setKindSheet(true)}
+              />
+              <FilterTriggerChip
+                label={statusChipLabel}
+                active={statusFilter !== "all"}
+                onPress={() => setStatusSheet(true)}
+              />
+            </ScrollView>
+
+            {/* Upcoming departure — leads the trip cards, not the filters */}
+            {upcoming ? (
+              <OwnerNextTripCard
+                trip={upcoming}
+                driver={drivers?.find((driver) => driver.id === upcoming.driverId)}
+                onPress={() =>
+                  router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })
+                }
+              />
             ) : null}
 
-            <Section title={t("owner.tripsTitle")}>
-              {/* Filters — date, route, kind and status menus */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerClassName="gap-2 pr-4 items-center"
-              >
-                {anyFilterActive ? (
-                  <ClearFiltersChip
-                    onPress={() => {
-                      setRouteFilter("all");
-                      setKindFilter("all");
-                      setStatusFilter("all");
-                    }}
+            {visible.filter((trip) => trip.id !== upcoming?.id).length === 0 ? (
+              <Card className="items-center py-10">
+                <Text className="text-base text-muted">{t("owner.emptyFilter")}</Text>
+              </Card>
+            ) : (
+              visible
+                .filter((trip) => trip.id !== upcoming?.id)
+                .map((trip) => (
+                  <OwnerTripCard
+                    key={trip.id}
+                    trip={trip}
+                    driver={drivers?.find((driver) => driver.id === trip.driverId)}
+                    onPress={() =>
+                      router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })
+                    }
+                    onAssign={() =>
+                      router.push({ pathname: "/owner/trip/edit/[id]", params: { id: trip.id } })
+                    }
                   />
-                ) : null}
-                <FilterTriggerChip
-                  label={formatRelativeDay(day, i18n.language)}
-                  active
-                  onPress={() => setDateSheet(true)}
-                />
-                <FilterTriggerChip
-                  label={routeChipLabel}
-                  active={routeFilter !== "all"}
-                  onPress={() => setRouteSheet(true)}
-                />
-                <FilterTriggerChip
-                  label={kindChipLabel}
-                  active={kindFilter !== "all"}
-                  onPress={() => setKindSheet(true)}
-                />
-                <FilterTriggerChip
-                  label={statusChipLabel}
-                  active={statusFilter !== "all"}
-                  onPress={() => setStatusSheet(true)}
-                />
-              </ScrollView>
-
-              {visible.filter((trip) => trip.id !== upcoming?.id).length === 0 ? (
-                <Card className="items-center py-10">
-                  <Text className="text-base text-muted">{t("owner.emptyFilter")}</Text>
-                </Card>
-              ) : (
-                visible
-                  .filter((trip) => trip.id !== upcoming?.id)
-                  .map((trip) => (
-                    <OwnerTripCard
-                      key={trip.id}
-                      trip={trip}
-                      driver={drivers?.find((driver) => driver.id === trip.driverId)}
-                      onPress={() =>
-                        router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })
-                      }
-                      onAssign={() =>
-                        router.push({ pathname: "/owner/trip/edit/[id]", params: { id: trip.id } })
-                      }
-                    />
-                  ))
-              )}
-            </Section>
-          </>
+                ))
+            )}
+          </Section>
         )}
       </View>
 

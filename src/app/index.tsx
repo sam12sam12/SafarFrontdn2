@@ -140,7 +140,7 @@ export default function OnboardingScreen() {
           </View>
         </View>
 
-        <View className="flex-row items-center gap-2 rounded-base bg-elevated border border-border px-3 py-2.5">
+        <View className="flex-row items-center gap-2 rounded-base bg-elevated border border-border px-4 py-1">
           <Text className="text-base-lg">🇦🇫</Text>
           <Text className="text-base-lg font-semibold text-text border-r border-border pr-2">
             +93

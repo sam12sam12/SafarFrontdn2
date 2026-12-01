@@ -603,7 +603,7 @@
     "dispatch": "Dispatch",
     "directions": "Directions to Gate 3",
     "gateToast": "Gate 3 is the boarding turnstile at Aino Mina.",
-    "statsKicker": "COMPLETED TRIPS ONLY",
+    "statsKicker": "Completed trips only",
     "statsTitle": "My stats",
     "statement": "Statement",
     "statementBody": "Your monthly statement will be ready in the Sarafi ledger.",
@@ -625,7 +625,7 @@
     "payoutHistory": "PAYOUT HISTORY",
     "sarafiLedger": "Sarafi Ledger",
     "lifetime": "Lifetime: {{trips}} trips • {{km}} km on Highway 1",
-    "portal": "DRIVER PORTAL",
+    "portal": "Driver portal",
     "profile": "Profile",
     "qr": "Driver QR",
     "qrBody": "Show this code at the terminal desk.",
@@ -664,7 +664,8 @@
     "openManifest": "Open {{code}} manifest",
     "vipFamily": "VIP Family",
     "shared": "Shared",
-    "hwyDirect": "Hwy 1 Direct"
+    "hwyDirect": "Hwy 1 Direct",
+    "badge": "Driver"
   },
   "owner": {
     "roleTag": "Highway 1 · Owner",
@@ -1146,7 +1147,11 @@
     "saved": "Profile updated",
     "savedSub": "Your details are up to date.",
     "nameRequired": "Enter your name",
-    "nameRequiredSub": "A name is required to issue tickets."
+    "nameRequiredSub": "A name is required to issue tickets.",
+    "emailInvalid": "Enter a valid email address",
+    "saving": "Saving…",
+    "saveFailed": "Could not save",
+    "saveFailedSub": "Please try again."
   },
   "savedPassengers": {
     "title": "Saved passengers",

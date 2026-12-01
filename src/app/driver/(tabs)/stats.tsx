@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 
 import { DriverStatsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
@@ -27,9 +28,29 @@ export default function DriverStatsScreen() {
     { label: t("driver.range.year"), value: "year" },
   ];
 
+  const header = (
+    <AppHeader
+      title={t("driver.statsTitle")}
+      subtitle={t("driver.statsKicker")}
+      showBack={false}
+      right={
+        <AppButton
+          label={t("driver.statement")}
+          onPress={() => showToast("info", t("driver.statement"), t("driver.statementBody"))}
+          variant="secondary"
+          size="xs"
+          pill
+          icon="receipt-long"
+          iconPosition="left"
+        />
+      }
+    />
+  );
+
   if (isLoading || !stats) {
     return (
       <Screen contentClassName="pb-8">
+        {header}
         <DriverStatsSkeleton />
       </Screen>
     );
@@ -44,30 +65,13 @@ export default function DriverStatsScreen() {
       refreshing={statsQuery.isRefetching}
       onRefresh={() => statsQuery.refetch()}
     >
-      <View className="px-4">
-        <View className="flex-row items-start justify-between mt-4">
-          <View>
-            <Text className="text-2xs font-bold uppercase tracking-[1.1px] text-muted">
-              {t("driver.statsKicker")}
-            </Text>
-            <Text className="text-2xl font-bold text-text mt-1">{t("driver.statsTitle")}</Text>
-          </View>
-          <AppButton
-            label={t("driver.statement")}
-            onPress={() => showToast("info", t("driver.statement"), t("driver.statementBody"))}
-            variant="secondary"
-            size="xs"
-            pill
-            icon="receipt-long"
-            iconPosition="left"
-          />
-        </View>
+      {header}
 
+      <View className="px-4">
         <Segmented
           options={options}
           value={range}
           onChange={(value) => setRange(value as StatsRange)}
-          className="mt-4"
           compact
         />
 

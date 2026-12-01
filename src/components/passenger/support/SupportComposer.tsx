@@ -35,7 +35,7 @@ export function SupportComposer({ value, onChangeText, onSend, onAttach, sending
         placeholder={t("support.composerPlaceholder")}
         placeholderTextColor={colors.placeholder}
         multiline
-        className="flex-1 max-h-28 rounded-2xl bg-elevated border border-border px-4 py-2.5 text-base-lg text-text"
+        className="flex-1 max-h-28 rounded-2xl bg-elevated border border-border px-4 py-1.5 text-base-lg text-text"
         style={{ textAlignVertical: "center" }}
       />
 

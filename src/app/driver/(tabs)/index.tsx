@@ -17,12 +17,14 @@ import { useUnreadCount } from "@/lib/queries/notificationsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
-import { formatTripDate } from "@/lib/dates";
+import { addDaysISO, DEMO_TODAY, formatTripDate } from "@/lib/dates";
 
 const DRIVER_ID = "d-wali";
 type TabKey = "upcoming" | "completed" | "cancelled";
 
-const UPCOMING_WINDOW_END = "2026-11-25";
+/** Seed trips run about a week out from "today" — same window, now relative
+ * to the real device date instead of a fixed calendar day. */
+const UPCOMING_WINDOW_END = addDaysISO(DEMO_TODAY, 6);
 
 export default function DriverTripsScreen() {
   const router = useRouter();
@@ -93,11 +95,34 @@ export default function DriverTripsScreen() {
         driverQuery.refetch();
       }}
     >
+      {/* Brand bar — identical chrome to the passenger/owner brand bar, always
+          visible (never hidden behind the trips skeleton) */}
+      <View className="bg-card border-b border-border px-4 pb-3 flex-row items-center justify-between" style={{ paddingTop: 6 }}>
+        <View className="flex-row items-center gap-2.5">
+          <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
+            <Icon name="route" size={20} color="#FFFFFF" />
+          </View>
+          <View>
+            <Text className="text-lg font-bold text-text">Express Highway</Text>
+            <Text className="text-2xs font-bold uppercase tracking-[1px] text-primary">
+              {t("driver.badge")}
+            </Text>
+          </View>
+        </View>
+        <HeaderIcon
+          icon="notifications-none"
+          accessibilityLabel={t("notifications.title")}
+          badge={unread > 0}
+          onPress={() => router.push("/driver/notifications")}
+        />
+      </View>
+
       {isLoading || !driver ? (
         <DriverTripsSkeleton />
       ) : (
         <View className="px-4">
-          <View className="flex-row items-center justify-between py-2 border-b border-border">
+          {/* Driver status — on-shift info, not brand chrome */}
+          <View className="flex-row items-center justify-between py-2 mt-1">
             <View className="flex-row items-center gap-1.5 rounded-full bg-successSoft border border-success/20 px-2.5 py-1">
               <View className="w-1.5 h-1.5 rounded-full bg-success" />
               <Text className="text-2xs font-semibold text-success">
@@ -112,7 +137,7 @@ export default function DriverTripsScreen() {
             </View>
           </View>
 
-          <View className="flex-row items-center gap-3 py-3.5">
+          <View className="flex-row items-center gap-3 py-3 border-b border-border">
             <DriverAvatar initials={driver.initials} size={50} online={driver.online} />
             <View className="flex-1">
               <Text className="text-2xs font-bold uppercase tracking-[0.7px] text-muted" numberOfLines={1}>
@@ -122,17 +147,7 @@ export default function DriverTripsScreen() {
                 {t("driver.salaam", { name: driver.name })}
               </Text>
             </View>
-            <HeaderIcon
-              icon="notifications-none"
-              accessibilityLabel={t("notifications.title")}
-              badge={unread > 0}
-              onPress={() => router.push("/driver/notifications")}
-            />
           </View>
-
-          {nextTrip ? (
-            <DriverHeroCard trip={nextTrip} driver={driver} onPress={() => openTrip(nextTrip)} />
-          ) : null}
 
           <View className="flex-row items-center bg-disable rounded-full p-1 mt-3">
             {tabs.map((item) => {
@@ -162,6 +177,13 @@ export default function DriverTripsScreen() {
               );
             })}
           </View>
+
+          {/* Next departure — leads the trip cards, not the tabs */}
+          {tab === "upcoming" && nextTrip ? (
+            <View className="mt-3">
+              <DriverHeroCard trip={nextTrip} driver={driver} onPress={() => openTrip(nextTrip)} />
+            </View>
+          ) : null}
 
           <View className="gap-3 mt-3">
             {visible.length === 0 ? (

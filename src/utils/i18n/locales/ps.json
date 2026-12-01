@@ -664,7 +664,8 @@
     "openManifest": "د {{code}} لړلیک پرانیستل",
     "vipFamily": "VIP کورنۍ",
     "shared": "شریک",
-    "hwyDirect": "لویه لاره ۱ مستقیم"
+    "hwyDirect": "لویه لاره ۱ مستقیم",
+    "badge": "ډرایور"
   },
   "owner": {
     "roleTag": "د لویې لارې ۱ · مالک",
@@ -1146,7 +1147,11 @@
     "saved": "پروفایل نوی شو",
     "savedSub": "ستاسو معلومات تازه دي.",
     "nameRequired": "خپل نوم ولیکئ",
-    "nameRequiredSub": "د ټکټ جوړولو لپاره نوم اړین دی."
+    "nameRequiredSub": "د ټکټ جوړولو لپاره نوم اړین دی.",
+    "emailInvalid": "یو معتبر ایمیل ولیکئ",
+    "saving": "ساتل کیږي…",
+    "saveFailed": "خوندي نشو",
+    "saveFailedSub": "مهرباني وکړئ بیا هڅه وکړئ."
   },
   "savedPassengers": {
     "title": "خوندي شوي مسافران",

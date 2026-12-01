@@ -1,8 +1,18 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Text, TextInput, View } from "react-native";
+import { RefreshControl, Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useCSSVariable } from "uniwind";
 
+import {
+  type CheckoutFormValues,
+  getCheckoutDefaults,
+  toCreateBookingInput,
+  useCheckoutSchema,
+} from "@/Schemas/checkoutSchema";
 import { BookedSeatCard } from "@/components/passenger/BookedSeatCard";
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
 import { PaymentSkeleton } from "@/components/skeletons/PassengerSkeletons";
@@ -40,6 +50,7 @@ const METHODS: {
 export default function PaymentsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
   const params = useLocalSearchParams<{ id: string; seats?: string }>();
   const seatIds = useMemo(
     () => (params.seats ?? "").split(",").filter(Boolean),
@@ -55,25 +66,39 @@ export default function PaymentsScreen() {
   const { data: defaultPayment } = useDefaultPaymentMethod();
   const { data: driver } = useDriver(trip?.driverId);
   const createBooking = useCreateBooking();
+  const schema = useCheckoutSchema();
 
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("0700 123 456");
-  const [tazkira, setTazkira] = useState("TK-982410-KD");
-  const [paymentChoice, setPaymentChoice] = useState<PaymentMethod | null>(null);
-  const [luggage, setLuggage] = useState("0");
-  const [note, setNote] = useState("");
-  const [luggageSheet, setLuggageSheet] = useState(false);
-  const prefilled = useRef(false);
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<CheckoutFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getCheckoutDefaults(profile?.name, defaultPayment),
+  });
 
+  // The profile and the saved default payment method load async — each
+  // backfills its field once, but only before the passenger has touched it.
+  const namePrefilled = useRef(false);
+  const paymentPrefilled = useRef(false);
   useEffect(() => {
-    if (!profile || prefilled.current) return;
-    setName(profile.name);
-    prefilled.current = true;
-  }, [profile]);
+    if (profile && !namePrefilled.current) {
+      setValue("name", profile.name);
+      namePrefilled.current = true;
+    }
+  }, [profile, setValue]);
+  useEffect(() => {
+    if (defaultPayment && !paymentPrefilled.current) {
+      setValue("payment", defaultPayment);
+      paymentPrefilled.current = true;
+    }
+  }, [defaultPayment, setValue]);
 
-  // Preselect the passenger's default payment method once it loads.
-  // The saved default is preselected until the passenger picks another one.
-  const payment = paymentChoice ?? defaultPayment ?? null;
+  const watchedName = useWatch({ control, name: "name" });
+  const passengerName = watchedName?.trim() || profile?.name || "";
+
+  const [luggageSheet, setLuggageSheet] = useState(false);
 
   const selectedSeats = useMemo(
     () => (seats ?? []).filter((seat) => seatIds.includes(seat.id)),
@@ -81,7 +106,6 @@ export default function PaymentsScreen() {
   );
   const total = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
   const usd = (total / 70.22).toFixed(2);
-  const passengerName = name.trim() || profile?.name || "";
 
   const LUGGAGE_OPTIONS: SelectOption<string>[] = ["0", "1", "2", "3", "4"].map((count) => ({
     value: count,
@@ -91,41 +115,38 @@ export default function PaymentsScreen() {
         : t("payment.luggageBags", { count: Number(count) }),
     icon: count === "0" ? "luggage" : "work",
   }));
-  const luggageLabel =
+  const luggageLabel = (luggage: string) =>
     luggage === "0"
       ? t("payment.luggageNone")
       : t("payment.luggageBags", { count: Number(luggage) });
 
   const [confirmVisible, setConfirmVisible] = useState(false);
+  const [pendingValues, setPendingValues] = useState<CheckoutFormValues | null>(null);
 
-  const requestConfirm = () => {
+  const requestConfirm = (values: CheckoutFormValues) => {
     if (!trip || selectedSeats.length === 0) return;
-    if (!payment) {
-      showToast("warning", t("payment.selectMethod"), t("payment.selectMethodSub"));
-      return;
-    }
-    if (!passengerName) {
-      showToast("error", t("payment.passengerDetails"), t("payment.fullName"));
-      return;
-    }
+    setPendingValues(values);
     setConfirmVisible(true);
   };
 
+  const onInvalid = (errors: FieldErrors<CheckoutFormValues>) => {
+    if (errors.payment) {
+      showToast("warning", t("payment.selectMethod"), t("payment.selectMethodSub"));
+    } else if (errors.name) {
+      showToast("error", t("payment.passengerDetails"), t("payment.fullName"));
+    }
+  };
+
   const submit = async () => {
-    if (!trip || !payment) return;
+    if (!trip || !pendingValues) return;
     setConfirmVisible(false);
+    const payment = pendingValues.payment as PaymentMethod;
 
     showLoading(payment === "hesabpay" ? "Authorizing HesabPay…" : "Reserving seats…");
     try {
-      const booking = await createBooking.mutateAsync({
-        tripId: trip.id,
-        seats: seatIds,
-        name: passengerName,
-        phone: phone.replace(/\s/g, ""),
-        payment,
-        luggage: luggage === "0" ? undefined : luggageLabel,
-        note: note.trim() || undefined,
-      });
+      const booking = await createBooking.mutateAsync(
+        toCreateBookingInput(trip.id, seatIds, pendingValues, luggageLabel(pendingValues.luggage)),
+      );
       dismissLoading();
       router.replace({
         pathname: "/passenger/confirmed/[id]",
@@ -139,12 +160,8 @@ export default function PaymentsScreen() {
 
   return (
     <Screen
+      scroll={false}
       contentClassName="pb-52"
-      refreshing={tripQuery.isRefetching || profileQuery.isRefetching}
-      onRefresh={() => {
-        tripQuery.refetch();
-        profileQuery.refetch();
-      }}
       footer={
         trip ? (
           <View className="bg-card border-t border-border px-4 pt-3" style={{ paddingBottom: 16 }}>
@@ -165,7 +182,7 @@ export default function PaymentsScreen() {
 
             <AppButton
               label={t("payment.confirm")}
-              onPress={requestConfirm}
+              onPress={handleSubmit(requestConfirm, onInvalid)}
               loading={createBooking.isPending}
               disabled={createBooking.isPending}
               className="mt-3"
@@ -179,7 +196,24 @@ export default function PaymentsScreen() {
       {tripQuery.isLoading || seatsQuery.isLoading || !trip ? (
         <PaymentSkeleton />
       ) : (
-        <View className="px-4 gap-3">
+        <KeyboardAwareScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={24}
+          contentContainerClassName="px-4 gap-3 pb-52"
+          refreshControl={
+            <RefreshControl
+              refreshing={tripQuery.isRefetching || profileQuery.isRefetching}
+              onRefresh={() => {
+                tripQuery.refetch();
+                profileQuery.refetch();
+              }}
+              tintColor={primary}
+              colors={[primary]}
+              progressBackgroundColor={card}
+            />
+          }
+        >
           <Card>
             <View className="flex-row items-start justify-between">
               <View className="flex-1 pr-2">
@@ -192,45 +226,66 @@ export default function PaymentsScreen() {
             <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mt-4 mb-1.5">
               {t("payment.fullName")}
             </Text>
-            <InputShell icon="badge">
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder={t("payment.namePlaceholder")}
-                placeholderTextColor={colors.placeholder}
-                className="flex-1 text-base-lg font-semibold text-text"
-              />
-            </InputShell>
+            <Controller
+              control={control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <InputShell icon="badge" error={fieldState.error?.message}>
+                  <TextInput
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    onBlur={field.onBlur}
+                    placeholder={t("payment.namePlaceholder")}
+                    placeholderTextColor={colors.placeholder}
+                    className="flex-1 text-base-lg font-semibold text-text"
+                  />
+                </InputShell>
+              )}
+            />
 
             <View className="flex-row gap-2.5 mt-3">
               <View className="flex-1">
                 <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
                   {t("payment.phone")}
                 </Text>
-                <InputShell icon="phone">
-                  <TextInput
-                    value={phone}
-                    onChangeText={setPhone}
-                    keyboardType="phone-pad"
-                    placeholder={t("payment.phonePlaceholder")}
-                    placeholderTextColor={colors.placeholder}
-                    className="flex-1 text-base-lg font-semibold text-text"
-                  />
-                </InputShell>
+                <Controller
+                  control={control}
+                  name="phone"
+                  render={({ field, fieldState }) => (
+                    <InputShell icon="phone" error={fieldState.error?.message}>
+                      <TextInput
+                        value={field.value}
+                        onChangeText={field.onChange}
+                        onBlur={field.onBlur}
+                        keyboardType="phone-pad"
+                        placeholder={t("payment.phonePlaceholder")}
+                        placeholderTextColor={colors.placeholder}
+                        className="flex-1 text-base-lg font-semibold text-text"
+                      />
+                    </InputShell>
+                  )}
+                />
               </View>
               <View className="flex-1">
                 <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
                   {t("payment.tazkira")}
                 </Text>
-                <InputShell icon="fingerprint">
-                  <TextInput
-                    value={tazkira}
-                    onChangeText={setTazkira}
-                    placeholder={t("payment.tazkiraPlaceholder")}
-                    placeholderTextColor={colors.placeholder}
-                    className="flex-1 text-base-lg font-semibold text-text"
-                  />
-                </InputShell>
+                <Controller
+                  control={control}
+                  name="tazkira"
+                  render={({ field, fieldState }) => (
+                    <InputShell icon="fingerprint" error={fieldState.error?.message}>
+                      <TextInput
+                        value={field.value}
+                        onChangeText={field.onChange}
+                        onBlur={field.onBlur}
+                        placeholder={t("payment.tazkiraPlaceholder")}
+                        placeholderTextColor={colors.placeholder}
+                        className="flex-1 text-base-lg font-semibold text-text"
+                      />
+                    </InputShell>
+                  )}
+                />
               </View>
             </View>
 
@@ -238,24 +293,49 @@ export default function PaymentsScreen() {
               <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted mb-1.5">
                 {t("payment.luggage")}
               </Text>
-              <Ripple
-                onPress={() => setLuggageSheet(true)}
-                accessibilityLabel={t("payment.luggage")}
-                className="flex-row items-center gap-2 rounded-base bg-elevated border border-secBorder px-2.5 py-2.5"
-              >
-                <Icon name="luggage" size={16} color={colors.secText} />
-                <Text className="flex-1 text-base-lg font-semibold text-text">{luggageLabel}</Text>
-                <Icon name="expand-more" size={18} color={colors.secText} />
-              </Ripple>
+              <Controller
+                control={control}
+                name="luggage"
+                render={({ field }) => (
+                  <>
+                    <Ripple
+                      onPress={() => setLuggageSheet(true)}
+                      accessibilityLabel={t("payment.luggage")}
+                      className="flex-row items-center gap-2 rounded-base bg-elevated border border-secBorder px-2.5 py-2.5"
+                    >
+                      <Icon name="luggage" size={16} color={colors.secText} />
+                      <Text className="flex-1 text-base-lg font-semibold text-text">
+                        {luggageLabel(field.value)}
+                      </Text>
+                      <Icon name="expand-more" size={18} color={colors.secText} />
+                    </Ripple>
+                    <SelectMenuSheet
+                      visible={luggageSheet}
+                      onClose={() => setLuggageSheet(false)}
+                      title={t("payment.luggage")}
+                      options={LUGGAGE_OPTIONS}
+                      value={field.value}
+                      onSelect={field.onChange}
+                    />
+                  </>
+                )}
+              />
             </View>
 
-            <Field
-              className="mt-3"
-              label={t("payment.note")}
-              placeholder={t("payment.notePlaceholder")}
-              value={note}
-              onChangeText={setNote}
-              multiline
+            <Controller
+              control={control}
+              name="note"
+              render={({ field }) => (
+                <Field
+                  className="mt-3"
+                  label={t("payment.note")}
+                  placeholder={t("payment.notePlaceholder")}
+                  value={field.value ?? ""}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  multiline
+                />
+              )}
             />
           </Card>
 
@@ -264,38 +344,49 @@ export default function PaymentsScreen() {
             <Text className="text-base-lg font-bold text-text">{t("payment.method")}</Text>
           </View>
 
-          {METHODS.map((method) => {
-            const active = payment === method.value;
-            return (
-              <Ripple
-                key={method.value}
-                onPress={() => setPaymentChoice(method.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={t(method.titleKey)}
-                className={cn(
-                  "flex-row items-start gap-2.5 rounded-lg border bg-card px-3.5 py-3.5",
-                  active ? "border-primary" : "border-border",
-                )}
-              >
-                <View
-                  className={cn(
-                    "w-5 h-5 rounded-full border items-center justify-center mt-0.5",
-                    active ? "border-primary" : "border-secBorder",
-                  )}
-                >
-                  {active ? <View className="w-2.5 h-2.5 rounded-full bg-primary" /> : null}
-                </View>
-                <View className="flex-1">
-                  <Text className="text-base font-bold text-text">{t(method.titleKey)}</Text>
-                  <Text className="text-xs text-secText mt-1 leading-4">{t(method.subKey)}</Text>
-                </View>
-                <View className="mt-0.5">
-                  <Icon name={method.icon} size={19} color={colors.secText} />
-                </View>
-              </Ripple>
-            );
-          })}
+          <Controller
+            control={control}
+            name="payment"
+            render={({ field }) => (
+              <>
+                {METHODS.map((method) => {
+                  const active = field.value === method.value;
+                  return (
+                    <Ripple
+                      key={method.value}
+                      onPress={() => field.onChange(method.value)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={t(method.titleKey)}
+                      className={cn(
+                        "flex-row items-start gap-2.5 rounded-lg border bg-card px-3.5 py-3.5",
+                        active ? "border-primary" : "border-border",
+                      )}
+                    >
+                      <View
+                        className={cn(
+                          "w-5 h-5 rounded-full border items-center justify-center mt-0.5",
+                          active ? "border-primary" : "border-secBorder",
+                        )}
+                      >
+                        {active ? <View className="w-2.5 h-2.5 rounded-full bg-primary" /> : null}
+                      </View>
+                      <View className="flex-1">
+                        <Text className="text-base font-bold text-text">{t(method.titleKey)}</Text>
+                        <Text className="text-xs text-secText mt-1 leading-4">{t(method.subKey)}</Text>
+                      </View>
+                      <View className="mt-0.5">
+                        <Icon name={method.icon} size={19} color={colors.secText} />
+                      </View>
+                    </Ripple>
+                  );
+                })}
+                {errors.payment ? (
+                  <Text className="text-sm text-error px-1">{errors.payment.message}</Text>
+                ) : null}
+              </>
+            )}
+          />
 
           <TripSummaryCard trip={trip} driver={driver ?? undefined} />
 
@@ -303,17 +394,8 @@ export default function PaymentsScreen() {
             seat={selectedSeats[0]?.id ?? seatIds[0] ?? "02"}
             name={passengerName || "—"}
           />
-        </View>
+        </KeyboardAwareScrollView>
       )}
-
-      <SelectMenuSheet
-        visible={luggageSheet}
-        onClose={() => setLuggageSheet(false)}
-        title={t("payment.luggage")}
-        options={LUGGAGE_OPTIONS}
-        value={luggage}
-        onSelect={setLuggage}
-      />
 
       <ConfirmationModal
         visible={confirmVisible}
@@ -330,11 +412,27 @@ export default function PaymentsScreen() {
   );
 }
 
-function InputShell({ icon, children }: { icon: IconName; children: ReactNode }) {
+function InputShell({
+  icon,
+  error,
+  children,
+}: {
+  icon: IconName;
+  error?: string;
+  children: ReactNode;
+}) {
   return (
-    <View className="flex-row items-center gap-2 rounded-base bg-elevated border border-secBorder px-2.5 py-2.5">
-      <Icon name={icon} size={16} color={colors.secText} />
-      {children}
+    <View>
+      <View
+        className={cn(
+          "flex-row items-center gap-2 rounded-base bg-elevated border px-3 py-1",
+          error ? "border-error" : "border-secBorder",
+        )}
+      >
+        <Icon name={icon} size={16} color={error ? colors.error : colors.secText} />
+        {children}
+      </View>
+      {error ? <Text className="text-sm text-error mt-1.5">{error}</Text> : null}
     </View>
   );
 }

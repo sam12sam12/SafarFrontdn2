@@ -16,6 +16,9 @@ type Props = {
   onChangePeriod: (period: Period) => void;
   label?: string;
   className?: string;
+  /** Validation error message — swaps the border to error-red and renders
+   * this text below the field. */
+  error?: string;
 };
 
 /** Keep only digits and a single colon, cap at HH:MM. */
@@ -37,6 +40,7 @@ export function TimeField({
   onChangePeriod,
   label,
   className,
+  error,
 }: Props) {
   const { t } = useTranslation();
 
@@ -48,8 +52,13 @@ export function TimeField({
         </Text>
       ) : null}
       <View className="flex-row items-center gap-2">
-        <View className="flex-1 flex-row items-center gap-2 rounded-base bg-elevated border border-secBorder px-3 py-2.5">
-          <Icon name="schedule" size={16} color={colors.secText} />
+        <View
+          className={cn(
+            "flex-1 flex-row items-center gap-2 rounded-base bg-elevated border px-3 py-1",
+            error ? "border-error" : "border-secBorder",
+          )}
+        >
+          <Icon name="schedule" size={16} color={error ? colors.error : colors.secText} />
           <TextInput
             value={value}
             onChangeText={(text) => onChangeValue(sanitize(text))}
@@ -90,6 +99,7 @@ export function TimeField({
           })}
         </View>
       </View>
+      {error ? <Text className="text-sm text-error mt-1.5">{error}</Text> : null}
     </View>
   );
 }
