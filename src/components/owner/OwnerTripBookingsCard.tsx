@@ -19,9 +19,9 @@ type Props = {
   bookedSeats?: number;
   tripRevenue?: number;
   busy?: boolean;
-  onOpenTrip: () => void;
   onOpenBooking: (booking: Booking) => void;
   onAccept: (booking: Booking) => void;
+  onDecline: (booking: Booking) => void;
 };
 
 /** A car holds four seats — the card shows the four passengers on board. */
@@ -39,9 +39,9 @@ export function OwnerTripBookingsCard({
   bookedSeats: bookedSeatsProp,
   tripRevenue: tripRevenueProp,
   busy,
-  onOpenTrip,
   onOpenBooking,
   onAccept,
+  onDecline,
 }: Props) {
   const { t, i18n } = useTranslation();
   const vip = trip.service === "vip";
@@ -61,12 +61,15 @@ export function OwnerTripBookingsCard({
   });
   const rows = sorted.slice(0, VISIBLE_ROWS);
   const hidden = sorted.length - rows.length;
+  const firstHidden = sorted[VISIBLE_ROWS];
 
   return (
     <Card className="p-0 overflow-hidden">
-      {/* Trip identity — identical grammar to the trip card */}
+      {/* Trip identity — tapping it opens this trip's top booking, same as a
+          booking row. The Bookings tab never links to the trip screen; that
+          lives in the Trips tab. */}
       <Pressable
-        onPress={onOpenTrip}
+        onPress={() => onOpenBooking(rows[0])}
         accessibilityLabel={`${trip.code} ${trip.from} ${trip.to}`}
         className="p-4 pb-3"
         style={({ pressed }) => (pressed ? { opacity: 0.95 } : undefined)}
@@ -131,7 +134,7 @@ export function OwnerTripBookingsCard({
             />
           </View>
           <View className="flex-row items-center gap-1">
-            <Text className="text-sm font-semibold text-primary">{t("trip.manage")}</Text>
+            <Text className="text-sm font-semibold text-primary">{t("owner.bookingDetailsTitle")}</Text>
             <Icon name="chevron-right" size={18} color={colors.primary} />
           </View>
         </View>
@@ -162,12 +165,13 @@ export function OwnerTripBookingsCard({
             busy={busy}
             onOpen={() => onOpenBooking(booking)}
             onAccept={() => onAccept(booking)}
+            onDecline={() => onDecline(booking)}
           />
         ))}
 
-        {hidden > 0 ? (
+        {hidden > 0 && firstHidden ? (
           <Pressable
-            onPress={onOpenTrip}
+            onPress={() => onOpenBooking(firstHidden)}
             accessibilityLabel={t("owner.moreBookings", { count: hidden })}
             className="flex-row items-center justify-between border-t border-secBorder py-2.5"
             style={({ pressed }) => (pressed ? { opacity: 0.92 } : undefined)}

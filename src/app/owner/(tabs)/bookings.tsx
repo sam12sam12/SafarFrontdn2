@@ -13,7 +13,7 @@ import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
 import { showToast } from "@/components/ui/Toast";
 import type { Booking, Trip } from "@/lib/db/types";
-import { useAcceptBooking, useBookings } from "@/lib/queries/bookingsQueries";
+import { useAcceptBooking, useBookings, useDeclineBooking } from "@/lib/queries/bookingsQueries";
 import { useDrivers } from "@/lib/queries/driversQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 
@@ -32,6 +32,7 @@ export default function OwnerBookingsScreen() {
   const { data: trips } = tripsQuery;
   const { data: drivers } = useDrivers();
   const accept = useAcceptBooking();
+  const decline = useDeclineBooking();
 
   const findDriver = (driverId?: string) => drivers?.find((driver) => driver.id === driverId);
 
@@ -126,6 +127,19 @@ export default function OwnerBookingsScreen() {
     }
   };
 
+  const declineBooking = async (booking: Booking) => {
+    try {
+      await decline.mutateAsync(booking.id);
+      showToast(
+        "warning",
+        t("owner.bookingDeclined"),
+        t("owner.bookingDeclinedSub", { code: booking.code }),
+      );
+    } catch {
+      showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));
+    }
+  };
+
   const header = (
     <AppHeader
       title={t("owner.bookingsTitle")}
@@ -185,14 +199,12 @@ export default function OwnerBookingsScreen() {
                 driver={findDriver(group.trip.driverId)}
                 bookings={group.bookings}
                 {...tripMetrics(group.trip.id)}
-                busy={accept.isPending}
-                onOpenTrip={() =>
-                  router.push({ pathname: "/owner/trip/[id]", params: { id: group.trip.id } })
-                }
+                busy={accept.isPending || decline.isPending}
                 onOpenBooking={(booking) =>
                   router.push({ pathname: "/owner/booking/[id]", params: { id: booking.id } })
                 }
                 onAccept={acceptBooking}
+                onDecline={declineBooking}
               />
             ))
           )}

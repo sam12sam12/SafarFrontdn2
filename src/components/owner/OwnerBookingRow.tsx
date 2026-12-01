@@ -15,10 +15,18 @@ type Props = {
   highlighted?: boolean;
   onOpen: () => void;
   onAccept: () => void;
+  onDecline: () => void;
 };
 
 /** One passenger: mini cabin with their seat on the left, customer on the right. */
-export function OwnerBookingRow({ booking, busy, highlighted, onOpen, onAccept }: Props) {
+export function OwnerBookingRow({
+  booking,
+  busy,
+  highlighted,
+  onOpen,
+  onAccept,
+  onDecline,
+}: Props) {
   const { t } = useTranslation();
   const paid = booking.paymentStatus === "paid";
   const cancelled = booking.status === "cancelled";
@@ -86,13 +94,23 @@ export function OwnerBookingRow({ booking, busy, highlighted, onOpen, onAccept }
           {booking.amount.toLocaleString("en-US")}
         </Text>
         {requested ? (
-          <AppButton
-            label={t("owner.acceptShort")}
-            onPress={onAccept}
-            disabled={busy}
-            size="xs"
-            pill
-          />
+          <View className="flex-row items-center gap-1.5">
+            <AppButton
+              label={t("owner.cancel")}
+              onPress={onDecline}
+              disabled={busy}
+              variant="danger"
+              size="xs"
+              pill
+            />
+            <AppButton
+              label={t("owner.acceptShort")}
+              onPress={onAccept}
+              disabled={busy}
+              size="xs"
+              pill
+            />
+          </View>
         ) : highlighted ? (
           <Badge label={t("owner.thisBooking")} tone="blue" compact />
         ) : (

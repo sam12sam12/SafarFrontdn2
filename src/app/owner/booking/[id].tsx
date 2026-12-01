@@ -8,12 +8,9 @@ import { CabinManifest } from "@/components/trip/CabinManifest";
 import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DetailRow } from "@/components/ui/DetailRow";
-import { Icon } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import {
@@ -27,12 +24,11 @@ import { useSeatMap, useTrips } from "@/lib/queries/tripsQueries";
 import { formatRelativeDateTime, formatTripDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/utils/cn";
-import { colors } from "@/utils/theme";
 
 /**
- * One booking, in the same order the owner thinks about it: who is travelling,
- * the trip they are on, the seats they hold, what they paid, then the trail and
- * the follow-up actions.
+ * One trip's booking request, in the same order the owner thinks about it:
+ * the trip itself, the cabin and who holds which seat, everyone requesting
+ * this departure, then what this specific request paid.
  */
 export default function OwnerBookingDetailsScreen() {
   const { t, i18n } = useTranslation();
@@ -62,7 +58,6 @@ export default function OwnerBookingDetailsScreen() {
     );
   }
 
-  const wholeCar = trip?.service === "vip" || booking.seats.length > 1;
   const createdLabel = formatRelativeDateTime(booking.createdAt, i18n.language);
   const tripSeats = seats ?? [];
   const bookedCount = tripSeats.filter((seat) => seat.status !== "available").length;
@@ -77,26 +72,6 @@ export default function OwnerBookingDetailsScreen() {
     });
   const pendingOnTrip = tripBookings.filter((entry) => entry.status === "new").length;
 
-  const history = [
-    {
-      label: wholeCar ? t("owner.historyBooked") : t("owner.historyBookedSeat"),
-      time: createdLabel,
-      done: true,
-    },
-    ...(paid
-      ? [
-          {
-            label: t("owner.paidWithHesabpay", { amount: formatNumber(booking.amount) }),
-            time: createdLabel,
-            done: true,
-          },
-        ]
-      : []),
-    ...(booking.status === "new"
-      ? [{ label: t("owner.waitingAccept"), time: t("owner.now"), done: false }]
-      : []),
-  ];
-
   const detailRows = [
     ...(booking.pickup ? [{ label: t("owner.pickup"), value: booking.pickup }] : []),
     ...(booking.luggage ? [{ label: t("owner.luggage"), value: booking.luggage }] : []),
@@ -109,42 +84,10 @@ export default function OwnerBookingDetailsScreen() {
       refreshing={bookingQuery.isRefetching}
       onRefresh={() => bookingQuery.refetch()}
       footer={
-        <View className="flex-row gap-2.5 px-4 py-3 bg-mainBack border-t border-border">
-          {booking.status === "new" ? (
-            <>
-              <AppButton
-                label={t("owner.declineRefund")}
-                variant="danger"
-                className="flex-1"
-                loading={decline.isPending}
-                onPress={async () => {
-                  try {
-                    await decline.mutateAsync(booking.id);
-                    showToast("warning", t("owner.requestDeclined"), t("owner.seatsReleased"));
-                  } catch {
-                    showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));
-                  }
-                }}
-              />
-              <AppButton
-                label={t("owner.acceptBooking")}
-                className="flex-[1.4]"
-                loading={accept.isPending}
-                onPress={async () => {
-                  try {
-                    await accept.mutateAsync(booking.id);
-                    showToast(
-                      "success",
-                      t("owner.bookingAccepted"),
-                      t("owner.bookingConfirmedSub", { code: booking.code }),
-                    );
-                  } catch {
-                    showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
-                  }
-                }}
-              />
-            </>
-          ) : (
+        // Pending requests are accepted/declined individually from the row
+        // list below — no page-level confirm action duplicating that.
+        booking.status !== "new" ? (
+          <View className="flex-row gap-2.5 px-4 py-3 bg-mainBack border-t border-border">
             <AppButton
               label={t("owner.messagePassenger")}
               onPress={() =>
@@ -152,8 +95,8 @@ export default function OwnerBookingDetailsScreen() {
               }
               className="flex-1"
             />
-          )}
-        </View>
+          </View>
+        ) : undefined
       }
     >
       <AppHeader
@@ -175,46 +118,6 @@ export default function OwnerBookingDetailsScreen() {
       />
 
       <View className="px-4 gap-3">
-        {/* Traveller */}
-        <Card className="gap-3">
-          <View className="flex-row items-center gap-3">
-            <Avatar initials={booking.initials} size="lg" />
-            <View className="flex-1">
-              <Text className="text-lg font-bold text-text" numberOfLines={1}>
-                {booking.passengerName}
-              </Text>
-              <Text className="text-base text-secText mt-0.5">{booking.phone}</Text>
-              <Text className="text-sm text-secText mt-0.5">
-                {booking.thirdTrip
-                  ? t("owner.thirdTripWithYou")
-                  : t("owner.tripsWithYou", { count: 1 })}
-              </Text>
-            </View>
-          </View>
-          <View className="flex-row gap-2">
-            <AppButton
-              label={t("owner.call")}
-              onPress={() => showToast("info", t("owner.calling"), booking.phone)}
-              variant="ghost"
-              size="sm"
-              icon="phone"
-              iconPosition="left"
-              className="flex-1"
-            />
-            <AppButton
-              label={t("owner.sms")}
-              onPress={() =>
-                showToast("success", t("owner.smsSent"), t("owner.smsSentSub", { phone: booking.phone }))
-              }
-              variant="ghost"
-              size="sm"
-              icon="sms"
-              iconPosition="left"
-              className="flex-1"
-            />
-          </View>
-        </Card>
-
         {/* The trip exactly as it appears on the trips board */}
         {trip ? (
           <TripRouteHero
@@ -308,6 +211,18 @@ export default function OwnerBookingDetailsScreen() {
                     showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
                   }
                 }}
+                onDecline={async () => {
+                  try {
+                    await decline.mutateAsync(entry.id);
+                    showToast(
+                      "warning",
+                      t("owner.bookingDeclined"),
+                      t("owner.bookingDeclinedSub", { code: entry.code }),
+                    );
+                  } catch {
+                    showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));
+                  }
+                }}
               />
             ))}
           </View>
@@ -370,53 +285,6 @@ export default function OwnerBookingDetailsScreen() {
               compact
             />
           </View>
-        </Card>
-
-        {/* Trail */}
-        <Card>
-          <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted mb-2">
-            {t("owner.history")}
-          </Text>
-          {history.map((item, index) => (
-            <View key={`${item.label}-${index}`} className="flex-row items-start gap-3 py-2">
-              <View className="items-center w-3 mt-1">
-                <View
-                  className={
-                    item.done
-                      ? "w-3 h-3 rounded-full bg-primary"
-                      : "w-3 h-3 rounded-full border-2 border-warning bg-card"
-                  }
-                />
-                {index < history.length - 1 ? <View className="w-[1.5px] h-6 bg-border" /> : null}
-              </View>
-              <Text className="text-base-lg font-semibold text-text flex-1">{item.label}</Text>
-              <Text className="text-sm text-muted">{item.time}</Text>
-            </View>
-          ))}
-        </Card>
-
-        <Card className="py-1">
-          <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
-            {t("owner.more")}
-          </Text>
-          {[
-            { title: t("owner.moveAnotherTrip"), subtitle: t("owner.moveAnotherTripSub") },
-            { title: t("owner.resendTicket"), subtitle: t("owner.resendTicketSub") },
-            { title: t("owner.addNote"), subtitle: t("owner.addNoteSub") },
-          ].map((row) => (
-            <Ripple
-              key={row.title}
-              onPress={() => showToast("info", row.title, row.subtitle)}
-              accessibilityLabel={row.title}
-              className="flex-row items-center gap-3 py-3 border-t border-secBorder"
-            >
-              <View className="flex-1">
-                <Text className="text-base-lg font-semibold text-text">{row.title}</Text>
-                <Text className="text-sm text-secText mt-0.5">{row.subtitle}</Text>
-              </View>
-              <Icon name="chevron-right" size={20} color={colors.muted} />
-            </Ripple>
-          ))}
         </Card>
       </View>
     </Screen>

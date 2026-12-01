@@ -9,11 +9,11 @@ import { SearchTripCard } from "@/components/passenger/SearchTripCard";
 import { SeatsPicker } from "@/components/passenger/SeatsPicker";
 import { HomeSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { Card } from "@/components/ui/Card";
+import { ClearFiltersChip } from "@/components/ui/ClearFiltersChip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterTriggerChip } from "@/components/ui/FilterTriggerChip";
 import { Icon } from "@/components/ui/Icon";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { SelectMenuSheet, type SelectOption } from "@/components/ui/SelectMenuSheet";
@@ -212,28 +212,16 @@ export default function PassengerHomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="gap-2 pr-4 items-center"
             >
-              <FilterTriggerChip icon="swap-horiz" label={routeLabel} active={route !== "all"} onPress={() => setRouteSheet(true)} />
-              <FilterTriggerChip icon="sell" label={serviceLabel} active={service !== "all"} onPress={() => setServiceSheet(true)} />
+              {anyFilterActive ? <ClearFiltersChip onPress={clearAllFilters} /> : null}
+              <FilterTriggerChip label={routeLabel} active={route !== "all"} onPress={() => setRouteSheet(true)} />
+              <FilterTriggerChip label={serviceLabel} active={service !== "all"} onPress={() => setServiceSheet(true)} />
               <FilterTriggerChip
-                icon="airline-seat-recline-normal"
                 label={`${seats} ${seats === 1 ? t("common.seat") : t("common.seats")}`}
                 active={seats > 1}
                 onPress={() => setSeatsSheet(true)}
               />
-              <FilterTriggerChip icon="event" label={whenLabel} active={whenActive} onPress={() => setWhenSheet(true)} />
-              <FilterTriggerChip icon="sort" label={sortLabel} active={sort !== "earliest"} onPress={() => setSortSheet(true)} />
-              {anyFilterActive ? (
-                <Ripple
-                  onPress={clearAllFilters}
-                  accessibilityLabel={t("common.clearAll")}
-                  className="flex-row items-center gap-1.5 rounded-full border-2 border-error/40 bg-errorSoft px-3.5 py-1.5"
-                >
-                  <Icon name="restart-alt" size={14} color={colors.error} />
-                  <Text className="text-base-lg font-semibold text-error whitespace-nowrap">
-                    {t("common.clearAll")}
-                  </Text>
-                </Ripple>
-              ) : null}
+              <FilterTriggerChip label={whenLabel} active={whenActive} onPress={() => setWhenSheet(true)} />
+              <FilterTriggerChip label={sortLabel} active={sort !== "earliest"} onPress={() => setSortSheet(true)} />
             </ScrollView>
 
             {results.length === 0 ? (

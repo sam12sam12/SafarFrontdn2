@@ -2,42 +2,43 @@ import { Text } from "react-native";
 
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
 import { Ripple } from "./Ripple";
 
 type Props = {
   label: string;
   onPress: () => void;
-  icon?: IconName;
-  /** Filled (primary) when a non-default value is applied; outline otherwise. */
+  /** true once the user has picked a non-default value — swaps to the primary-tinted look */
   active?: boolean;
 };
 
 /**
- * A pill that opens a filter menu/sheet, styled like the quick-filter chips:
- * filled primary when a non-default value is applied, plain card otherwise.
+ * Compact "text + chevron" filter trigger — a pill (rounded-full, px-4 py-1.5)
+ * with no leading icon and a trailing keyboard-arrow-down, reading as a
+ * dropdown rather than a toggle. Inactive is a plain card pill; active swaps
+ * to a soft primary tint, never a solid fill.
  */
-export function FilterTriggerChip({ label, onPress, icon, active }: Props) {
+export function FilterTriggerChip({ label, onPress, active }: Props) {
   return (
     <Ripple
       onPress={onPress}
       accessibilityLabel={label}
       className={cn(
-        "flex-row items-center gap-1.5 rounded-full border px-3.5 py-2",
-        active
-          ? "bg-primary border-primary shadow-button shadow-buttonShadow"
-          : "bg-card border-border",
+        "flex-row items-center gap-1 rounded-full border px-4 py-1.5",
+        active ? "bg-primary/10 border-primary" : "bg-card border-border",
       )}
     >
-      {icon ? <Icon name={icon} size={14} color={active ? colors.onPrimary : colors.secText} /> : null}
       <Text
-        className={cn(
-          "text-base-lg font-semibold whitespace-nowrap",
-          active ? "text-onPrimary" : "text-secText",
-        )}
+        numberOfLines={1}
+        className={cn("text-base-lg whitespace-nowrap", active ? "text-primary" : "text-text")}
       >
         {label}
       </Text>
+      <Icon
+        name="keyboard-arrow-down"
+        size={16}
+        color={active ? colors.primary : colors.secText}
+      />
     </Ripple>
   );
 }

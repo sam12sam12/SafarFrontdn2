@@ -10,7 +10,9 @@ type Props = {
   className?: string;
 };
 
-/** Figma uses a single dark "active" chip against white pills. */
+/** A direct pick-one-of-N row of pills — active fills solid primary, unlike
+ * FilterTriggerChip's soft tint (that one opens a sheet; this one toggles
+ * immediately), mirroring the same distinction as Bazar56's own FilterTab. */
 export function FilterChips({ options, value, onChange, className }: Props) {
   return (
     <ScrollView
@@ -27,13 +29,13 @@ export function FilterChips({ options, value, onChange, className }: Props) {
             accessibilityRole="tab"
             accessibilityLabel={option.label}
             className={cn(
-              "rounded-full px-3.5 py-2 border",
-              active ? "bg-text border-text" : "bg-card border-border",
+              "rounded-full px-4 py-1.5 border",
+              active ? "bg-primary border-primary" : "bg-mainBack border-secBorder",
             )}
           >
             <Text
               className={cn(
-                "text-base-lg font-semibold whitespace-nowrap",
+                "text-base-lg font-bold whitespace-nowrap",
                 active ? "text-onPrimary" : "text-secText",
               )}
             >

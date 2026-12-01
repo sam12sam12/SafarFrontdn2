@@ -16,12 +16,12 @@ import {
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
+import { ClearFiltersChip } from "@/components/ui/ClearFiltersChip";
 import { DatePickerSheet } from "@/components/ui/DatePickerSheet";
 import { Field } from "@/components/ui/Field";
 import { FilterTriggerChip } from "@/components/ui/FilterTriggerChip";
 import { Icon } from "@/components/ui/Icon";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -30,7 +30,6 @@ import { useUnreadCount } from "@/lib/queries/notificationsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 import { DEMO_TODAY, formatRelativeDay } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
-import { colors } from "@/utils/theme";
 
 const KIND_LABEL_KEY: Record<Exclude<KindFilter, "all">, string> = {
   shared: "owner.bookingFilterShared",
@@ -208,46 +207,35 @@ export default function OwnerTripsScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerClassName="gap-2 pr-4 items-center"
               >
-                <FilterTriggerChip
-                  icon="calendar-today"
-                  label={formatRelativeDay(day, i18n.language)}
-                  active
-                  onPress={() => setDateSheet(true)}
-                />
-                <FilterTriggerChip
-                  icon="alt-route"
-                  label={routeChipLabel}
-                  active={routeFilter !== "all"}
-                  onPress={() => setRouteSheet(true)}
-                />
-                <FilterTriggerChip
-                  icon="sell"
-                  label={kindChipLabel}
-                  active={kindFilter !== "all"}
-                  onPress={() => setKindSheet(true)}
-                />
-                <FilterTriggerChip
-                  icon="filter-list"
-                  label={statusChipLabel}
-                  active={statusFilter !== "all"}
-                  onPress={() => setStatusSheet(true)}
-                />
                 {anyFilterActive ? (
-                  <Ripple
+                  <ClearFiltersChip
                     onPress={() => {
                       setRouteFilter("all");
                       setKindFilter("all");
                       setStatusFilter("all");
                     }}
-                    accessibilityLabel={t("common.clearAll")}
-                    className="flex-row items-center gap-1.5 rounded-full border-2 border-error/40 bg-errorSoft px-3.5 py-1.5"
-                  >
-                    <Icon name="restart-alt" size={14} color={colors.error} />
-                    <Text className="text-base-lg font-semibold text-error whitespace-nowrap">
-                      {t("common.clearAll")}
-                    </Text>
-                  </Ripple>
+                  />
                 ) : null}
+                <FilterTriggerChip
+                  label={formatRelativeDay(day, i18n.language)}
+                  active
+                  onPress={() => setDateSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={routeChipLabel}
+                  active={routeFilter !== "all"}
+                  onPress={() => setRouteSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={kindChipLabel}
+                  active={kindFilter !== "all"}
+                  onPress={() => setKindSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={statusChipLabel}
+                  active={statusFilter !== "all"}
+                  onPress={() => setStatusSheet(true)}
+                />
               </ScrollView>
 
               {visible.filter((trip) => trip.id !== upcoming?.id).length === 0 ? (

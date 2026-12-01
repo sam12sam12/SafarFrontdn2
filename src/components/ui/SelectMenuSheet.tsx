@@ -26,7 +26,9 @@ type Props<T extends string> = {
   clearTo?: T;
 };
 
-/** A single-select bottom-sheet menu — the app's one list-picker pattern. */
+/** A single-select bottom-sheet menu — the app's one list-picker pattern.
+ * Flat rows with a divider between them, a leading icon that tints primary
+ * once selected, and a trailing radio dot — no bordered/tinted box per row. */
 export function SelectMenuSheet<T extends string>({
   visible,
   onClose,
@@ -41,37 +43,38 @@ export function SelectMenuSheet<T extends string>({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title}>
-      <View className="gap-2">
-        {options.map((option) => {
+      <View>
+        {options.map((option, index) => {
           const active = option.value === value;
           return (
-            <Ripple
-              key={option.value}
-              onPress={() => {
-                onSelect(option.value);
-                onClose();
-              }}
-              accessibilityLabel={option.label}
-              accessibilityState={{ selected: active }}
-              className={cn(
-                "flex-row items-center gap-3 rounded-base border-2 px-4 py-3",
-                active ? "border-primary bg-primarySoft" : "border-border bg-card",
-              )}
-            >
-              {option.icon ? (
-                <View className="w-9 h-9 rounded-full bg-disable items-center justify-center">
-                  <Icon name={option.icon} size={18} color={active ? colors.primary : colors.secText} />
-                </View>
-              ) : null}
-              <Text className={cn("flex-1 text-base-lg font-semibold", active ? "text-primary" : "text-text")}>
-                {option.label}
-              </Text>
-              <Icon
-                name={active ? "check-circle" : "radio-button-unchecked"}
-                size={20}
-                color={active ? colors.primary : colors.slate}
-              />
-            </Ripple>
+            <View key={option.value} className={cn(index > 0 && "border-t border-secBorder")}>
+              <Ripple
+                onPress={() => {
+                  onSelect(option.value);
+                  onClose();
+                }}
+                accessibilityLabel={option.label}
+                accessibilityState={{ selected: active }}
+                className="flex-row items-center gap-3 px-1 py-3.5"
+              >
+                {option.icon ? (
+                  <Icon name={option.icon} size={20} color={active ? colors.primary : colors.secText} />
+                ) : null}
+                <Text
+                  className={cn(
+                    "flex-1 text-base-lg",
+                    active ? "text-primary font-bold" : "text-text font-semibold",
+                  )}
+                >
+                  {option.label}
+                </Text>
+                <Icon
+                  name={active ? "radio-button-checked" : "radio-button-unchecked"}
+                  size={20}
+                  color={active ? colors.primary : colors.secText}
+                />
+              </Ripple>
+            </View>
           );
         })}
 
