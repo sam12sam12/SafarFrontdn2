@@ -100,22 +100,6 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
           <Badge label={t(status.key)} tone={status.tone} compact />
         </View>
 
-        {/* What they are doing right now — one quiet line, status colour only */}
-        <View className="flex-row items-center gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-2.5 py-2">
-          <Icon name={status.icon} size={14} color={status.color} />
-          <Text
-            className="text-sm font-semibold text-secText flex-1"
-            numberOfLines={1}
-          >
-            {driver.statusNote}
-          </Text>
-          {activeTrip ? (
-            <Text className="text-2xs font-semibold text-muted">
-              #{activeTrip.code}
-            </Text>
-          ) : null}
-        </View>
-
         {/* Car */}
         <View className="flex-row items-center gap-2.5 mt-3">
           <View className="w-9 h-9 rounded-base bg-primarySoft items-center justify-center">
@@ -141,25 +125,6 @@ export function DriverRow({ driver, trip, onPress, onOpenTrip }: Props) {
           ) : (
             <Badge label={t("owner.permitsValid")} tone="slate" compact />
           )}
-        </View>
-
-        {/* Month metrics */}
-        <View className="flex-row items-center gap-2 mt-3">
-          <Metric
-            label={t("owner.thisMonth")}
-            value={String(driver.tripsThisMonth)}
-            icon="route"
-          />
-          <Metric
-            label={t("owner.ratingLabel")}
-            value={driver.rating.toFixed(1)}
-            icon="star"
-          />
-          <Metric
-            label={t("owner.homeBase")}
-            value={driver.base}
-            icon="place"
-          />
         </View>
       </Pressable>
 
