@@ -2,7 +2,12 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { OwnerBookingDetailsSkeleton } from "@/components/skeletons/OwnerSkeletons";
+import { OwnerBookingRow } from "@/components/owner/OwnerBookingRow";
+import { CabinManifest } from "@/components/trip/CabinManifest";
+import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { AppButton } from "@/components/ui/AppButton";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -11,14 +16,24 @@ import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
-import { OwnerBookingDetailsSkeleton } from "@/components/skeletons/OwnerSkeletons";
-import { useAcceptBooking, useBooking, useDeclineBooking } from "@/lib/queries/bookingsQueries";
+import {
+  useAcceptBooking,
+  useBooking,
+  useBookings,
+  useDeclineBooking,
+} from "@/lib/queries/bookingsQueries";
 import { useDrivers } from "@/lib/queries/driversQueries";
-import { useTrips } from "@/lib/queries/tripsQueries";
+import { useSeatMap, useTrips } from "@/lib/queries/tripsQueries";
 import { formatRelativeDateTime, formatTripDate } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";
+import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
+/**
+ * One booking, in the same order the owner thinks about it: who is travelling,
+ * the trip they are on, the seats they hold, what they paid, then the trail and
+ * the follow-up actions.
+ */
 export default function OwnerBookingDetailsScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -27,6 +42,8 @@ export default function OwnerBookingDetailsScreen() {
   const { data: booking } = bookingQuery;
   const { data: trips } = useTrips();
   const { data: drivers } = useDrivers();
+  const { data: ownerBookings } = useBookings("owner");
+  const { data: seats } = useSeatMap(booking?.tripId);
   const accept = useAcceptBooking();
   const decline = useDeclineBooking();
 
@@ -45,13 +62,32 @@ export default function OwnerBookingDetailsScreen() {
     );
   }
 
+  const wholeCar = trip?.service === "vip" || booking.seats.length > 1;
+  const createdLabel = formatRelativeDateTime(booking.createdAt, i18n.language);
+  const tripSeats = seats ?? [];
+  const bookedCount = tripSeats.filter((seat) => seat.status !== "available").length;
+
+  // Every booking for this departure — pending requests included, even past
+  // the four seats that are actually on sale.
+  const tripBookings = (ownerBookings ?? [])
+    .filter((entry) => entry.tripId === booking.tripId)
+    .sort((a, b) => {
+      const pending = Number(b.status === "new") - Number(a.status === "new");
+      return pending || (a.seats[0] ?? "").localeCompare(b.seats[0] ?? "");
+    });
+  const pendingOnTrip = tripBookings.filter((entry) => entry.status === "new").length;
+
   const history = [
-    { label: t("owner.historyBooked"), time: "03:40 PM", done: true },
+    {
+      label: wholeCar ? t("owner.historyBooked") : t("owner.historyBookedSeat"),
+      time: createdLabel,
+      done: true,
+    },
     ...(paid
       ? [
           {
             label: t("owner.paidWithHesabpay", { amount: formatNumber(booking.amount) }),
-            time: "03:41 PM",
+            time: createdLabel,
             done: true,
           },
         ]
@@ -59,6 +95,12 @@ export default function OwnerBookingDetailsScreen() {
     ...(booking.status === "new"
       ? [{ label: t("owner.waitingAccept"), time: t("owner.now"), done: false }]
       : []),
+  ];
+
+  const detailRows = [
+    ...(booking.pickup ? [{ label: t("owner.pickup"), value: booking.pickup }] : []),
+    ...(booking.luggage ? [{ label: t("owner.luggage"), value: booking.luggage }] : []),
+    ...(booking.note ? [{ label: t("owner.noteOptional"), value: booking.note }] : []),
   ];
 
   return (
@@ -114,35 +156,26 @@ export default function OwnerBookingDetailsScreen() {
         </View>
       }
     >
-      <View className="flex-row items-center gap-3 px-4 pt-3 pb-3">
-        <Ripple
-          onPress={() => router.back()}
-          accessibilityLabel={t("owner.bookingDetailsTitle")}
-          className="w-10 h-10 rounded-full bg-card border border-border items-center justify-center"
-        >
-          <Icon name="arrow-back" size={19} color={colors.text} />
-        </Ripple>
-        <View className="flex-1">
-          <Text className="text-xl font-bold text-text">
-            {t("owner.bookingHeader", { code: booking.code })}
-          </Text>
-          <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
-            {formatRelativeDateTime(booking.createdAt, i18n.language)}
-          </Text>
-        </View>
-        <Badge
-          label={
-            booking.status === "new"
-              ? t("owner.newTag")
-              : booking.status === "confirmed"
-                ? t("owner.tabConfirmed")
-                : t("owner.tabCancelled")
-          }
-          tone={booking.status === "new" ? "amber" : "green"}
-        />
-      </View>
+      <AppHeader
+        title={t("owner.bookingHeader", { code: booking.code })}
+        subtitle={createdLabel}
+        right={
+          <Badge
+            label={
+              booking.status === "new"
+                ? t("owner.newTag")
+                : booking.status === "confirmed"
+                  ? t("owner.tabConfirmed")
+                  : t("owner.tabCancelled")
+            }
+            tone={booking.status === "new" ? "amber" : booking.status === "confirmed" ? "green" : "red"}
+            compact
+          />
+        }
+      />
 
       <View className="px-4 gap-3">
+        {/* Traveller */}
         <Card className="gap-3">
           <View className="flex-row items-center gap-3">
             <Avatar initials={booking.initials} size="lg" />
@@ -182,70 +215,154 @@ export default function OwnerBookingDetailsScreen() {
           </View>
         </Card>
 
-        <View className="rounded-xl bg-primary p-4 gap-3 shadow-card shadow-shadowColor">
-          <View className="flex-row items-center justify-between">
-            <View className="rounded-full bg-onPrimary/15 px-2.5 py-1">
-              <Text className="text-2xs font-bold uppercase tracking-[0.8px] text-onPrimary">
-                {trip?.service === "vip" ? t("owner.vipWholeCar") : t("owner.filterSharedSeat")}
-              </Text>
+        {/* The trip exactly as it appears on the trips board */}
+        {trip ? (
+          <TripRouteHero
+            trip={trip}
+            driver={driver ?? undefined}
+            onDriverPress={
+              trip.driverId
+                ? () => showToast("info", driver?.name ?? "", driver?.vehicleModel)
+                : undefined
+            }
+            dateText={formatTripDate(trip.date, i18n.language)}
+          />
+        ) : null}
+
+        {/* The car and everyone on it — the same cabin the trip screen shows */}
+        <Card className="p-4">
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="flex-1">
+              <Text className="text-lg font-bold text-text">{t("owner.seatsHeading")}</Text>
+              <Text className="text-xs text-secText mt-0.5">{t("owner.seatMapHint")}</Text>
             </View>
-            <Text className="text-sm font-semibold text-onPrimary/85">{trip ? formatTripDate(trip.date, i18n.language) : "—"}</Text>
+            <Badge
+              label={t("owner.seatsBookedOf", {
+                booked: bookedCount,
+                total: trip?.seatsTotal ?? 4,
+              })}
+              tone="blue"
+              icon="groups"
+              compact
+            />
           </View>
 
-          <View className="flex-row items-center justify-between">
-            <Text className="text-2xl font-bold text-onPrimary" numberOfLines={1}>
-              {trip ? `${trip.from} → ${trip.to}` : "—"}
-            </Text>
-            <Text className="text-base-lg font-bold text-onPrimary">
-              {trip?.departTime} {trip?.departPeriod}
-            </Text>
+          <CabinManifest
+            seats={tripSeats}
+            bookings={tripBookings}
+            driverName={driver?.name}
+            activeSeats={booking.seats}
+            onSeatPress={(seat, other) => {
+              if (other && other.id !== booking.id) {
+                router.push({ pathname: "/owner/booking/[id]", params: { id: other.id } });
+              }
+            }}
+          />
+
+          <View className="flex-row items-center justify-around rounded-full bg-elevated border border-secBorder py-2">
+            <SeatLegend tone="bg-disable border border-secBorder" label={t("owner.seatOpenShort")} />
+            <SeatLegend tone="bg-primary" label={t("bookings.paid")} />
+            <SeatLegend tone="bg-warning" label={t("owner.unpaidLegend")} />
+            <SeatLegend tone="bg-text" label={t("seats.driver")} />
           </View>
 
-          <View className="flex-row gap-2">
-            {[
-              {
-                label: t("owner.people"),
-                value: booking.kids ?? t("owner.peopleCount", { count: booking.people }),
-              },
-              { label: t("owner.luggage"), value: booking.luggage ?? "—" },
-              { label: t("owner.pickup"), value: booking.pickup ?? "—" },
-            ].map((item) => (
-              <View key={item.label} className="flex-1 rounded-base bg-onPrimary/15 p-2">
-                <Text className="text-2xs text-onPrimary/70">{item.label}</Text>
-                <Text className="text-base-lg font-bold text-onPrimary mt-0.5" numberOfLines={1}>
-                  {item.value}
+          <View className="flex-row items-center justify-center gap-1.5 mt-2">
+            <View className="w-2.5 h-2.5 rounded-full bg-warning" />
+            <Text className="text-2xs text-muted">{t("owner.activeSeatHint")}</Text>
+          </View>
+        </Card>
+
+        {/* Who wants which seat — the same rows as the bookings board */}
+        <Card>
+          <View className="flex-row items-center justify-between gap-2">
+            <Text className="text-lg font-bold text-text">{t("owner.tripBookings")}</Text>
+            {pendingOnTrip > 0 ? (
+              <Badge
+                label={t("owner.pendingRequests", { count: pendingOnTrip })}
+                tone="amber"
+                compact
+              />
+            ) : null}
+          </View>
+          <Text className="text-xs text-secText mt-0.5">{t("owner.tripBookingsHint")}</Text>
+
+          <View className="mt-1">
+            {tripBookings.map((entry) => (
+              <OwnerBookingRow
+                key={entry.id}
+                booking={entry}
+                busy={accept.isPending || decline.isPending}
+                highlighted={entry.id === booking.id}
+                onOpen={() =>
+                  router.push({ pathname: "/owner/booking/[id]", params: { id: entry.id } })
+                }
+                onAccept={async () => {
+                  try {
+                    await accept.mutateAsync(entry.id);
+                    showToast(
+                      "success",
+                      t("owner.bookingAccepted"),
+                      t("owner.bookingAcceptedSub", { code: entry.code }),
+                    );
+                  } catch {
+                    showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
+                  }
+                }}
+              />
+            ))}
+          </View>
+        </Card>
+
+        {/* Passenger details */}
+        {detailRows.length > 0 ? (
+          <Card>
+            <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted mb-1">
+              {t("owner.passengerDetailsSection")}
+            </Text>
+            {detailRows.map((row, index) => (
+              <View
+                key={row.label}
+                className={cn(
+                  "flex-row items-start justify-between gap-4 py-2.5",
+                  index > 0 && "border-t border-secBorder",
+                )}
+              >
+                <Text className="text-base text-secText">{row.label}</Text>
+                <Text className="flex-1 text-base-lg font-semibold text-text text-right">
+                  {row.value}
                 </Text>
               </View>
             ))}
-          </View>
+          </Card>
+        ) : null}
 
-          <View className="flex-row items-center gap-2.5 rounded-base bg-card p-2.5">
-            <View className="w-8 h-8 rounded-full bg-primarySoft items-center justify-center">
-              <Text className="text-sm font-bold text-primary">{driver?.initials ?? "—"}</Text>
-            </View>
-            <Text className="text-base-lg font-semibold text-text flex-1" numberOfLines={1}>
-              {driver?.name ?? t("owner.noDriverAssigned")} · {trip?.vehiclePlate}
-            </Text>
-            <Text className="text-sm font-semibold text-primary">{t("seats.driver")}</Text>
-          </View>
-        </View>
-
+        {/* Money */}
         <Card>
-          <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted mb-1">
+          <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
             {t("owner.payment")}
           </Text>
+          <View className="flex-row items-baseline gap-1.5 mt-1 mb-1">
+            <Text className="text-3xl font-bold text-text">{formatNumber(booking.amount)}</Text>
+            <Text className="text-base-lg font-semibold text-secText">{t("common.afn")}</Text>
+          </View>
           <DetailRow
+            className="border-t border-secBorder"
             label={trip?.service === "vip" ? t("owner.wholeCarFare") : t("owner.bookingFee")}
             value={`${formatNumber(booking.amount)} ${t("common.afn")}`}
           />
           <DetailRow
+            className="border-t border-secBorder"
             label={t("owner.paidWith")}
             value={paid ? "HesabPay" : t("owner.cashAtGate")}
           />
           {booking.reference ? (
-            <DetailRow label={t("owner.referenceShort")} value={booking.reference} />
+            <DetailRow
+              className="border-t border-secBorder"
+              label={t("owner.referenceShort")}
+              value={booking.reference}
+            />
           ) : null}
-          <View className="flex-row items-center justify-between py-2">
+          <View className="flex-row items-center justify-between border-t border-secBorder py-2.5">
             <Text className="text-base text-secText flex-1">{t("owner.statusLabel")}</Text>
             <Badge
               label={paid ? t("common.paid") : t("owner.paysAtAgency")}
@@ -255,6 +372,7 @@ export default function OwnerBookingDetailsScreen() {
           </View>
         </Card>
 
+        {/* Trail */}
         <Card>
           <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted mb-2">
             {t("owner.history")}
@@ -302,5 +420,14 @@ export default function OwnerBookingDetailsScreen() {
         </Card>
       </View>
     </Screen>
+  );
+}
+
+function SeatLegend({ tone, label }: { tone: string; label: string }) {
+  return (
+    <View className="flex-row items-center gap-1">
+      <View className={cn("w-2.5 h-2.5 rounded-[2px]", tone)} />
+      <Text className="text-2xs font-semibold text-secText">{label}</Text>
+    </View>
   );
 }

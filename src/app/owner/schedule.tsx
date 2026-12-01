@@ -51,6 +51,13 @@ export default function ScheduleTripScreen() {
   const monthlyTotal = service === "vip" ? Number(price) || 0 : (Number(price) || 0) * 4 + (Number(extra) || 0);
 
   const submit = async () => {
+    // Scheduling is strict: a departure needs a car, a driver, a time and a fare
+    // before it can exist on the board.
+    if (!driverId) {
+      showToast("error", t("owner.driverRequired"), t("owner.driverRequiredBody"));
+      return;
+    }
+
     const numericPrice = Number(price);
     if (!numericPrice || numericPrice < 100) {
       showToast("error", t("owner.checkFare"), t("owner.checkFareBody"));
@@ -230,7 +237,7 @@ export default function ScheduleTripScreen() {
         <Card className="gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
-              {t("owner.stepDriver")}
+              {t("owner.stepDriver")} <Text className="text-error">*</Text>
             </Text>
             <Text className="text-sm font-semibold text-success">
               {t("owner.freeIn", { city: from })}
@@ -272,15 +279,14 @@ export default function ScheduleTripScreen() {
             );
           })}
 
-          <Ripple
-            onPress={() => setDriverId(undefined)}
-            accessibilityLabel={t("owner.leaveWithoutDriver")}
-            className="items-center py-1"
-          >
-            <Text className="text-base-lg font-semibold text-primary">
-              {t("owner.leaveWithoutDriver")}
-            </Text>
-          </Ripple>
+          {driverId ? null : (
+            <View className="flex-row items-center gap-1.5 rounded-base bg-errorSoft px-2.5 py-2">
+              <Icon name="error-outline" size={14} color={colors.error} />
+              <Text className="text-sm font-semibold text-error flex-1">
+                {t("owner.driverRequiredHint")}
+              </Text>
+            </View>
+          )}
         </Card>
 
         <Card className="gap-3">
@@ -354,7 +360,7 @@ export default function ScheduleTripScreen() {
           </Text>
           <Text className="text-sm text-onPrimary/75 mt-0.5">
             {formatTripDate(date, i18n.language)} · {service === "vip" ? t("owner.vipWholeCar") : t("owner.sharedSeats")} ·{" "}
-            {availableDrivers.find((driver) => driver.id === driverId)?.name ?? t("owner.optional")}
+            {availableDrivers.find((driver) => driver.id === driverId)?.name ?? t("owner.noDriverAssigned")}
           </Text>
           <View className="h-[1px] bg-onPrimary/20 my-2.5" />
           <View className="flex-row items-center justify-between">

@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { GradientHero, HeroTile } from "@/components/owner/GradientHero";
-import { OwnerBookingCard } from "@/components/owner/OwnerBookingCard";
+import { OwnerTripBookingsCard } from "@/components/owner/OwnerTripBookingsCard";
 import { OwnerBookingsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -13,13 +12,10 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
 import { showToast } from "@/components/ui/Toast";
-import {
-  useAcceptBooking,
-  useBookings,
-  useDeclineBooking,
-} from "@/lib/queries/bookingsQueries";
+import type { Booking, Trip } from "@/lib/db/types";
+import { useAcceptBooking, useBookings } from "@/lib/queries/bookingsQueries";
+import { useDrivers } from "@/lib/queries/driversQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
-import { formatNumber } from "@/lib/format";
 
 type Tab = "new" | "confirmed" | "cancelled";
 
@@ -34,10 +30,10 @@ export default function OwnerBookingsScreen() {
   const tripsQuery = useTrips();
   const { data: bookings } = bookingsQuery;
   const { data: trips } = tripsQuery;
+  const { data: drivers } = useDrivers();
   const accept = useAcceptBooking();
-  const decline = useDeclineBooking();
 
-  const findTrip = (tripId: string) => trips?.find((trip) => trip.id === tripId);
+  const findDriver = (driverId?: string) => drivers?.find((driver) => driver.id === driverId);
 
   const counts = useMemo(() => {
     const all = bookings ?? [];
@@ -47,10 +43,6 @@ export default function OwnerBookingsScreen() {
       cancelled: all.filter((booking) => booking.status === "cancelled").length,
     };
   }, [bookings]);
-
-  const requests = (bookings ?? []).filter((booking) => booking.status === "new");
-  const unpaid = requests.filter((booking) => booking.paymentStatus === "unpaid");
-  const unpaidTotal = unpaid.reduce((sum, booking) => sum + booking.amount, 0);
 
   const TABS = [
     { label: t("owner.tabNew", { count: counts.new }), value: "new" as Tab },
@@ -67,7 +59,7 @@ export default function OwnerBookingsScreen() {
 
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return (bookings ?? []).filter((booking) => {
+    const rows = (bookings ?? []).filter((booking) => {
       if (booking.status !== tab) return false;
       const trip = trips?.find((entry) => entry.id === booking.tripId);
       if (filter === "vip" && trip?.service !== "vip") return false;
@@ -82,7 +74,57 @@ export default function OwnerBookingsScreen() {
       }
       return true;
     });
+
+    // Requests are ordered by arrival; settled bookings follow the departure
+    // board, so the owner scans the next trips first.
+    if (tab === "new") return rows;
+    return rows.sort((a, b) => {
+      const tripA = trips?.find((entry) => entry.id === a.tripId);
+      const tripB = trips?.find((entry) => entry.id === b.tripId);
+      return `${tripA?.date ?? ""}${tripA?.departTime ?? ""}`.localeCompare(
+        `${tripB?.date ?? ""}${tripB?.departTime ?? ""}`,
+      );
+    });
   }, [bookings, tab, filter, search, trips]);
+
+  // One card per departure: the trip on top, its passengers below.
+  const groups = useMemo(() => {
+    const map = new Map<string, { trip: Trip; bookings: Booking[] }>();
+    for (const booking of visible) {
+      const trip = trips?.find((entry) => entry.id === booking.tripId);
+      if (!trip) continue;
+      const entry = map.get(trip.id) ?? { trip, bookings: [] };
+      entry.bookings.push(booking);
+      map.set(trip.id, entry);
+    }
+    return [...map.values()].sort((a, b) =>
+      `${a.trip.date}${a.trip.departTime}`.localeCompare(`${b.trip.date}${b.trip.departTime}`),
+    );
+  }, [visible, trips]);
+
+  // Card load/revenue come from the whole trip, not the filtered slice.
+  const tripMetrics = (tripId: string) => {
+    const all = (bookings ?? []).filter(
+      (booking) => booking.tripId === tripId && booking.status !== "cancelled",
+    );
+    return {
+      bookedSeats: new Set(all.flatMap((booking) => booking.seats)).size,
+      tripRevenue: all.reduce((sum, booking) => sum + booking.amount, 0),
+    };
+  };
+
+  const acceptBooking = async (booking: Booking) => {
+    try {
+      await accept.mutateAsync(booking.id);
+      showToast(
+        "success",
+        t("owner.bookingAccepted"),
+        t("owner.bookingAcceptedSub", { code: booking.code }),
+      );
+    } catch {
+      showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
+    }
+  };
 
   const header = (
     <AppHeader
@@ -120,23 +162,6 @@ export default function OwnerBookingsScreen() {
           icon="search"
         />
 
-        {/* Overview — what needs the owner's attention */}
-        <GradientHero
-          className="mt-3"
-          icon="inbox"
-          eyebrow={t("owner.newNeedsYou")}
-          amount={requests.length}
-          subline={t("owner.acceptOrDecline")}
-        >
-          <View className="flex-row gap-2 mt-4">
-            <HeroTile
-              label={t("owner.toCollectAgency")}
-              value={`${formatNumber(unpaidTotal)} ${t("common.afn")}`}
-            />
-            <HeroTile label={t("owner.tabConfirmed")} value={counts.confirmed} />
-          </View>
-        </GradientHero>
-
         <View className="mt-3">
           <Segmented options={TABS} value={tab} onChange={setTab} />
         </View>
@@ -153,42 +178,21 @@ export default function OwnerBookingsScreen() {
               message={t("owner.requestsEmptyBody")}
             />
           ) : (
-            visible.map((booking) => (
-              <OwnerBookingCard
-                key={booking.id}
-                booking={booking}
-                trip={findTrip(booking.tripId)}
-                busy={accept.isPending || decline.isPending}
-                onOpen={() =>
+            groups.map((group) => (
+              <OwnerTripBookingsCard
+                key={group.trip.id}
+                trip={group.trip}
+                driver={findDriver(group.trip.driverId)}
+                bookings={group.bookings}
+                {...tripMetrics(group.trip.id)}
+                busy={accept.isPending}
+                onOpenTrip={() =>
+                  router.push({ pathname: "/owner/trip/[id]", params: { id: group.trip.id } })
+                }
+                onOpenBooking={(booking) =>
                   router.push({ pathname: "/owner/booking/[id]", params: { id: booking.id } })
                 }
-                onCall={() =>
-                  showToast("info", t("owner.calling"), `${booking.passengerName} · ${booking.phone}`)
-                }
-                onAccept={async () => {
-                  try {
-                    await accept.mutateAsync(booking.id);
-                    showToast(
-                      "success",
-                      t("owner.bookingAccepted"),
-                      t("owner.bookingAcceptedSub", { code: booking.code }),
-                    );
-                  } catch {
-                    showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
-                  }
-                }}
-                onDecline={async () => {
-                  try {
-                    await decline.mutateAsync(booking.id);
-                    showToast(
-                      "warning",
-                      t("owner.bookingDeclined"),
-                      t("owner.bookingDeclinedSub", { code: booking.code }),
-                    );
-                  } catch {
-                    showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));
-                  }
-                }}
+                onAccept={acceptBooking}
               />
             ))
           )}

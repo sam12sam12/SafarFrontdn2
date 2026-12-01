@@ -1,22 +1,18 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { Icon } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { DriverRow } from "@/components/owner/DriverRow";
 import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
+import { DEMO_TODAY } from "@/lib/dates";
 import { useDrivers } from "@/lib/queries/driversQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
-import { colors } from "@/utils/theme";
 
 export default function OwnerDriversScreen() {
   const router = useRouter();
@@ -63,28 +59,29 @@ export default function OwnerDriversScreen() {
     [drivers, filter, search],
   );
 
-  const unassigned = (trips ?? []).find((trip) => trip.status === "needs-driver");
-  const freeInCity = (drivers ?? []).filter(
-    (driver) => driver.status === "free" && driver.base === unassigned?.from,
-  );
+  // A driver's live/next departure today — powers the "See trip" shortcut.
+  const tripFor = (driverId: string) =>
+    (trips ?? [])
+      .filter(
+        (trip) =>
+          trip.driverId === driverId &&
+          trip.date <= DEMO_TODAY &&
+          trip.status !== "completed" &&
+          trip.status !== "draft",
+      )
+      .sort((a, b) => `${a.date}${a.departTime}`.localeCompare(`${b.date}${b.departTime}`))[0];
 
   const header = (
-    <View className="pt-3 pb-3">
-      <Text className="text-2xs font-bold uppercase tracking-[1.4px] text-primary">
-        {t("owner.brandEyebrow")}
-      </Text>
-      <View className="flex-row items-end justify-between mt-1">
-        <Text className="text-3xl font-bold text-text">{t("owner.driversTitle")}</Text>
-        <Text className="text-sm text-secText">
-          {t("owner.driversCars", { drivers: counts.all, cars: counts.cars })}
-        </Text>
-      </View>
-    </View>
+    <AppHeader
+      title={t("owner.driversTitle")}
+      subtitle={t("owner.driversSubtitle")}
+      showBack={false}
+    />
   );
 
   if (driversQuery.isLoading) {
     return (
-      <Screen contentClassName="px-4 pb-8">
+      <Screen contentClassName="pb-8">
         {header}
         <OwnerDriversSkeleton />
       </Screen>
@@ -93,7 +90,8 @@ export default function OwnerDriversScreen() {
 
   return (
     <Screen
-      contentClassName="px-4 pb-8"
+      contentClassName="pb-8"
+      floatingFooter
       refreshing={driversQuery.isRefetching || tripsQuery.isRefetching}
       onRefresh={() => {
         driversQuery.refetch();
@@ -114,82 +112,43 @@ export default function OwnerDriversScreen() {
     >
       {header}
 
-      <View className="flex-row items-center rounded-lg bg-primary px-2 py-3 shadow-card shadow-shadowColor">
-        {[
-          { label: t("owner.countOnRoad"), value: counts.onRoad },
-          { label: t("owner.countTripToday"), value: counts.tripToday },
-          { label: t("owner.countFree"), value: counts.free },
-          { label: t("owner.countRest"), value: counts.rest },
-        ].map((item, index) => (
-          <View key={item.label} className="flex-1 items-center">
-            <Text className="text-xl font-bold text-onPrimary">{item.value}</Text>
-            <Text className="text-2xs text-onPrimary/75 mt-0.5 text-center" numberOfLines={1}>
-              {item.label}
-            </Text>
-            {index < 3 ? (
-              <View className="absolute right-0 top-1 bottom-1 w-[1px] bg-onPrimary/20" />
-            ) : null}
-          </View>
-        ))}
-      </View>
+      <View className="px-4">
+        <Field
+          className="mt-3"
+          placeholder={t("owner.searchDriver")}
+          value={search}
+          onChangeText={setSearch}
+          icon="search"
+        />
 
-      {unassigned ? (
-        <View className="mt-2.5 flex-row items-center gap-2.5 rounded-lg border border-warning/40 bg-warningSoft px-3 py-2.5">
-          <Icon name="error-outline" size={17} color={colors.warning} />
-          <View className="flex-1">
-            <Text className="text-base-lg font-bold text-text" numberOfLines={1}>
-              {t("owner.noDriverForTrip", {
-                time: `${unassigned.departTime} ${unassigned.departPeriod}`,
-                from: unassigned.from,
-                to: unassigned.to,
-              })}
-            </Text>
-            {freeInCity.length > 0 ? (
-              <Text className="text-sm text-secText" numberOfLines={1}>
-                {t("owner.freeDriversIn", {
-                  names: freeInCity
-                    .slice(0, 2)
-                    .map((driver) => driver.name.replace("Ustad ", ""))
-                    .join(` ${t("common.and")} `),
-                  city: unassigned.from,
-                })}
-              </Text>
-            ) : null}
-          </View>
-          <Ripple
-            onPress={() =>
-              router.push({ pathname: "/owner/trip/[id]", params: { id: unassigned.id } })
-            }
-            accessibilityLabel={t("owner.assign")}
-            className="px-1 py-1"
-          >
-            <Text className="text-base-lg font-bold text-primary">{t("owner.assign")}</Text>
-          </Ripple>
+        <View className="mt-3">
+          <FilterChips options={FILTERS} value={filter} onChange={setFilter} />
         </View>
-      ) : null}
 
-      <Field
-        className="mt-3"
-        placeholder={t("owner.searchDriver")}
-        value={search}
-        onChangeText={setSearch}
-        icon="search"
-      />
-
-      <View className="mt-3">
-        <FilterChips options={FILTERS} value={filter} onChange={setFilter} />
-      </View>
-
-      <View className="gap-2.5 mt-3">
-        {visible.map((driver) => (
-          <DriverRow
-            key={driver.id}
-            driver={driver}
-            onPress={() =>
-              router.push({ pathname: "/owner/driver/[id]", params: { id: driver.id } })
-            }
-          />
-        ))}
+        <View className="gap-3 mt-3 pb-2">
+          {visible.map((driver) => {
+            const trip = tripFor(driver.id);
+            return (
+              <DriverRow
+                key={driver.id}
+                driver={driver}
+                trip={trip}
+                onPress={() =>
+                  router.push({ pathname: "/owner/driver/[id]", params: { id: driver.id } })
+                }
+                onOpenTrip={
+                  trip
+                    ? () =>
+                        router.push({
+                          pathname: "/owner/trip/[id]",
+                          params: { id: trip.id },
+                        })
+                    : undefined
+                }
+              />
+            );
+          })}
+        </View>
       </View>
     </Screen>
   );

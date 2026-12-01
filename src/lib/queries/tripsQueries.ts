@@ -68,6 +68,8 @@ export function useScheduleTrip() {
 
   return useMutation({
     mutationFn: async (input: ScheduleTripInput) => {
+      // Strict rule: no departure exists without a car and a driver.
+      if (!input.driverId) throw new Error("A driver is required to schedule a trip");
       await wait();
       const driver = findDriver(input.driverId);
       const trip: Trip = {
@@ -88,7 +90,7 @@ export function useScheduleTrip() {
         seatsBooked: 0,
         driverId: input.driverId,
         vehiclePlate: driver?.plate ?? "—",
-        status: input.draft ? "draft" : input.driverId ? "scheduled" : "needs-driver",
+        status: input.draft ? "draft" : "scheduled",
         boardingPoint: input.boardingPoint,
         dropOffPoint: input.dropOffPoint,
         dispatchNote: input.note,
@@ -99,6 +101,43 @@ export function useScheduleTrip() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.trips.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.drivers.all });
+    },
+  });
+}
+
+export type UpdateTripInput = {
+  tripId: string;
+  date?: string;
+  departTime?: string;
+  departPeriod?: "AM" | "PM";
+  arriveTime?: string;
+  arrivePeriod?: "AM" | "PM";
+  price?: number;
+  boardingPoint?: string;
+};
+
+/** Owner edit of a trip's schedule/fare. Seat prices are derived from
+ * `trip.price` in {@link getSeats}, so a fare change reflects on open seats
+ * immediately; existing bookings keep their original amount. */
+export function useUpdateTrip() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: UpdateTripInput) => {
+      await wait(450);
+      const trip = findTrip(input.tripId);
+      if (!trip) throw new Error("Trip not found");
+      if (input.date) trip.date = input.date;
+      if (input.departTime) trip.departTime = input.departTime;
+      if (input.departPeriod) trip.departPeriod = input.departPeriod;
+      if (input.arriveTime) trip.arriveTime = input.arriveTime;
+      if (input.arrivePeriod) trip.arrivePeriod = input.arrivePeriod;
+      if (typeof input.price === "number" && input.price > 0) trip.price = input.price;
+      if (input.boardingPoint) trip.boardingPoint = input.boardingPoint;
+      return trip;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.trips.all });
     },
   });
 }

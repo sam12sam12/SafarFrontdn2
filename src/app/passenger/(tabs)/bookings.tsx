@@ -79,7 +79,11 @@ export default function PassengerBookingsScreen() {
         </View>
       ) : (
         <View className="px-4 gap-3">
-          {/* upcoming trip sits above the tabs */}
+          <View className="mt-1">
+            <Segmented options={tabs} value={tab} onChange={setTab} compact />
+          </View>
+
+          {/* the highlighted next trip sits below the tabs */}
           {nextTab && next && nextTrip ? (
             <NextTripCard
               booking={next}
@@ -103,10 +107,6 @@ export default function PassengerBookingsScreen() {
               onAction={() => router.push("/passenger")}
             />
           ) : null}
-
-          <View className="mt-1">
-            <Segmented options={tabs} value={tab} onChange={setTab} compact />
-          </View>
 
           {showCompleted && completed.length > 0 ? (
             <Section className="mt-0" title={t("bookings.tabCompleted")}>

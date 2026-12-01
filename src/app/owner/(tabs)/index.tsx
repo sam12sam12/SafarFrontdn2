@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 
-import { GradientHero, HeroTile } from "@/components/owner/GradientHero";
-import { OwnerLiveTripCard } from "@/components/owner/OwnerLiveTripCard";
+import { OwnerNextTripCard } from "@/components/owner/OwnerNextTripCard";
 import { OwnerTripCard } from "@/components/owner/OwnerTripCard";
 import {
   KindFilterSheet,
@@ -26,12 +25,11 @@ import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { showToast } from "@/components/ui/Toast";
 import { useDrivers } from "@/lib/queries/driversQueries";
 import { useUnreadCount } from "@/lib/queries/notificationsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 import { DEMO_TODAY, formatRelativeDay } from "@/lib/dates";
-import { formatNumber } from "@/lib/format";
+import { to24Hour } from "@/lib/format";
 import { colors } from "@/utils/theme";
 
 const KIND_LABEL_KEY: Record<Exclude<KindFilter, "all">, string> = {
@@ -76,19 +74,15 @@ export default function OwnerTripsScreen() {
     [trips, day],
   );
 
-  // At-a-glance snapshot of the selected day — the owner's dashboard hero.
-  const dayStats = useMemo(() => {
-    const seatsSold = onDay.reduce((sum, trip) => sum + trip.seatsBooked, 0);
-    const seatsCapacity = onDay.reduce((sum, trip) => sum + trip.seatsTotal, 0);
-    const revenue = onDay.reduce((sum, trip) => sum + trip.seatsBooked * trip.price, 0);
-    return {
-      trips: onDay.length,
-      seatsSold,
-      seatsCapacity,
-      onRoad: onDay.filter((trip) => trip.status === "on-road").length,
-      needsDriver: onDay.filter((trip) => trip.status === "needs-driver").length,
-      revenue,
-    };
+  // The departure leaving next, highlighted above the board — the on-road
+  // car is already gone, so the soonest pending departure is the one to show.
+  const upcoming = useMemo(() => {
+    const ranked = [...onDay].sort((a, b) =>
+      `${a.date}${to24Hour(a.departTime, a.departPeriod)}`.localeCompare(
+        `${b.date}${to24Hour(b.departTime, b.departPeriod)}`,
+      ),
+    );
+    return ranked.find((trip) => trip.status !== "on-road") ?? ranked[0];
   }, [onDay]);
 
   const visible = useMemo(() => {
@@ -110,8 +104,6 @@ export default function OwnerTripsScreen() {
     });
   }, [onDay, routeFilter, kindFilter, statusFilter, search, drivers]);
 
-  const liveTrip = onDay.find((trip) => trip.status === "on-road");
-
   const routeChipLabel =
     routeFilter === "all"
       ? t("owner.filterRoute")
@@ -131,13 +123,14 @@ export default function OwnerTripsScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      floatingFooter
       refreshing={tripsQuery.isRefetching || driversQuery.isRefetching}
       onRefresh={() => {
         tripsQuery.refetch();
         driversQuery.refetch();
       }}
       footer={
-        <View className="items-center py-3">
+        <View className="items-end px-4 py-3">
           <AppButton
             label={t("owner.scheduleTripCta")}
             onPress={() => router.push("/owner/schedule")}
@@ -196,33 +189,17 @@ export default function OwnerTripsScreen() {
           </>
         ) : (
           <>
-            {/* Dashboard overview — the selected day at a glance */}
-            <GradientHero
-              className="mt-3"
-              icon="insights"
-              eyebrow={t("owner.networkOverview", { day: formatRelativeDay(day, i18n.language) })}
-              amount={formatNumber(dayStats.revenue)}
-              unit={t("common.afn")}
-              subline={t("owner.bookedRevenue")}
-            >
-              <View className="flex-row gap-2 mt-4">
-                <HeroTile label={t("owner.statTrips")} value={dayStats.trips} />
-                <HeroTile
-                  label={t("owner.statSeatsSold")}
-                  value={`${dayStats.seatsSold}/${dayStats.seatsCapacity}`}
+            {upcoming ? (
+              <View className="mt-3">
+                <OwnerNextTripCard
+                  trip={upcoming}
+                  driver={drivers?.find((driver) => driver.id === upcoming.driverId)}
+                  onPress={() =>
+                    router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })
+                  }
                 />
-                <HeroTile label={t("owner.statOnRoad")} value={dayStats.onRoad} />
               </View>
-
-              {dayStats.needsDriver > 0 ? (
-                <View className="flex-row items-center gap-2 rounded-base bg-onPrimary/15 border border-card/15 px-2.5 py-2 mt-2">
-                  <Icon name="error-outline" size={15} color={colors.onPrimary} />
-                  <Text className="text-2xs font-semibold text-onPrimary flex-1" numberOfLines={1}>
-                    {t("owner.needsDriverCount", { count: dayStats.needsDriver })}
-                  </Text>
-                </View>
-              ) : null}
-            </GradientHero>
+            ) : null}
 
             <Section title={t("owner.tripsTitle")}>
               {/* Filters — date, route, kind and status menus */}
@@ -273,29 +250,26 @@ export default function OwnerTripsScreen() {
                 ) : null}
               </ScrollView>
 
-              {liveTrip ? (
-                <OwnerLiveTripCard
-                  trip={liveTrip}
-                  driver={drivers?.find((driver) => driver.id === liveTrip.driverId)}
-                  onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: liveTrip.id } })}
-                  onCall={() => showToast("info", t("owner.calling"), t("owner.callDriver"))}
-                />
-              ) : null}
-
-              {visible.length === 0 ? (
+              {visible.filter((trip) => trip.id !== upcoming?.id).length === 0 ? (
                 <Card className="items-center py-10">
                   <Text className="text-base text-muted">{t("owner.emptyFilter")}</Text>
                 </Card>
               ) : (
-                visible.map((trip) => (
-                  <OwnerTripCard
-                    key={trip.id}
-                    trip={trip}
-                    driver={drivers?.find((driver) => driver.id === trip.driverId)}
-                    onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })}
-                    onAssign={() => router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })}
-                  />
-                ))
+                visible
+                  .filter((trip) => trip.id !== upcoming?.id)
+                  .map((trip) => (
+                    <OwnerTripCard
+                      key={trip.id}
+                      trip={trip}
+                      driver={drivers?.find((driver) => driver.id === trip.driverId)}
+                      onPress={() =>
+                        router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })
+                      }
+                      onAssign={() =>
+                        router.push({ pathname: "/owner/trip/edit/[id]", params: { id: trip.id } })
+                      }
+                    />
+                  ))
               )}
             </Section>
           </>

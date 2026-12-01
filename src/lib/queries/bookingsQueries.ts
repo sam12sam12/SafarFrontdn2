@@ -93,6 +93,67 @@ export function useCreateBooking() {
   });
 }
 
+export type AddWalkInInput = {
+  tripId: string;
+  seatId: string;
+  name: string;
+  phone: string;
+  /** mahalla / counter where the walk-in boards */
+  pickup?: string;
+  luggage?: string;
+  note?: string;
+  /** cash collected at the gate now, vs. still owed */
+  paid: boolean;
+};
+
+/** Owner adds a walk-in passenger straight onto a seat. Unlike a passenger
+ * request this lands as a confirmed, cash booking — the seat map derives from
+ * live bookings, so it fills immediately. */
+export function useAddWalkIn() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: AddWalkInInput) => {
+      await wait(500);
+      const trip = findTrip(input.tripId);
+      if (!trip) throw new Error("Trip not found");
+
+      const legroom = trip.service === "shared" && input.seatId === "01";
+      const amount = trip.service === "vip" ? trip.price : trip.price + (legroom ? 150 : 0);
+
+      const booking: Booking = {
+        id: `b-${Date.now()}`,
+        code: nextBookingCode(),
+        tripId: trip.id,
+        passengerName: input.name,
+        initials: initialsOf(input.name),
+        phone: input.phone,
+        seats: [input.seatId],
+        people: 1,
+        pickup: input.pickup?.trim() || undefined,
+        luggage: input.luggage || undefined,
+        note: input.note?.trim() || undefined,
+        amount,
+        payment: "cash",
+        paymentStatus: input.paid ? "paid" : "unpaid",
+        status: "confirmed",
+        createdAt: new Date(Math.min(Date.now(), Date.parse(DEMO_NOW))).toISOString(),
+      };
+
+      db.bookings.unshift(booking);
+      trip.seatsBooked = Math.min(trip.seatsBooked + 1, trip.seatsTotal);
+      if (trip.seatsBooked >= trip.seatsTotal && trip.status === "scheduled") {
+        trip.status = "full";
+      }
+      return booking;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.trips.all });
+    },
+  });
+}
+
 export function useAcceptBooking() {  const queryClient = useQueryClient();
 
   return useMutation({
