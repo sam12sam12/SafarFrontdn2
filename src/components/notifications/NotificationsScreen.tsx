@@ -72,11 +72,10 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       refreshing={query.isRefetching}
       onRefresh={() => query.refetch()}
     >
-      {header}
-
       {query.isLoading ? (
         <View className="px-4 pt-4 gap-3">
           {[0, 1, 2].map((key) => (

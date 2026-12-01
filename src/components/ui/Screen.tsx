@@ -16,6 +16,9 @@ type Props = {
   topInset?: boolean;
   /** light background screens (hero/onboarding) can opt out */
   background?: string;
+  /** Screen chrome pinned above the scroll area — a header passed here never
+   * scrolls away with the content. */
+  header?: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
   /** Pinned above the scroll view (trip action bars) instead of scrolling. */
@@ -31,6 +34,7 @@ export function Screen({
   scroll = true,
   topInset = true,
   background = "bg-mainBack",
+  header,
   refreshing,
   onRefresh,
   footer,
@@ -45,6 +49,8 @@ export function Screen({
       className={cn("flex-1", background, className)}
       style={topInset ? { paddingTop: insets.top } : undefined}
     >
+      {header}
+
       {scroll ? (
         <ScrollView
           showsVerticalScrollIndicator={false}

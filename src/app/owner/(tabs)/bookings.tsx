@@ -94,8 +94,7 @@ export default function OwnerBookingsScreen() {
 
   if (bookingsQuery.isLoading) {
     return (
-      <Screen contentClassName="pb-8">
-        {header}
+      <Screen contentClassName="pb-8" header={header}>
         <OwnerBookingsSkeleton />
       </Screen>
     );
@@ -104,14 +103,13 @@ export default function OwnerBookingsScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       refreshing={bookingsQuery.isRefetching || tripsQuery.isRefetching}
       onRefresh={() => {
         bookingsQuery.refetch();
         tripsQuery.refetch();
       }}
     >
-      {header}
-
       <View className="px-4">
         <Field
           placeholder={t("owner.searchBooking")}

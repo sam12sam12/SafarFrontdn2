@@ -639,7 +639,7 @@
     "withUs": "با ما",
     "chauffeurDetails": "جزئیات راننده",
     "primaryMobile": "موبایل اصلی",
-    "homeBase": "پایگاه ترمینال خانه",
+    "homeBase": "ترمینال اصلی",
     "emergency": "تماس اضطراری",
     "assignedVehicle": "خودروی اختصاصی",
     "activeOnDuty": "فعال در وظیفه",
@@ -666,7 +666,15 @@
     "vipFamily": "خانواده VIP",
     "shared": "مشترک",
     "hwyDirect": "بزرگراه ۱ مستقیم",
-    "badge": "راننده"
+    "badge": "راننده",
+    "editProfile": "ویرایش پروفایل",
+    "editProfileSub": "مشخصات شما، همان‌گونه که مسافران و دیسپچ می‌بینند.",
+    "yourDetails": "مشخصات شما",
+    "signIn": "ورود",
+    "saved": "پروفایل ذخیره شد",
+    "savedSub": "مشخصات شما به‌روز است.",
+    "saveFailed": "ذخیره نشد",
+    "saveFailedSub": "اتصال را بررسی کنید و دوباره امتحان کنید."
   },
   "owner": {
     "roleTag": "شاهراه ۱ · مالک",
@@ -1176,7 +1184,11 @@
     "bookingNotFound": "رزرو پیدا نشد",
     "bookingNotFoundBody": "این درخواست حذف شده یا قبلاً بررسی شده است.",
     "tripUnavailableBody": "این سفر لغو یا حذف شده است.",
-    "bookingsEmptyFilterBody": "هیچ رزروی با این وضعیت، نوع یا جستجو مطابقت ندارد."
+    "bookingsEmptyFilterBody": "هیچ رزروی با این وضعیت، نوع یا جستجو مطابقت ندارد.",
+    "editDriverTitle": "ویرایش راننده",
+    "driverUpdated": "راننده به‌روز شد",
+    "driverUpdatedSub": "مشخصات {{name}} ذخیره شد.",
+    "vehicleModel": "مدل موتر"
   },
   "editProfile": {
     "title": "ویرایش پروفایل",

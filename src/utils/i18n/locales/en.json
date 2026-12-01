@@ -639,7 +639,7 @@
     "withUs": "WITH US",
     "chauffeurDetails": "CHAUFFEUR DETAILS",
     "primaryMobile": "Primary Mobile",
-    "homeBase": "Home Terminal Base",
+    "homeBase": "Home terminal",
     "emergency": "Emergency Contact",
     "assignedVehicle": "ASSIGNED VEHICLE",
     "activeOnDuty": "Active on Duty",
@@ -666,7 +666,15 @@
     "vipFamily": "VIP Family",
     "shared": "Shared",
     "hwyDirect": "Hwy 1 Direct",
-    "badge": "Driver"
+    "badge": "Driver",
+    "editProfile": "Edit profile",
+    "editProfileSub": "Your details, as passengers and dispatch see them.",
+    "yourDetails": "Your details",
+    "signIn": "Sign-in",
+    "saved": "Profile saved",
+    "savedSub": "Your details are up to date.",
+    "saveFailed": "Could not save",
+    "saveFailedSub": "Check your connection and try again."
   },
   "owner": {
     "roleTag": "Highway 1 · Owner",
@@ -1176,7 +1184,11 @@
     "bookingNotFound": "Booking not found",
     "bookingNotFoundBody": "This request may have been removed or already settled.",
     "tripUnavailableBody": "This departure may have been cancelled or removed.",
-    "bookingsEmptyFilterBody": "No booking matches this status, kind or search."
+    "bookingsEmptyFilterBody": "No booking matches this status, kind or search.",
+    "editDriverTitle": "Edit driver",
+    "driverUpdated": "Driver updated",
+    "driverUpdatedSub": "{{name}}'s details are saved.",
+    "vehicleModel": "Model"
   },
   "editProfile": {
     "title": "Edit Profile",

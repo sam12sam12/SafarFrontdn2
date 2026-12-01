@@ -11,9 +11,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { Screen } from "@/components/ui/Screen";
 import { DriverRow } from "@/components/owner/DriverRow";
 import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
-import { DEMO_TODAY } from "@/lib/dates";
 import { useDrivers } from "@/lib/queries/driversQueries";
-import { useTrips } from "@/lib/queries/tripsQueries";
 
 export default function OwnerDriversScreen() {
   const router = useRouter();
@@ -22,9 +20,7 @@ export default function OwnerDriversScreen() {
   const [search, setSearch] = useState("");
 
   const driversQuery = useDrivers();
-  const tripsQuery = useTrips();
   const { data: drivers } = driversQuery;
-  const { data: trips } = tripsQuery;
 
   const counts = useMemo(() => {
     const all = drivers ?? [];
@@ -60,18 +56,6 @@ export default function OwnerDriversScreen() {
     [drivers, filter, search],
   );
 
-  // A driver's live/next departure today — powers the "See trip" shortcut.
-  const tripFor = (driverId: string) =>
-    (trips ?? [])
-      .filter(
-        (trip) =>
-          trip.driverId === driverId &&
-          trip.date <= DEMO_TODAY &&
-          trip.status !== "completed" &&
-          trip.status !== "draft",
-      )
-      .sort((a, b) => `${a.date}${a.departTime}`.localeCompare(`${b.date}${b.departTime}`))[0];
-
   const header = (
     <AppHeader
       title={t("owner.driversTitle")}
@@ -82,8 +66,7 @@ export default function OwnerDriversScreen() {
 
   if (driversQuery.isLoading) {
     return (
-      <Screen contentClassName="pb-8">
-        {header}
+      <Screen contentClassName="pb-8" header={header}>
         <OwnerDriversSkeleton />
       </Screen>
     );
@@ -92,12 +75,10 @@ export default function OwnerDriversScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       floatingFooter
-      refreshing={driversQuery.isRefetching || tripsQuery.isRefetching}
-      onRefresh={() => {
-        driversQuery.refetch();
-        tripsQuery.refetch();
-      }}
+      refreshing={driversQuery.isRefetching}
+      onRefresh={() => driversQuery.refetch()}
       footer={
         <View className="items-end px-4 py-3">
           <AppButton
@@ -111,8 +92,6 @@ export default function OwnerDriversScreen() {
         </View>
       }
     >
-      {header}
-
       <View className="px-4">
         <Field
           className="mt-3"
@@ -153,28 +132,15 @@ export default function OwnerDriversScreen() {
             />
           ) : null}
 
-          {visible.map((driver) => {
-            const trip = tripFor(driver.id);
-            return (
-              <DriverRow
-                key={driver.id}
-                driver={driver}
-                trip={trip}
-                onPress={() =>
-                  router.push({ pathname: "/owner/driver/[id]", params: { id: driver.id } })
-                }
-                onOpenTrip={
-                  trip
-                    ? () =>
-                        router.push({
-                          pathname: "/owner/trip/[id]",
-                          params: { id: trip.id },
-                        })
-                    : undefined
-                }
-              />
-            );
-          })}
+          {visible.map((driver) => (
+            <DriverRow
+              key={driver.id}
+              driver={driver}
+              onPress={() =>
+                router.push({ pathname: "/owner/driver/[id]", params: { id: driver.id } })
+              }
+            />
+          ))}
         </View>
       </View>
     </Screen>

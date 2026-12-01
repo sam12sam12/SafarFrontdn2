@@ -37,6 +37,48 @@ export type AddDriverInput = {
   photoUri?: string;
 };
 
+export type UpdateDriverInput = {
+  driverId: string;
+  name: string;
+  phone: string;
+  email: string;
+  base: City;
+  vehicleModel?: string;
+  plate?: string;
+  canTakeTrips?: boolean;
+};
+
+/** Owner editing the roster record — the same hook the driver's own edit
+ * screen saves through, so both stay one shape. */
+export function useUpdateDriver() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: UpdateDriverInput) => {
+      await wait(450);
+      const driver = db.drivers.find((item) => item.id === input.driverId);
+      if (!driver) throw new Error("Driver not found");
+
+      driver.name = input.name;
+      driver.initials = initialsOf(input.name);
+      driver.phone = input.phone;
+      driver.email = input.email;
+      if (driver.base !== input.base) {
+        driver.base = input.base;
+        driver.homeTerminal =
+          input.base === "Kabul" ? "Kabul — Company Chowk" : "Kandahar (Eidgah Gate)";
+      }
+      if (input.vehicleModel !== undefined) driver.vehicleModel = input.vehicleModel;
+      if (input.plate !== undefined) driver.plate = input.plate;
+      if (input.canTakeTrips !== undefined) driver.canTakeTrips = input.canTakeTrips;
+      return driver;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.drivers.all });
+    },
+  });
+}
+
 export function useAddDriver() {
   const queryClient = useQueryClient();
 

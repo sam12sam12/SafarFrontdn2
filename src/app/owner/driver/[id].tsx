@@ -86,7 +86,9 @@ export default function OwnerDriverProfileScreen() {
         <Text className="text-xl font-bold text-text flex-1">{t("seats.driver")}</Text>
         <AppButton
           label={t("owner.edit")}
-          onPress={() => showToast("info", t("owner.edit"), t("owner.mockDisclaimer"))}
+          onPress={() =>
+            router.push({ pathname: "/owner/driver/edit/[id]", params: { id: driver.id } })
+          }
           variant="outline"
           size="xs"
           pill

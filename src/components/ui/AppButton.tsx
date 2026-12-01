@@ -89,11 +89,10 @@ export function AppButton({
   className,
   textClassName,
 }: Props) {
-  const [primaryLight, primary, onPrimary, primarySoft] = useCSSVariable([
+  const [primaryLight, primary, onPrimary] = useCSSVariable([
     "--color-primaryLight",
     "--color-primary",
     "--color-onPrimary",
-    "--color-primarySoft",
   ]) as string[];
 
   const iconColor =
@@ -149,18 +148,26 @@ export function AppButton({
         className,
       )}
     >
+      {/* Fills the whole pressable, including any padding the caller set via
+       * className — a gradient laid out inline would stop at the content box
+       * and leave a lighter inset rectangle that reads as a pressed state. */}
       {variant === "primary" ? (
         <LinearGradient
           colors={[primaryLight, primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={{ borderRadius: pill ? 999 : 13, backgroundColor: primarySoft }}
-        >
-          {content}
-        </LinearGradient>
-      ) : (
-        content
-      )}
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            borderRadius: pill ? 999 : 13,
+          }}
+        />
+      ) : null}
+      {content}
     </Ripple>
   );
 }

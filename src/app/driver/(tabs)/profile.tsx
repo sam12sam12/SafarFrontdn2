@@ -13,11 +13,10 @@ import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon } from "@/components/ui/Icon";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
+import { DRIVER_ID } from "@/lib/driverSession";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useSessionStore } from "@/Stores/useSessionStore";
 import { colors } from "@/utils/theme";
-
-const DRIVER_ID = "d-wali";
 
 export default function DriverProfileScreen() {
   const { t } = useTranslation();
@@ -39,9 +38,9 @@ export default function DriverProfileScreen() {
             onPress={() => showToast("info", t("driver.qr"), t("driver.qrBody"))}
           />
           <HeaderIcon
-            icon="settings"
-            accessibilityLabel={t("driver.settings")}
-            onPress={() => showToast("info", t("driver.settings"), t("driver.settingsBody"))}
+            icon="edit"
+            accessibilityLabel={t("driver.editProfile")}
+            onPress={() => router.push("/driver/edit-profile")}
           />
         </View>
       }
@@ -50,8 +49,7 @@ export default function DriverProfileScreen() {
 
   if (isLoading || !driver) {
     return (
-      <Screen contentClassName="pb-8">
-        {header}
+      <Screen contentClassName="pb-8" header={header}>
         <DriverProfileSkeleton />
       </Screen>
     );
@@ -62,11 +60,10 @@ export default function DriverProfileScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       refreshing={driverQuery.isRefetching}
       onRefresh={() => driverQuery.refetch()}
     >
-      {header}
-
       <View className="px-4">
         <Card className="p-4">
           <View className="flex-row items-start gap-3">
@@ -101,9 +98,19 @@ export default function DriverProfileScreen() {
         </Card>
 
         <Card className="mt-3">
-          <Text className="text-2xs font-bold uppercase tracking-[1px] text-muted">
-            {t("driver.chauffeurDetails")}
-          </Text>
+          <View className="flex-row items-center justify-between gap-2">
+            <Text className="text-2xs font-bold uppercase tracking-[1px] text-muted">
+              {t("driver.chauffeurDetails")}
+            </Text>
+            <AppButton
+              label={t("driver.editProfile")}
+              variant="text"
+              size="xs"
+              icon="edit"
+              iconPosition="left"
+              onPress={() => router.push("/driver/edit-profile")}
+            />
+          </View>
           <InfoRow label={t("driver.primaryMobile")} value={driver.phone} />
           <View className="h-[1px] bg-secBorder" />
           <InfoRow label={t("driver.homeBase")} value={driver.homeTerminal} />

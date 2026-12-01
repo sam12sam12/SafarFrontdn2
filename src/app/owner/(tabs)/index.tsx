@@ -129,9 +129,42 @@ export default function OwnerTripsScreen() {
   // Everything below the highlighted next departure.
   const rest = visible.filter((trip) => trip.id !== upcoming?.id);
 
+  const header = (
+    <View
+      className="bg-card border-b border-border px-4 pb-3 flex-row items-center justify-between"
+      style={{ paddingTop: 6 }}
+    >
+      <View className="flex-row items-center gap-2.5">
+        <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
+          <Icon name="route" size={20} color="#FFFFFF" />
+        </View>
+        <View>
+          <Text className="text-lg font-bold text-text">Express Highway</Text>
+          <Text className="text-2xs font-bold uppercase tracking-[1px] text-primary">
+            {t("owner.agencyBadge")}
+          </Text>
+        </View>
+      </View>
+      <View className="flex-row items-center gap-1">
+        <HeaderIcon
+          icon="search"
+          accessibilityLabel={t("owner.searchTrips")}
+          onPress={() => setSearchOpen((open) => !open)}
+        />
+        <HeaderIcon
+          icon="notifications-none"
+          accessibilityLabel={t("notifications.title")}
+          badge={unread > 0}
+          onPress={() => router.push("/owner/notifications")}
+        />
+      </View>
+    </View>
+  );
+
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       floatingFooter
       refreshing={tripsQuery.isRefetching || driversQuery.isRefetching}
       onRefresh={() => {
@@ -150,34 +183,6 @@ export default function OwnerTripsScreen() {
         </View>
       }
     >
-      {/* Brand bar — identical chrome to the passenger app */}
-      <View className="bg-card border-b border-border px-4 pb-3 flex-row items-center justify-between" style={{ paddingTop: 6 }}>
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
-            <Icon name="route" size={20} color="#FFFFFF" />
-          </View>
-          <View>
-            <Text className="text-lg font-bold text-text">Express Highway</Text>
-            <Text className="text-2xs font-bold uppercase tracking-[1px] text-primary">
-              {t("owner.agencyBadge")}
-            </Text>
-          </View>
-        </View>
-        <View className="flex-row items-center gap-1">
-          <HeaderIcon
-            icon="search"
-            accessibilityLabel={t("owner.searchTrips")}
-            onPress={() => setSearchOpen((open) => !open)}
-          />
-          <HeaderIcon
-            icon="notifications-none"
-            accessibilityLabel={t("notifications.title")}
-            badge={unread > 0}
-            onPress={() => router.push("/owner/notifications")}
-          />
-        </View>
-      </View>
-
       <View className="px-4">
         {searchOpen ? (
           <Field

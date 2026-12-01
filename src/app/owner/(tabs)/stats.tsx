@@ -103,8 +103,7 @@ export default function OwnerStatsScreen() {
 
   if (statsQuery.isLoading) {
     return (
-      <Screen contentClassName="pb-8">
-        {header}
+      <Screen contentClassName="pb-8" header={header}>
         <OwnerStatsSkeleton />
       </Screen>
     );
@@ -113,6 +112,7 @@ export default function OwnerStatsScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       refreshing={
         statsQuery.isRefetching ||
         driversQuery.isRefetching ||
@@ -126,8 +126,6 @@ export default function OwnerStatsScreen() {
         bookingsQuery.refetch();
       }}
     >
-      {header}
-
       <View className="px-4">
         <Segmented options={RANGES} value={range} onChange={(value) => setRange(value as StatsRange)} />
 

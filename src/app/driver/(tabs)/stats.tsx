@@ -49,8 +49,7 @@ export default function DriverStatsScreen() {
 
   if (isLoading || !stats) {
     return (
-      <Screen contentClassName="pb-8">
-        {header}
+      <Screen contentClassName="pb-8" header={header}>
         <DriverStatsSkeleton />
       </Screen>
     );
@@ -62,11 +61,10 @@ export default function DriverStatsScreen() {
   return (
     <Screen
       contentClassName="pb-8"
+      header={header}
       refreshing={statsQuery.isRefetching}
       onRefresh={() => statsQuery.refetch()}
     >
-      {header}
-
       <View className="px-4">
         <Segmented
           options={options}

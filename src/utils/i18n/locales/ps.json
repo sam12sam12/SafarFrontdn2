@@ -639,7 +639,7 @@
     "withUs": "موږ سره",
     "chauffeurDetails": "د ډرایور توضیحات",
     "primaryMobile": "لومړنی موبایل",
-    "homeBase": "کور ترمینل اډه",
+    "homeBase": "اصلي ترمینل",
     "emergency": "بیړنی اړیکه",
     "assignedVehicle": "ټاکل شوی موټر",
     "activeOnDuty": "په دنده فعال",
@@ -666,7 +666,15 @@
     "vipFamily": "VIP کورنۍ",
     "shared": "شریک",
     "hwyDirect": "لویه لاره ۱ مستقیم",
-    "badge": "ډرایور"
+    "badge": "ډرایور",
+    "editProfile": "پروفایل سمول",
+    "editProfileSub": "ستاسو معلومات، لکه مسافرین او ډیسپچ چې ویني.",
+    "yourDetails": "ستاسو معلومات",
+    "signIn": "ننوتل",
+    "saved": "پروفایل خوندي شو",
+    "savedSub": "ستاسو معلومات تازه دي.",
+    "saveFailed": "خوندي نه شو",
+    "saveFailedSub": "اړیکه وګورئ او بیا هڅه وکړئ."
   },
   "owner": {
     "roleTag": "د لویې لارې ۱ · مالک",
@@ -1176,7 +1184,11 @@
     "bookingNotFound": "بکنګ ونه موندل شو",
     "bookingNotFoundBody": "دا غوښتنه لرې شوې یا لا دمخه بشپړه شوې ده.",
     "tripUnavailableBody": "دا سفر لغوه یا لرې شوی دی.",
-    "bookingsEmptyFilterBody": "هیڅ بکنګ له دې حالت، ډول یا پلټنې سره نه ځي."
+    "bookingsEmptyFilterBody": "هیڅ بکنګ له دې حالت، ډول یا پلټنې سره نه ځي.",
+    "editDriverTitle": "ډرایور سمول",
+    "driverUpdated": "ډرایور تازه شو",
+    "driverUpdatedSub": "د {{name}} معلومات خوندي شو.",
+    "vehicleModel": "موټر ماډل"
   },
   "editProfile": {
     "title": "پروفایل سمون",
