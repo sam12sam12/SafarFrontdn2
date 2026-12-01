@@ -31,14 +31,9 @@ export function useDriver(driverId?: string) {
 export type AddDriverInput = {
   name: string;
   phone: string;
+  /** Carries the driver role: the driver app signs in with this address. */
+  email: string;
   base: City;
-  payPerTrip: number;
-  fatherName?: string;
-  tazkiraNo?: string;
-  licenceNo?: string;
-  licenceExpiry?: string;
-  permitExpiry?: string;
-  nameRelation?: string;
   photoUri?: string;
 };
 
@@ -59,17 +54,13 @@ export function useAddDriver() {
         status: "free",
         statusNote: `At ${input.base} base · just added`,
         phone: input.phone,
+        email: input.email,
         vehicleModel: "Toyota Fielder 2018",
         plate: "—",
         joinedLabel: "New",
         homeTerminal: input.base === "Kabul" ? "Kabul — Company Chowk" : "Kandahar (Eidgah Gate)",
         emergencyContact: "—",
-        fatherName: input.fatherName,
-        tazkiraNo: input.tazkiraNo,
-        licenceNo: input.licenceNo,
-        licenceValid: input.licenceExpiry,
-        permitExpiry: input.permitExpiry,
-        nameRelation: input.nameRelation,
+        canTakeTrips: true,
         photo: input.photoUri ? { uri: input.photoUri } : undefined,
       };
       db.drivers.unshift(driver);

@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -16,21 +17,21 @@ export function useScheduleTripSchema() {
     departTime: z.string(),
     departPeriod: z.enum(["AM", "PM"]),
     price: z.string().refine((value) => Number(value) >= 100, t("owner.checkFareBody")),
-    extra: z.string(),
+    frontSeat: z.string(),
     driverId: z
       .string()
       .optional()
       .refine((value) => Boolean(value), t("owner.driverRequiredBody")),
-    boarding: z.string(),
-    restStop: z.boolean(),
-    openForBooking: z.boolean(),
-    note: z.string().trim().optional(),
+    boarding: z.string().refine((value) => value.trim().length > 2, t("owner.locationRequired")),
+    dropoff: z.string().refine((value) => value.trim().length > 2, t("owner.locationRequired")),
   });
 }
 
 export type ScheduleTripFormValues = z.infer<ReturnType<typeof useScheduleTripSchema>>;
 
-export function getScheduleTripDefaults(): DefaultValues<ScheduleTripFormValues> {
+/** Both points start on the agency address of their city — the owner only
+ * edits them when the car leaves from somewhere else. */
+export function getScheduleTripDefaults(t: TFunction): DefaultValues<ScheduleTripFormValues> {
   return {
     from: "Kandahar",
     to: "Kabul",
@@ -39,12 +40,10 @@ export function getScheduleTripDefaults(): DefaultValues<ScheduleTripFormValues>
     departTime: "06:30",
     departPeriod: "AM",
     price: "1200",
-    extra: "150",
+    frontSeat: "150",
     driverId: undefined,
-    boarding: "Aino Mina Terminal · Gate 3",
-    restStop: true,
-    openForBooking: true,
-    note: "",
+    boarding: String(t("owner.agencyKandahar")),
+    dropoff: String(t("owner.agencyKabul")),
   };
 }
 
@@ -61,11 +60,9 @@ export function toScheduleTripInput(values: ScheduleTripFormValues): ScheduleTri
     arrivePeriod: "PM",
     service: values.service,
     price: Number(values.price),
+    frontSeatPrice: Number(values.frontSeat) || undefined,
     driverId: values.driverId,
-    boardingPoint: values.boarding,
-    dropOffPoint: values.to === "Kabul" ? "Company Chowk Terminal" : "Aino Mina Terminal",
-    draft: !values.openForBooking,
-    note: values.note?.trim() || undefined,
-    restStop: values.restStop,
+    boardingPoint: values.boarding.trim(),
+    dropOffPoint: values.dropoff.trim(),
   };
 }

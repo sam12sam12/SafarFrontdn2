@@ -11,6 +11,7 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DetailRow } from "@/components/ui/DetailRow";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import {
@@ -47,13 +48,30 @@ export default function OwnerBookingDetailsScreen() {
   const driver = drivers?.find((entry) => entry.id === trip?.driverId);
   const paid = booking?.paymentStatus === "paid";
 
-  if (bookingQuery.isLoading || !booking) {
+  if (bookingQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8">
         <View className="px-4 pt-3">
           <Text className="text-xl font-bold text-text">{t("owner.bookingDetailsTitle")}</Text>
         </View>
         <OwnerBookingDetailsSkeleton />
+      </Screen>
+    );
+  }
+
+  if (!booking) {
+    return (
+      <Screen contentClassName="pb-8">
+        <View className="px-4 pt-3">
+          <Text className="text-xl font-bold text-text">{t("owner.bookingDetailsTitle")}</Text>
+        </View>
+        <EmptyState
+          icon="confirmation-number"
+          title={t("owner.bookingNotFound")}
+          description={t("owner.bookingNotFoundBody")}
+          actionLabel={t("owner.bookingsTitle")}
+          onAction={() => router.replace("/owner/bookings")}
+        />
       </Screen>
     );
   }

@@ -102,7 +102,7 @@ export default function PassengerBookingsScreen() {
             <EmptyState
               icon="confirmation-number"
               title={t("bookings.emptyTitle")}
-              message={t("bookings.emptyMessage")}
+              description={t("bookings.emptyMessage")}
               actionLabel={t("common.allTrips")}
               onAction={() => router.push("/passenger")}
             />
@@ -163,7 +163,7 @@ export default function PassengerBookingsScreen() {
             <EmptyState
               icon="cancel"
               title={t("bookings.tabCancelled")}
-              message={t("bookings.emptyCancelled")}
+              description={t("bookings.emptyCancelled")}
             />
           ) : null}
 
@@ -171,7 +171,7 @@ export default function PassengerBookingsScreen() {
             <EmptyState
               icon="check-circle"
               title={t("bookings.tabCompleted")}
-              message={t("bookings.emptyMessage")}
+              description={t("bookings.emptyMessage")}
             />
           ) : null}
 

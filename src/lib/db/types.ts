@@ -36,6 +36,8 @@ export type Driver = {
   status: DriverStatus;
   statusNote: string;
   phone: string;
+  /** Sign-in address that carries the driver role. */
+  email?: string;
   vehicleModel: string;
   plate: string;
   photo?: ImageSourcePropType;
@@ -87,6 +89,8 @@ export type Trip = {
   distanceKm: number;
   service: ServiceType;
   price: number;
+  /** Shared trips only: fare of seat 01 (extra legroom). Defaults to 150. */
+  frontSeatPrice?: number;
   seatsTotal: number;
   seatsBooked: number;
   driverId?: string;

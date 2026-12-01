@@ -12,6 +12,7 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DetailRow } from "@/components/ui/DetailRow";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { corridorStops } from "@/lib/corridor";
 import type { TripStatus } from "@/lib/db/types";
@@ -112,8 +113,16 @@ export default function OwnerTripDetailsScreen() {
         }
       />
 
-      {tripQuery.isLoading || !trip ? (
+      {tripQuery.isLoading ? (
         <OwnerManageTripSkeleton />
+      ) : !trip ? (
+        <EmptyState
+          icon="route"
+          title={t("owner.tripUnavailable")}
+          description={t("owner.tripUnavailableBody")}
+          actionLabel={t("owner.tripsTitle")}
+          onAction={() => router.replace("/owner")}
+        />
       ) : (
         <View className="px-4 gap-3">
           <TripRouteHero

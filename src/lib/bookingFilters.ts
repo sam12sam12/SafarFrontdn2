@@ -1,0 +1,63 @@
+import type { Booking, Trip } from "@/lib/db/types";
+
+export type BookingStatusFilter = "all" | "new" | "confirmed" | "cancelled";
+export type BookingKindFilter = "all" | "shared" | "vip";
+
+export type OwnerBookingFilterState = {
+  status: BookingStatusFilter;
+  kind: BookingKindFilter;
+  search: string;
+};
+
+/** One card per departure: the trip on top, its passengers below. */
+export type OwnerBookingGroup = { trip: Trip; bookings: Booking[] };
+
+export function bookingStatusCounts(bookings: Booking[]) {
+  return {
+    all: bookings.length,
+    new: bookings.filter((booking) => booking.status === "new").length,
+    confirmed: bookings.filter((booking) => booking.status === "confirmed").length,
+    declined: bookings.filter((booking) => booking.status === "cancelled").length,
+  };
+}
+
+const byDeparture = (a: Trip, b: Trip) =>
+  `${a.date}${a.departTime}`.localeCompare(`${b.date}${b.departTime}`);
+
+function matchesSearch(booking: Booking, needle: string) {
+  if (!needle) return true;
+  return (
+    booking.passengerName.toLowerCase().includes(needle) ||
+    booking.code.toLowerCase().includes(needle) ||
+    booking.phone.toLowerCase().includes(needle)
+  );
+}
+
+/**
+ * The board's single filtering pass: status (new / confirmed / declined),
+ * kind (shared / VIP, read off the booking's trip) and the search box, then
+ * grouped by departure and ordered by the next car out.
+ */
+export function ownerBookingGroups(
+  bookings: Booking[],
+  trips: Trip[],
+  filters: OwnerBookingFilterState,
+): OwnerBookingGroup[] {
+  const tripById = new Map(trips.map((trip) => [trip.id, trip]));
+  const needle = filters.search.trim().toLowerCase();
+  const groups = new Map<string, OwnerBookingGroup>();
+
+  for (const booking of bookings) {
+    const trip = tripById.get(booking.tripId);
+    if (!trip) continue;
+    if (filters.status !== "all" && booking.status !== filters.status) continue;
+    if (filters.kind !== "all" && trip.service !== filters.kind) continue;
+    if (!matchesSearch(booking, needle)) continue;
+
+    const group = groups.get(trip.id) ?? { trip, bookings: [] };
+    group.bookings.push(booking);
+    groups.set(trip.id, group);
+  }
+
+  return [...groups.values()].sort((a, b) => byDeparture(a.trip, b.trip));
+}

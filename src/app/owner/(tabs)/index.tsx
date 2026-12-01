@@ -18,6 +18,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { ClearFiltersChip } from "@/components/ui/ClearFiltersChip";
 import { DatePickerSheet } from "@/components/ui/DatePickerSheet";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FilterTriggerChip } from "@/components/ui/FilterTriggerChip";
 import { Icon } from "@/components/ui/Icon";
@@ -119,6 +120,15 @@ export default function OwnerTripsScreen() {
   const anyFilterActive =
     routeFilter !== "all" || kindFilter !== "all" || statusFilter !== "all";
 
+  const clearFilters = () => {
+    setRouteFilter("all");
+    setKindFilter("all");
+    setStatusFilter("all");
+  };
+
+  // Everything below the highlighted next departure.
+  const rest = visible.filter((trip) => trip.id !== upcoming?.id);
+
   return (
     <Screen
       contentClassName="pb-8"
@@ -195,13 +205,7 @@ export default function OwnerTripsScreen() {
               contentContainerClassName="gap-2 pr-4 items-center"
             >
               {anyFilterActive ? (
-                <ClearFiltersChip
-                  onPress={() => {
-                    setRouteFilter("all");
-                    setKindFilter("all");
-                    setStatusFilter("all");
-                  }}
-                />
+                <ClearFiltersChip onPress={clearFilters} />
               ) : null}
               <FilterTriggerChip
                 label={formatRelativeDay(day, i18n.language)}
@@ -236,14 +240,31 @@ export default function OwnerTripsScreen() {
               />
             ) : null}
 
-            {visible.filter((trip) => trip.id !== upcoming?.id).length === 0 ? (
-              <Card className="items-center py-10">
-                <Text className="text-base text-muted">{t("owner.emptyFilter")}</Text>
+            {rest.length === 0 ? (
+              <Card className="py-2">
+                <EmptyState
+                  icon="route"
+                  title={
+                    (trips ?? []).length === 0
+                      ? t("owner.noTripsTitle")
+                      : t("owner.emptyFilter")
+                  }
+                  description={
+                    (trips ?? []).length === 0
+                      ? t("owner.noTripsBody")
+                      : t("owner.emptyFilterBody")
+                  }
+                  actionLabel={
+                    anyFilterActive ? t("common.clearAll") : t("owner.scheduleTripCta")
+                  }
+                  onAction={
+                    anyFilterActive ? clearFilters : () => router.push("/owner/schedule")
+                  }
+                  position="top"
+                />
               </Card>
             ) : (
-              visible
-                .filter((trip) => trip.id !== upcoming?.id)
-                .map((trip) => (
+              rest.map((trip) => (
                   <OwnerTripCard
                     key={trip.id}
                     trip={trip}

@@ -164,7 +164,10 @@ export function getSeats(tripId: string): Seat[] {
   for (let index = 1; index <= trip.seatsTotal; index += 1) {
     const id = String(index).padStart(2, "0");
     const legroom = trip.service === "shared" && id === "01";
-    const price = trip.service === "vip" ? trip.price : trip.price + (legroom ? 150 : 0);
+    const price =
+      trip.service === "vip"
+        ? trip.price
+        : trip.price + (legroom ? (trip.frontSeatPrice ?? 150) : 0);
     const booking = db.bookings.find(
       (item) =>
         item.tripId === tripId &&

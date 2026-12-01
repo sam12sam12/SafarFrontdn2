@@ -15,6 +15,7 @@ type Props = {
   onChangeText?: (value: string) => void;
   onBlur?: () => void;
   keyboardType?: KeyboardTypeOptions;
+  autoCapitalize?: "none" | "sentences" | "words" | "characters";
   icon?: IconName;
   prefix?: string;
   multiline?: boolean;
@@ -32,6 +33,7 @@ export function Field({
   onChangeText,
   onBlur,
   keyboardType,
+  autoCapitalize,
   icon,
   prefix,
   multiline,
@@ -64,6 +66,8 @@ export function Field({
           placeholder={placeholder}
           placeholderTextColor={colors.placeholder}
           keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCapitalize === "none" ? false : undefined}
           editable={editable}
           multiline={multiline}
           className={cn("flex-1 text-base-lg text-text", multiline && "min-h-[54px]")}

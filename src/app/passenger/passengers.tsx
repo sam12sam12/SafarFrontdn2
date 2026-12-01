@@ -73,7 +73,7 @@ export default function SavedPassengersScreen() {
             <EmptyState
               icon="group"
               title={t("savedPassengers.empty")}
-              message={t("savedPassengers.emptySub")}
+              description={t("savedPassengers.emptySub")}
             />
           ) : (
             (passengers ?? []).map((passenger) => (

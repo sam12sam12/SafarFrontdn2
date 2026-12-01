@@ -229,7 +229,7 @@ export default function PassengerHomeScreen() {
                 <EmptyState
                   icon="search-off"
                   title={t("search.emptyTitle")}
-                  message={t("search.emptyMessage")}
+                  description={t("search.emptyMessage")}
                 />
               </Card>
             ) : (

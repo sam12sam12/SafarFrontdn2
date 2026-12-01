@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Section as PageSection } from "@/components/ui/Section";
 import { showToast } from "@/components/ui/Toast";
 import {
@@ -76,12 +77,19 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
     >
       {header}
 
-      {items.length === 0 ? (
+      {query.isLoading ? (
+        <View className="px-4 pt-4 gap-3">
+          {[0, 1, 2].map((key) => (
+            <Skeleton key={key} className="h-20 rounded-lg" />
+          ))}
+        </View>
+      ) : items.length === 0 ? (
         <View className="px-4 pt-6">
           <EmptyState
             icon="notifications-none"
             title={t("notifications.emptyTitle")}
-            message={t("notifications.emptyMessage")}
+            description={t("notifications.emptyMessage")}
+            position="top"
           />
         </View>
       ) : (

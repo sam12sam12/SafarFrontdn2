@@ -198,7 +198,7 @@ export default function PassengerSupportScreen() {
               <EmptyState
                 icon={search.trim() ? "search-off" : "chat-bubble-outline"}
                 title={search.trim() ? t("support.noResults") : t("support.emptyTitle")}
-                message={search.trim() ? undefined : t("support.emptyBody")}
+                description={search.trim() ? undefined : t("support.emptyBody")}
               />
             ) : (
               filtered.map((conversation) => (

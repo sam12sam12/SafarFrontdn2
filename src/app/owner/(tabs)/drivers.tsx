@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { Screen } from "@/components/ui/Screen";
@@ -126,6 +127,32 @@ export default function OwnerDriversScreen() {
         </View>
 
         <View className="gap-3 mt-3 pb-2">
+          {visible.length === 0 ? (
+            <EmptyState
+              icon="person-search"
+              title={
+                (drivers ?? []).length === 0
+                  ? t("owner.noDriversTitle")
+                  : t("owner.noDriversFound")
+              }
+              description={
+                (drivers ?? []).length === 0
+                  ? t("owner.noDriversBody")
+                  : t("owner.noDriversFoundBody")
+              }
+              actionLabel={filter !== "all" || search ? t("common.clearAll") : undefined}
+              onAction={
+                filter !== "all" || search
+                  ? () => {
+                      setFilter("all");
+                      setSearch("");
+                    }
+                  : undefined
+              }
+              position="top"
+            />
+          ) : null}
+
           {visible.map((driver) => {
             const trip = tripFor(driver.id);
             return (

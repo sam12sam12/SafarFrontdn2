@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Card } from "@/components/ui/Card";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { DatePickerSheet } from "@/components/ui/DatePickerSheet";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
@@ -46,6 +47,7 @@ const LUGGAGE_OPTIONS = ["", "1", "2", "3"];
 export default function EditTripScreen() {
   const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
 
   const tripQuery = useTrip(id);
   const { data: trip } = tripQuery;
@@ -246,8 +248,16 @@ export default function EditTripScreen() {
         subtitle={trip ? t("owner.tripHeader", { code: trip.code }) : undefined}
       />
 
-      {tripQuery.isLoading || !trip ? (
+      {tripQuery.isLoading ? (
         <OwnerManageTripSkeleton />
+      ) : !trip ? (
+        <EmptyState
+          icon="route"
+          title={t("owner.tripUnavailable")}
+          description={t("owner.tripUnavailableBody")}
+          actionLabel={t("owner.tripsTitle")}
+          onAction={() => router.replace("/owner")}
+        />
       ) : (
         <View className="px-4">
           {/* Same route hero as the passenger trip screen. */}

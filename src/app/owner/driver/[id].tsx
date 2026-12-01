@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
@@ -30,13 +31,30 @@ export default function OwnerDriverProfileScreen() {
   const [canTakeTrips, setCanTakeTrips] = useState(true);
   const [paidThisMonth, setPaidThisMonth] = useState(false);
 
-  if (driverQuery.isLoading || !driver) {
+  if (driverQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8">
         <View className="px-4 pt-3">
           <Text className="text-xl font-bold text-text">{t("owner.driverProfileTitle")}</Text>
         </View>
         <OwnerDriverProfileSkeleton />
+      </Screen>
+    );
+  }
+
+  if (!driver) {
+    return (
+      <Screen contentClassName="pb-8">
+        <View className="px-4 pt-3">
+          <Text className="text-xl font-bold text-text">{t("owner.driverProfileTitle")}</Text>
+        </View>
+        <EmptyState
+          icon="person-off"
+          title={t("owner.driverNotFound")}
+          description={t("owner.driverNotFoundBody")}
+          actionLabel={t("owner.driversTitle")}
+          onAction={() => router.replace("/owner/drivers")}
+        />
       </Screen>
     );
   }

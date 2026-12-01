@@ -55,6 +55,8 @@ export type ScheduleTripInput = {
   arrivePeriod: "AM" | "PM";
   service: ServiceType;
   price: number;
+  /** Shared trips only: fare of seat 01, the one with extra legroom. */
+  frontSeatPrice?: number;
   driverId?: string;
   boardingPoint: string;
   dropOffPoint: string;
@@ -86,6 +88,7 @@ export function useScheduleTrip() {
         distanceKm: 483,
         service: input.service,
         price: input.price,
+        frontSeatPrice: input.frontSeatPrice,
         seatsTotal: 4,
         seatsBooked: 0,
         driverId: input.driverId,

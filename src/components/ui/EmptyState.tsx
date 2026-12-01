@@ -1,31 +1,71 @@
-import { Text, View } from "react-native";
+import { MotiView } from "moti";
+import { Text, useWindowDimensions, View } from "react-native";
 
-import type { IconName } from "./Icon";
-import { Icon } from "./Icon";
-import { AppButton } from "./AppButton";
+import { cn } from "@/utils/cn";
+import { timingTransition } from "@/utils/helpers/motiTransitions";
 import { colors } from "@/utils/theme";
+import { AppButton } from "./AppButton";
+import { Icon, type IconName } from "./Icon";
 
 type Props = {
   icon?: IconName;
   title: string;
-  message?: string;
+  description?: string;
+  /** CTA under the copy — both must be given for it to render. */
   actionLabel?: string;
   onAction?: () => void;
+  /** "center" (default) fills the leftover viewport height, for a whole
+   * screen with nothing in it; "top" renders at natural size under a header,
+   * e.g. an empty filter result beneath the filter row. */
+  position?: "center" | "top";
 };
 
-export function EmptyState({ icon = "inbox", title, message, actionLabel, onAction }: Props) {
+/** Generic empty state — icon badge, title, description and an optional
+ * call to action. Same shape everywhere: no results, an entity that went
+ * away, an empty board. Only ever render this once the data has settled —
+ * never while the query is still loading (skeletons own that moment). */
+export function EmptyState({
+  icon = "inbox",
+  title,
+  description,
+  actionLabel,
+  onAction,
+  position = "center",
+}: Props) {
+  const { height } = useWindowDimensions();
+
   return (
-    <View className="items-center justify-center py-12 px-6">
-      <View className="w-14 h-14 rounded-full bg-primarySoft items-center justify-center mb-4">
-        <Icon name={icon} size={26} color={colors.primary} />
-      </View>
-      <Text className="text-lg font-bold text-text text-center">{title}</Text>
-      {message ? (
-        <Text className="text-base text-secText text-center mt-1.5 leading-5">{message}</Text>
-      ) : null}
-      {actionLabel && onAction ? (
-        <AppButton label={actionLabel} onPress={onAction} className="mt-5 px-6" size="sm" />
-      ) : null}
+    <View
+      className={cn(
+        "flex-1 items-center px-6",
+        position === "center" ? "justify-center" : "justify-start py-8",
+      )}
+      style={position === "center" ? { minHeight: height * 0.55 } : undefined}
+    >
+      <MotiView
+        from={{ opacity: 0, scale: 0.92, translateY: 8 }}
+        animate={{ opacity: 1, scale: 1, translateY: 0 }}
+        transition={timingTransition(250)}
+        className="items-center"
+      >
+        <View className="w-20 h-20 rounded-full items-center justify-center bg-primary/10">
+          <Icon name={icon} size={34} color={colors.primary} />
+        </View>
+        <Text className="text-lg font-bold text-text mt-5 text-center">{title}</Text>
+        {description ? (
+          <Text className="text-base text-secText text-center mt-2 leading-6 max-w-72">
+            {description}
+          </Text>
+        ) : null}
+        {actionLabel && onAction ? (
+          <AppButton
+            label={actionLabel}
+            onPress={onAction}
+            size="sm"
+            className="mt-6 px-6"
+          />
+        ) : null}
+      </MotiView>
     </View>
   );
 }
