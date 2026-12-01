@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
+import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Section as PageSection } from "@/components/ui/Section";
@@ -92,14 +93,14 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
           />
         </View>
       ) : (
-        <View className="px-4">
+        <LazyMountView className="px-4">
           {today.length > 0 ? (
             <Section title={t("notifications.today")} items={today} lng={i18n.language} onPress={(id) => markRead.mutate(id)} />
           ) : null}
           {earlier.length > 0 ? (
             <Section title={t("notifications.earlier")} items={earlier} lng={i18n.language} onPress={(id) => markRead.mutate(id)} />
           ) : null}
-        </View>
+        </LazyMountView>
       )}
     </Screen>
   );

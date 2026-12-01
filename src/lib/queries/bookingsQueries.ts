@@ -154,6 +154,70 @@ export function useAddWalkIn() {
   });
 }
 
+type UpdateBookingInput = {
+  bookingId: string;
+  name: string;
+  phone: string;
+  pickup?: string;
+  luggage?: string;
+  note?: string;
+  /** Seats the passenger holds after the edit — omitted to leave them alone. */
+  seats?: string[];
+  paid?: boolean;
+};
+
+/** Owner correction on a live booking: a misspelt name, a wrong phone, or a
+ * passenger moving to another seat. Seat fares are re-derived from the trip so
+ * a moved seat carries the legroom premium of the seat it now holds. */
+export function useUpdateBooking() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: UpdateBookingInput) => {
+      await wait(350);
+      const booking = db.bookings.find((item) => item.id === input.bookingId);
+      if (!booking) throw new Error("Booking not found");
+
+      booking.passengerName = input.name.trim();
+      booking.initials = initialsOf(booking.passengerName);
+      booking.phone = input.phone.trim();
+      booking.pickup = input.pickup?.trim() || undefined;
+      booking.luggage = input.luggage || undefined;
+      booking.note = input.note?.trim() || undefined;
+      if (typeof input.paid === "boolean") {
+        booking.paymentStatus = input.paid ? "paid" : "unpaid";
+      }
+
+      const trip = findTrip(booking.tripId);
+      const nextSeats = [...(input.seats ?? booking.seats)].sort();
+      const moved = nextSeats.join(",") !== [...booking.seats].sort().join(",");
+
+      if (moved && trip) {
+        const delta = nextSeats.length - booking.seats.length;
+        const seatPrice = (id: string) => {
+          const legroom = trip.service === "shared" && id === "01";
+          return trip.service === "vip" ? trip.price : trip.price + (legroom ? 150 : 0);
+        };
+        booking.seats = nextSeats;
+        booking.people = nextSeats.length;
+        booking.amount = nextSeats.reduce((total, id) => total + seatPrice(id), 0);
+        trip.seatsBooked = Math.max(0, Math.min(trip.seatsTotal, trip.seatsBooked + delta));
+        if (trip.seatsBooked >= trip.seatsTotal && trip.status === "scheduled") {
+          trip.status = "full";
+        } else if (trip.seatsBooked < trip.seatsTotal && trip.status === "full") {
+          trip.status = "scheduled";
+        }
+      }
+
+      return booking;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.trips.all });
+    },
+  });
+}
+
 export function useAcceptBooking() {  const queryClient = useQueryClient();
 
   return useMutation({

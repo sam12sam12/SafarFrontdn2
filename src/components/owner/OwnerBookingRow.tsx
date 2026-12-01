@@ -11,8 +11,6 @@ import { Badge } from "../ui/Badge";
 type Props = {
   booking: Booking;
   busy?: boolean;
-  /** Marks the booking currently open on the details screen. */
-  highlighted?: boolean;
   onOpen: () => void;
   onAccept: () => void;
   onDecline: () => void;
@@ -22,7 +20,6 @@ type Props = {
 export function OwnerBookingRow({
   booking,
   busy,
-  highlighted,
   onOpen,
   onAccept,
   onDecline,
@@ -36,17 +33,12 @@ export function OwnerBookingRow({
   const seatText = booking.seats.length > 1 ? `${first}–${last}` : first;
 
   return (
-    <View
-      className={cn(
-        "flex-row items-center gap-2 py-2.5 border-t border-secBorder",
-        highlighted && "-mx-2 px-2 rounded-md bg-primarySoft border-t-transparent",
-      )}
-    >
+    <View className="flex-row items-center gap-2 py-2.5 border-t border-secBorder">
       <Pressable
-        onPress={highlighted ? undefined : onOpen}
+        onPress={onOpen}
         accessibilityLabel={`${booking.seats.join(", ")} ${booking.passengerName}`}
         className="flex-1 flex-row items-center gap-3"
-        style={({ pressed }) => (pressed && !highlighted ? { opacity: 0.92 } : undefined)}
+        style={({ pressed }) => (pressed ? { opacity: 0.92 } : undefined)}
       >
         <View className="items-center">
           <MiniCabin seats={booking.seats} width={44} muted={cancelled} />
@@ -111,8 +103,6 @@ export function OwnerBookingRow({
               pill
             />
           </View>
-        ) : highlighted ? (
-          <Badge label={t("owner.thisBooking")} tone="blue" compact />
         ) : (
           <View className="flex-row items-center gap-1">
             <Badge

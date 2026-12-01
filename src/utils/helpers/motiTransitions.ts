@@ -9,7 +9,3 @@ import type { MotiTransitionProp } from "moti";
 export function timingTransition(duration: number): MotiTransitionProp {
   return { type: "timing", duration } as MotiTransitionProp;
 }
-
-export function springTransition(damping: number, mass: number): MotiTransitionProp {
-  return { type: "spring", damping, mass } as MotiTransitionProp;
-}

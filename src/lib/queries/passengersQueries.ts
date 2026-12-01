@@ -11,7 +11,7 @@ export function useSavedPassengers() {
   });
 }
 
-export type AddSavedPassengerInput = {
+type AddSavedPassengerInput = {
   name: string;
   phone: string;
   relation: SavedPassengerRelation;

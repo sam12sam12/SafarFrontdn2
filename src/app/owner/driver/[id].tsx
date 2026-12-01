@@ -14,7 +14,7 @@ import { showToast } from "@/components/ui/Toast";
 import { Toggle } from "@/components/ui/Toggle";
 import { OwnerDriverProfileSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { useDriver } from "@/lib/queries/driversQueries";
-import { useOwnerStats, useDriverStats } from "@/lib/queries/statsQueries";
+import { useDriverStats } from "@/lib/queries/statsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 import { DEMO_TODAY, formatDayNumber, formatWeekday } from "@/lib/dates";
 import { formatNumber } from "@/lib/format";

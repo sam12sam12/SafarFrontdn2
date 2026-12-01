@@ -1,12 +1,12 @@
 import type { City, Trip } from "@/lib/db/types";
 import { to24Hour } from "@/lib/format";
 
-export type CorridorRole = "origin" | "checkpoint" | "rest" | "destination";
+type CorridorRole = "origin" | "checkpoint" | "rest" | "destination";
 
 /** Ticket endpoints, plus the two Highway 1 towns between them. */
-export type CorridorCity = City | "Qalat" | "Ghazni";
+type CorridorCity = City | "Qalat" | "Ghazni";
 
-export type CorridorStop = {
+type CorridorStop = {
   city: CorridorCity;
   role: CorridorRole;
   /** 12-hour clock without the period, e.g. "08:45". */

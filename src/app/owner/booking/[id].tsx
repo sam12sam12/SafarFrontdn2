@@ -8,6 +8,7 @@ import { CabinManifest } from "@/components/trip/CabinManifest";
 import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { DetailRow } from "@/components/ui/DetailRow";
@@ -136,6 +137,28 @@ export default function OwnerBookingDetailsScreen() {
       />
 
       <View className="px-4 gap-3">
+        {/* Customer — the name this booking belongs to, on the page itself and
+            not only inside the passengers list below. */}
+        <Card className="p-4">
+          <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
+            {t("owner.customerSection")}
+          </Text>
+          <View className="flex-row items-center gap-3 mt-1.5">
+            <Avatar initials={booking.initials} size="md" />
+            <View className="flex-1">
+              <Text className="text-md font-bold text-text" numberOfLines={1}>
+                {booking.passengerName}
+              </Text>
+              <Text className="text-sm text-secText mt-0.5">{booking.phone}</Text>
+            </View>
+            <Badge
+              label={t("owner.seatLabel", { seats: booking.seats.join(", ") })}
+              tone="slate"
+              compact
+            />
+          </View>
+        </Card>
+
         {/* The trip exactly as it appears on the trips board */}
         {trip ? (
           <TripRouteHero
@@ -172,8 +195,7 @@ export default function OwnerBookingDetailsScreen() {
             seats={tripSeats}
             bookings={tripBookings}
             driverName={driver?.name}
-            activeSeats={booking.seats}
-            onSeatPress={(seat, other) => {
+            onSeatPress={(_seat, other) => {
               if (other && other.id !== booking.id) {
                 router.push({ pathname: "/owner/booking/[id]", params: { id: other.id } });
               }
@@ -182,7 +204,6 @@ export default function OwnerBookingDetailsScreen() {
 
           <View className="flex-row items-center justify-around rounded-full bg-elevated border border-secBorder py-2">
             <SeatLegend tone="bg-card border border-border" label={t("owner.seatOpenShort")} />
-            <SeatLegend tone="bg-primary" label={t("owner.thisBooking")} />
             <SeatLegend tone="bg-disable border border-secBorder" label={t("seats.reserved")} />
           </View>
         </Card>
@@ -207,7 +228,6 @@ export default function OwnerBookingDetailsScreen() {
                 key={entry.id}
                 booking={entry}
                 busy={accept.isPending || decline.isPending}
-                highlighted={entry.id === booking.id}
                 onOpen={() =>
                   router.push({ pathname: "/owner/booking/[id]", params: { id: entry.id } })
                 }
@@ -217,7 +237,10 @@ export default function OwnerBookingDetailsScreen() {
                     showToast(
                       "success",
                       t("owner.bookingAccepted"),
-                      t("owner.bookingAcceptedSub", { code: entry.code }),
+                      t("owner.bookingAcceptedSub", {
+                        code: entry.code,
+                        name: entry.passengerName,
+                      }),
                     );
                   } catch {
                     showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
@@ -229,7 +252,10 @@ export default function OwnerBookingDetailsScreen() {
                     showToast(
                       "warning",
                       t("owner.bookingDeclined"),
-                      t("owner.bookingDeclinedSub", { code: entry.code }),
+                      t("owner.bookingDeclinedSub", {
+                        code: entry.code,
+                        name: entry.passengerName,
+                      }),
                     );
                   } catch {
                     showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));

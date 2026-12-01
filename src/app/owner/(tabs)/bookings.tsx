@@ -9,6 +9,7 @@ import { OwnerBookingsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
+import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import {
@@ -64,7 +65,7 @@ export default function OwnerBookingsScreen() {
       showToast(
         "success",
         t("owner.bookingAccepted"),
-        t("owner.bookingAcceptedSub", { code: booking.code }),
+        t("owner.bookingAcceptedSub", { code: booking.code, name: booking.passengerName }),
       );
     } catch {
       showToast("error", t("owner.couldNotAccept"), t("owner.tryAgain"));
@@ -77,7 +78,7 @@ export default function OwnerBookingsScreen() {
       showToast(
         "warning",
         t("owner.bookingDeclined"),
-        t("owner.bookingDeclinedSub", { code: booking.code }),
+        t("owner.bookingDeclinedSub", { code: booking.code, name: booking.passengerName }),
       );
     } catch {
       showToast("error", t("owner.couldNotDecline"), t("owner.tryAgain"));
@@ -132,7 +133,7 @@ export default function OwnerBookingsScreen() {
           />
         </View>
 
-        <View className="gap-3 mt-3">
+        <LazyMountView className="gap-3 mt-3">
           {groups.length === 0 ? (
             <EmptyState
               icon={status === "new" ? "inbox" : "confirmation-number"}
@@ -173,7 +174,7 @@ export default function OwnerBookingsScreen() {
               />
             ))
           )}
-        </View>
+        </LazyMountView>
       </View>
     </Screen>
   );

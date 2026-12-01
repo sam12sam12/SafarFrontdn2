@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useCSSVariable } from "uniwind";
 import AnimatedTabPanels, { AnimatedTabPanelItem } from "./AnimatedTabPanels";
 
-export interface StepperStep<T extends string | number>
+interface StepperStep<T extends string | number>
   extends AnimatedTabPanelItem<T> {
   label: string;
 }

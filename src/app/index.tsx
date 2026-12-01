@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, TextInput, View } from "react-native";
-import { useCSSVariable } from "uniwind";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
@@ -25,12 +24,6 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const setRole = useSessionStore((state) => state.setRole);
   const [phone, setPhone] = useState("");
-
-  const [primaryDark, primary, primaryLight] = useCSSVariable([
-    "--color-primaryDark",
-    "--color-primary",
-    "--color-primaryLight",
-  ]) as string[];
 
   const enter = () => {
     setRole("passenger");

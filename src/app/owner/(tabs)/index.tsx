@@ -23,6 +23,7 @@ import { Field } from "@/components/ui/Field";
 import { FilterTriggerChip } from "@/components/ui/FilterTriggerChip";
 import { Icon } from "@/components/ui/Icon";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
+import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -234,6 +235,8 @@ export default function OwnerTripsScreen() {
               />
             </ScrollView>
 
+            {/* The filters stay mounted; only the cards below are deferred. */}
+            <LazyMountView className="gap-3">
             {/* Upcoming departure — leads the trip cards, not the filters */}
             {upcoming ? (
               <OwnerNextTripCard
@@ -283,6 +286,7 @@ export default function OwnerTripsScreen() {
                   />
                 ))
             )}
+            </LazyMountView>
           </Section>
         )}
       </View>

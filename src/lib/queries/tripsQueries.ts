@@ -108,7 +108,7 @@ export function useScheduleTrip() {
   });
 }
 
-export type UpdateTripInput = {
+type UpdateTripInput = {
   tripId: string;
   date?: string;
   departTime?: string;

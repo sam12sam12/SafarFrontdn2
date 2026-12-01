@@ -2,16 +2,6 @@ export function formatNumber(value: number) {
   return value.toLocaleString("en-US");
 }
 
-/** "1,200 AFN" is too long for the tight Figma rows, so money is rendered
- * as a number plus a small unit by the call sites that need it. */
-export function formatAFN(value: number) {
-  return `${formatNumber(value)} AFN`;
-}
-
-export function pluralise(count: number, singular: string, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
 export function seatList(seats: string[]) {
   if (seats.length === 1) return `Seat ${seats[0]}`;
   return `Seats ${seats.join(", ")}`;
@@ -24,10 +14,6 @@ export function initialsOf(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-}
-
-export function cityPair(from: string, to: string) {
-  return `${from} → ${to}`;
 }
 
 /** "01:15" + "PM" → "13:15" — storage always keeps a 24-hour clock. */

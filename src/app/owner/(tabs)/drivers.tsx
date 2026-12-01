@@ -8,6 +8,7 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
+import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { DriverRow } from "@/components/owner/DriverRow";
 import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
@@ -84,7 +85,6 @@ export default function OwnerDriversScreen() {
           <AppButton
             label={t("owner.addDriverCta")}
             onPress={() => router.push("/owner/add-driver")}
-            size="sm"
             pill
             icon="add"
             iconPosition="left"
@@ -105,7 +105,7 @@ export default function OwnerDriversScreen() {
           <FilterChips options={FILTERS} value={filter} onChange={setFilter} />
         </View>
 
-        <View className="gap-3 mt-3 pb-2">
+        <LazyMountView className="gap-3 mt-3 pb-2">
           {visible.length === 0 ? (
             <EmptyState
               icon="person-search"
@@ -141,7 +141,7 @@ export default function OwnerDriversScreen() {
               }
             />
           ))}
-        </View>
+        </LazyMountView>
       </View>
     </Screen>
   );

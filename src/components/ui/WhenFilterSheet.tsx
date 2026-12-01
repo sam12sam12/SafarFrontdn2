@@ -10,7 +10,7 @@ import { Icon } from "./Icon";
 import { Ripple } from "./Ripple";
 import { TimeField, type Period } from "./TimeField";
 
-export type TimeValue = { time: string; period: Period } | null;
+type TimeValue = { time: string; period: Period } | null;
 export type WhenValue = { date: string | null; time: TimeValue };
 
 type Props = {

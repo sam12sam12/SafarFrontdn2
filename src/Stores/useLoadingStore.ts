@@ -16,12 +16,3 @@ export const useLoadingStore = create<LoadingState>((set) => ({
 
 export const showLoading = (message?: string) => useLoadingStore.getState().show(message);
 export const dismissLoading = () => useLoadingStore.getState().hide();
-
-export async function withLoadingModal<T>(message: string, action: () => Promise<T>) {
-  showLoading(message);
-  try {
-    return await action();
-  } finally {
-    dismissLoading();
-  }
-}

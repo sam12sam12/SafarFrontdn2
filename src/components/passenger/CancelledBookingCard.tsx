@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { Booking, Driver, Trip } from "@/lib/db/types";
+import type { Booking, Trip } from "@/lib/db/types";
 import { formatDateWithYear } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { AppButton } from "../ui/AppButton";
@@ -13,7 +13,6 @@ import { RouteStrip } from "../ui/RouteStrip";
 type Props = {
   booking: Booking;
   trip: Trip;
-  driver?: Driver;
   onBookAgain: () => void;
 };
 
@@ -21,7 +20,7 @@ type Props = {
  * A journey the passenger called off — kept in history with its refund state so
  * the corridor is one tap away from being booked again.
  */
-export function CancelledBookingCard({ booking, trip, driver, onBookAgain }: Props) {
+export function CancelledBookingCard({ booking, trip, onBookAgain }: Props) {
   const { t, i18n } = useTranslation();
   const refunded = booking.paymentStatus === "paid";
   const cancelledAt = (booking.cancelledAt ?? booking.createdAt).slice(0, 10);

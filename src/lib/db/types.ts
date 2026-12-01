@@ -16,7 +16,7 @@ export type TripStatus =
 export type DriverStatus = "on-road" | "trip-today" | "free" | "rest";
 export type BookingStatus = "new" | "confirmed" | "cancelled" | "completed";
 
-export type DriverReview = {
+type DriverReview = {
   author: string;
   initials: string;
   rating: number;
@@ -62,7 +62,7 @@ export type Driver = {
   reviews?: DriverReview[];
 };
 
-export type SeatStatus = "available" | "paid" | "due" | "walk-in" | "driver";
+type SeatStatus = "available" | "paid" | "due" | "walk-in" | "driver";
 
 export type Seat = {
   /** "01" … "04" */
@@ -193,7 +193,7 @@ export type PassengerProfile = {
 };
 
 /** Who sent a support chat message. */
-export type SupportSender = "user" | "assistant";
+type SupportSender = "user" | "assistant";
 
 export type SupportMessage = {
   id: string;

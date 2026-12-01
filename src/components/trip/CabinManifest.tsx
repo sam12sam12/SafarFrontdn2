@@ -13,8 +13,6 @@ type Props = {
   /** Live bookings for this trip — used to match a seat with its passenger. */
   bookings: Booking[];
   driverName?: string;
-  /** Seats held by the booking currently open — marked with a dot. */
-  activeSeats?: string[];
   /** Tapping a seat opens it: occupied seats reveal the passenger, free seats
    * open the add-passenger form. */
   onSeatPress?: (seat: Seat, booking?: Booking) => void;
@@ -30,7 +28,6 @@ export function CabinManifest({
   seats,
   bookings,
   driverName,
-  activeSeats,
   onSeatPress,
   className,
 }: Props) {
@@ -65,7 +62,6 @@ export function CabinManifest({
           <OwnerSeat
             seat={byId("01")}
             booking={bookingFor("01")}
-            active={activeSeats?.includes("01")}
             onPress={onSeatPress}
           />
         </View>
@@ -80,7 +76,6 @@ export function CabinManifest({
             key={id}
             seat={byId(id)}
             booking={bookingFor(id)}
-            active={activeSeats?.includes(id)}
             onPress={onSeatPress}
           />
         ))}
@@ -90,27 +85,24 @@ export function CabinManifest({
 }
 
 /**
- * Three states only, same palette as the passenger seat-selection screen's
- * own `CabinSeat`: open (card/border, primary icon), this booking's seat
- * (solid primary, same as "selected" there), or held by someone else
+ * Two states only, same palette as the passenger seat-selection screen's own
+ * `CabinSeat`: open (card/border, primary icon) or held by a passenger
  * (neutral disable/muted — a seat can't be held without paying, so there is
  * no separate "confirmed but unpaid" color to track).
  */
 function OwnerSeat({
   seat,
   booking,
-  active,
   onPress,
 }: {
   seat?: Seat;
   booking?: Booking;
-  active?: boolean;
   onPress?: (seat: Seat, booking?: Booking) => void;
 }) {
   const { t } = useTranslation();
   if (!seat) return <View className="flex-1" />;
 
-  const reserved = Boolean(booking) && !active;
+  const reserved = Boolean(booking);
 
   return (
     <View className="flex-1">
@@ -124,17 +116,13 @@ function OwnerSeat({
         }
         className={cn(
           "w-full h-full rounded-md border items-center justify-center px-1 py-1.5",
-          active
-            ? "bg-primary border-primary"
-            : reserved
-              ? "bg-disable border-secBorder"
-              : "bg-card border-border",
+          reserved ? "bg-disable border-secBorder" : "bg-card border-border",
         )}
       >
         <Text
           className={cn(
             "text-2xs font-bold uppercase tracking-[0.4px]",
-            active ? "text-onPrimary/80" : reserved ? "text-muted" : "text-secText",
+            reserved ? "text-muted" : "text-secText",
           )}
           numberOfLines={1}
         >
@@ -144,13 +132,13 @@ function OwnerSeat({
         <Icon
           name={booking ? "person" : "airline-seat-recline-normal"}
           size={16}
-          color={active ? colors.onPrimary : reserved ? colors.muted : colors.primary}
+          color={reserved ? colors.muted : colors.primary}
         />
 
         <Text
           className={cn(
             "text-2xs font-semibold mt-0.5 text-center",
-            active ? "text-onPrimary" : reserved ? "text-muted" : "text-text",
+            reserved ? "text-muted" : "text-text",
           )}
           numberOfLines={1}
         >
@@ -159,10 +147,10 @@ function OwnerSeat({
 
         {reserved ? null : (
           <Text
-            className={cn("text-2xs mt-0.5", active ? "text-onPrimary/80" : "text-secText")}
+            className="text-2xs mt-0.5 text-secText"
             numberOfLines={1}
           >
-            {active ? t("owner.thisBooking") : `${seat.price.toLocaleString("en-US")} AFN`}
+            {`${seat.price.toLocaleString("en-US")} AFN`}
           </Text>
         )}
       </Ripple>

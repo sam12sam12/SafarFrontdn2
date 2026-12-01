@@ -12,7 +12,7 @@ import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
 import { RouteStrip } from "../ui/RouteStrip";
 
-export type TripCardVariant = "passenger" | "driver" | "owner";
+type TripCardVariant = "passenger" | "driver" | "owner";
 
 type Props = {
   trip: Trip;
@@ -90,7 +90,7 @@ export function TripCard({
         ? t("owner.assignDriverCta")
         : t("trip.manage")
       : variant === "driver"
-        ? t("trip.manifest")
+        ? t("trip.viewTrip")
         : bookingOpen
           ? t("common.selectSeats")
           : freeSeats <= 0

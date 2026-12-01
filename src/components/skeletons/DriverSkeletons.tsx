@@ -30,29 +30,6 @@ export function DriverTripsSkeleton() {
   );
 }
 
-export function DriverManifestSkeleton() {
-  return (
-    <View className="gap-3 mt-3">
-      {[0, 1, 2, 3].map((index) => (
-        <Card key={index} className="p-3.5 gap-2.5">
-          <View className="flex-row items-center gap-3">
-            <Skeleton className="w-12 h-14 rounded-md" />
-            <View className="flex-1 gap-2">
-              <View className="flex-row justify-between">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-5 w-16 rounded-full" />
-              </View>
-              <Skeleton className="h-3 w-36" />
-              <Skeleton className="h-3 w-28" />
-            </View>
-          </View>
-          <Skeleton className="h-3 w-full" />
-        </Card>
-      ))}
-    </View>
-  );
-}
-
 export function DriverTripDetailsSkeleton() {
   return (
     <View className="px-4 gap-3">

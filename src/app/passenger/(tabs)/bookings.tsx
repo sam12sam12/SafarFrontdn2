@@ -149,9 +149,6 @@ export default function PassengerBookingsScreen() {
                     key={booking.id}
                     booking={booking}
                     trip={trip}
-                    driver={drivers?.find(
-                      (driver) => driver.id === trip.driverId
-                    )}
                     onBookAgain={() => router.push("/passenger")}
                   />
                 );

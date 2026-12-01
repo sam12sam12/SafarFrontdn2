@@ -160,7 +160,7 @@ export default function OwnerTripDetailsScreen() {
               seats={seats ?? []}
               bookings={tripBookings}
               driverName={driver?.name}
-              onSeatPress={(seat, booking) => {
+              onSeatPress={(_seat, booking) => {
                 if (booking) {
                   router.push({ pathname: "/owner/booking/[id]", params: { id: booking.id } });
                 } else {

@@ -16,8 +16,6 @@ const waliPhoto = require("@/assets/images/driver-wali.jpg") as number;
 const gulKhanPhoto = require("@/assets/images/driver-gul-khan.jpg") as number;
 const tariqPhoto = require("@/assets/images/driver-tariq.jpg") as number;
 
-export const carHero = require("@/assets/images/car-hero.jpg") as number;
-
 export const passengerProfile: PassengerProfile = {
   name: "Ahmad Jan Popalzai",
   initials: "AP",

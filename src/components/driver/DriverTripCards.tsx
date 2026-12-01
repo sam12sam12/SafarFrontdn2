@@ -1,11 +1,14 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
-import { AppButton } from "@/components/ui/AppButton";
 import { Icon } from "@/components/ui/Icon";
+import { Ripple } from "@/components/ui/Ripple";
 import { TripCard } from "@/components/trip/TripCard";
 import type { Driver, Trip } from "@/lib/db/types";
+import { formatRelativeDay } from "@/lib/dates";
+import { colors } from "@/utils/theme";
 
 /* ------------------------------------------------------------------ hero */
 
@@ -15,128 +18,136 @@ type HeroProps = {
   onPress: () => void;
 };
 
+/**
+ * The driver's next departure — the same highlighted card the owner dashboard
+ * and the passenger bookings tab lead with: primary gradient, route block,
+ * three tiles and the car row.
+ */
 export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [primaryDark, primary, primaryLight, onPrimary] = useCSSVariable([
+    "--color-primaryDark",
+    "--color-primary",
+    "--color-primaryLight",
+    "--color-onPrimary",
+  ]) as string[];
+
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const boardingLabel = trip.boardingPoint.split(" · ")[0];
-  const dropOffLabel = trip.dropOffPoint.replace(" Terminal", "");
   const vehicleModel = (driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "");
 
   return (
-    <LinearGradient
-      colors={["#2563EB", "#1D4ED8", "#1E40AF"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      className="rounded-xl p-4 mt-3 overflow-hidden"
-      style={{ borderRadius: 20 }}
+    <Ripple
+      onPress={onPress}
+      accessibilityLabel={`${t("driver.nextTrip")} ${trip.code}`}
+      className="rounded-xl"
+      style={{ borderRadius: 18 }}
     >
-      <View className="absolute -right-7 bottom-8 opacity-[0.07]">
-        <Icon name="directions-car" size={190} color="#FFFFFF" />
-      </View>
-
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-2.5 py-1">
-          <View className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
-          <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-white">
-            {t("driver.nextTripToday")}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1 rounded-full bg-warning/20 border border-warning/40 px-2.5 py-1">
-          <Icon name="schedule" size={12} color="#FCD34D" />
-          <Text className="text-2xs font-semibold text-amber-100">
-            {t("driver.startsIn", { time: "2h 15m" })}
-          </Text>
-        </View>
-      </View>
-
-      <View className="flex-row items-start justify-between mt-4">
-        <View className="flex-1">
-          <View className="flex-row items-baseline gap-1">
-            <Text className="text-2xl font-bold text-white">{trip.departTime}</Text>
-            <Text className="text-xs font-semibold text-white/70">{trip.departPeriod}</Text>
-          </View>
-          <Text className="text-lg font-bold text-white mt-0.5">{from}</Text>
-          <Text className="text-2xs text-white/70 mt-0.5" numberOfLines={1}>
-            {boardingLabel}
-          </Text>
+      <LinearGradient
+        colors={[primaryDark, primary, primaryLight]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 18, padding: 15 }}
+      >
+        <View className="absolute -right-7 bottom-8 opacity-10">
+          <Icon name="directions-car" size={180} color={onPrimary} />
         </View>
 
-        <View className="items-center px-2 pt-1">
-          <Text className="text-2xs text-white/70 mb-1">{trip.duration}</Text>
-          <View className="flex-row items-center">
-            <View className="w-1.5 h-1.5 rounded-full bg-white" />
-            <View className="w-10 h-[2px] bg-white/40" />
-            <View className="w-1.5 h-1.5 rounded-full bg-white/50 border border-white" />
-            <View className="w-10 h-[2px] bg-white/40" />
-            <View className="w-1.5 h-1.5 rounded-full bg-white" />
-          </View>
-          <Text className="text-2xs text-white/70 mt-1">{trip.distanceKm} km</Text>
-        </View>
-
-        <View className="flex-1 items-end">
-          <View className="flex-row items-baseline gap-1">
-            <Text className="text-2xl font-bold text-white">{trip.arriveTime}</Text>
-            <Text className="text-xs font-semibold text-white/70">{trip.arrivePeriod}</Text>
-          </View>
-          <Text className="text-lg font-bold text-white mt-0.5">{to}</Text>
-          <Text className="text-2xs text-white/70 mt-0.5" numberOfLines={1}>
-            {dropOffLabel}
-          </Text>
-        </View>
-      </View>
-
-      <View className="flex-row gap-2 mt-4">
-        <View className="flex-1 rounded-md bg-white/10 border border-white/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-white/60">
-            {t("driver.reportAt")}
-          </Text>
-          <Text className="text-base-lg font-bold text-white mt-1">
-            {trip.reportTime ?? "06:00"} AM
-          </Text>
-        </View>
-        <View className="flex-1 rounded-md bg-white/10 border border-white/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-white/60">
-            {t("driver.passengersLabel")}
-          </Text>
-          <View className="flex-row items-center gap-1 mt-1">
-            <Text className="text-base-lg font-bold text-white">
-              {t("driver.passengersCount", { booked: trip.seatsBooked, total: trip.seatsTotal })}
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-1.5 rounded-full bg-card/15 border border-card/20 px-2.5 py-1">
+            <View className="w-1.5 h-1.5 rounded-full bg-success" />
+            <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-onPrimary">
+              {t("driver.nextTrip")}
             </Text>
-            <View className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
+          </View>
+          <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+            <Icon name="event" size={11} color={colors.primary} />
+            <Text className="text-2xs font-bold text-text">
+              {formatRelativeDay(trip.date, i18n.language)}
+            </Text>
           </View>
         </View>
-        <View className="flex-1 rounded-md bg-white/10 border border-white/15 px-2.5 py-2">
-          <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-white/60">
-            {t("driver.boarding")}
-          </Text>
-          <Text className="text-base-lg font-bold text-white mt-1">
-            {trip.gate ?? "Gate 3"}
-          </Text>
-        </View>
-      </View>
 
-      <View className="flex-row items-center gap-2 rounded-md bg-primaryDark/60 border border-white/10 px-2.5 py-2 mt-2">
-        <Icon name="directions-car" size={17} color="#FFD166" />
-        <Text className="flex-1 text-sm font-semibold text-white" numberOfLines={1}>
-          {vehicleModel} • {trip.vehiclePlate}
-        </Text>
-        <View className="rounded-sm bg-white/15 px-2 py-1">
-          <Text className="text-2xs font-bold text-white uppercase">
-            {t("driver.sharedExpress")}
-          </Text>
-        </View>
-      </View>
+        <View className="flex-row items-start justify-between mt-4">
+          <View className="flex-1">
+            <View className="flex-row items-baseline gap-1">
+              <Text className="text-2xl font-bold text-onPrimary">{trip.departTime}</Text>
+              <Text className="text-xs font-semibold text-onPrimary/70">{trip.departPeriod}</Text>
+            </View>
+            <View className="flex-row items-center gap-1 mt-0.5">
+              <Text className="text-md font-bold text-onPrimary shrink" numberOfLines={1}>
+                {from}
+              </Text>
+              <Icon name="arrow-forward" size={13} color={onPrimary} />
+            </View>
+          </View>
 
-      <AppButton
-        label={t("driver.viewSeats")}
-        onPress={onPress}
-        variant="white"
-        className="mt-3"
-        icon="arrow-forward"
-        iconPosition="right"
-      />
-    </LinearGradient>
+          <View className="items-center px-2 pt-1">
+            <Text className="text-2xs text-onPrimary/70 mb-1">{trip.duration}</Text>
+            <View className="flex-row items-center">
+              <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
+              <View className="w-9 h-0.5 bg-onPrimary/40" />
+              <Icon name="directions-car" size={12} color={onPrimary} />
+              <View className="w-9 h-0.5 bg-onPrimary/40" />
+              <View className="w-1.5 h-1.5 rounded-full bg-onPrimary" />
+            </View>
+          </View>
+
+          <View className="flex-1 items-end">
+            <View className="flex-row items-baseline gap-1">
+              <Text className="text-2xl font-bold text-onPrimary">{trip.arriveTime}</Text>
+              <Text className="text-xs font-semibold text-onPrimary/70">{trip.arrivePeriod}</Text>
+            </View>
+            <Text className="text-md font-bold text-onPrimary mt-0.5" numberOfLines={1}>
+              {to}
+            </Text>
+          </View>
+        </View>
+
+        <View className="flex-row gap-2 mt-4">
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("driver.reportAt")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {trip.reportTime ?? "06:00"}
+            </Text>
+          </View>
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("driver.passengersLabel")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {trip.seatsBooked}/{trip.seatsTotal}
+            </Text>
+          </View>
+          <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
+            <Text className="text-2xs font-semibold uppercase tracking-[0.8px] text-onPrimary/60">
+              {t("driver.boarding")}
+            </Text>
+            <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
+              {trip.gate ?? "3"}
+            </Text>
+          </View>
+        </View>
+
+        <View className="flex-row items-center gap-2.5 rounded-md bg-primaryDark/40 border border-card/10 px-2.5 py-2.5 mt-2">
+          <Icon name="directions-car" size={18} color={onPrimary} />
+          <View className="flex-1">
+            <Text className="text-sm font-bold text-onPrimary" numberOfLines={1}>
+              {vehicleModel}
+            </Text>
+            <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
+              {t("trip.plate", { plate: driver?.plate ?? trip.vehiclePlate })}
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-1">
+            <Text className="text-2xs font-semibold text-onPrimary/85">{t("trip.viewTrip")}</Text>
+            <Icon name="chevron-right" size={16} color={onPrimary} />
+          </View>
+        </View>
+      </LinearGradient>
+    </Ripple>
   );
 }
 

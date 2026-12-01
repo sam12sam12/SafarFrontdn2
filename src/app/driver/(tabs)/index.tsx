@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import { DriverAvatar } from "@/components/driver/DriverAvatar";
 import { DriverHeroCard, DriverScheduleCard } from "@/components/driver/DriverTripCards";
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
+import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon } from "@/components/ui/Icon";
@@ -17,7 +17,7 @@ import { useUnreadCount } from "@/lib/queries/notificationsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
-import { addDaysISO, DEMO_TODAY, formatTripDate } from "@/lib/dates";
+import { addDaysISO, DEMO_TODAY } from "@/lib/dates";
 
 const DRIVER_ID = "d-wali";
 type TabKey = "upcoming" | "completed" | "cancelled";
@@ -28,7 +28,7 @@ const UPCOMING_WINDOW_END = addDaysISO(DEMO_TODAY, 6);
 
 export default function DriverTripsScreen() {
   const router = useRouter();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [tab, setTab] = useState<TabKey>("upcoming");
 
   const driverQuery = useDriver(DRIVER_ID);
@@ -43,11 +43,14 @@ export default function DriverTripsScreen() {
   );
 
   const nextTrip = useMemo(() => {
-    const active = mine.filter((trip) => trip.status !== "completed");
-    return (
-      active.find((trip) => trip.status === "boarding") ??
-      [...active].sort(sortByDeparture)[0]
-    );
+    // The car leaving next is today's or a later one — a departure that already
+    // left is never "next" — and one already boarding leads the day.
+    const active = mine
+      .filter((trip) => trip.status !== "completed")
+      .sort(sortByDeparture);
+    const ahead = active.filter((trip) => trip.date >= DEMO_TODAY);
+    const pool = ahead.length > 0 ? ahead : active;
+    return pool.find((trip) => trip.status === "boarding") ?? pool[0];
   }, [mine]);
 
   const upcoming = useMemo(
@@ -71,8 +74,6 @@ export default function DriverTripsScreen() {
   const openTrip = (trip: Trip) =>
     router.push({ pathname: "/driver/trip/[id]", params: { id: trip.id } });
 
-  const metaDate = nextTrip ? formatTripDate(nextTrip.date, i18n.language).toUpperCase() : "";
-
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     {
       key: "upcoming",
@@ -86,70 +87,37 @@ export default function DriverTripsScreen() {
   const visible =
     tab === "upcoming" ? upcoming : tab === "completed" ? completed : [];
 
-  return (
-    <Screen
-      contentClassName="pb-8"
-      refreshing={tripsQuery.isRefetching || driverQuery.isRefetching}
-      onRefresh={() => {
-        tripsQuery.refetch();
-        driverQuery.refetch();
-      }}
-    >
-      {/* Brand bar — identical chrome to the passenger/owner brand bar, always
-          visible (never hidden behind the trips skeleton) */}
-      <View className="bg-card border-b border-border px-4 pb-3 flex-row items-center justify-between" style={{ paddingTop: 6 }}>
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
-            <Icon name="route" size={20} color="#FFFFFF" />
-          </View>
-          <View>
-            <Text className="text-lg font-bold text-text">Express Highway</Text>
-            <Text className="text-2xs font-bold uppercase tracking-[1px] text-primary">
-              {t("driver.badge")}
-            </Text>
-          </View>
-        </View>
+  const header = (
+    <AppHeader
+      title={t("driver.nav.trips")}
+      showBack={false}
+      right={
         <HeaderIcon
           icon="notifications-none"
           accessibilityLabel={t("notifications.title")}
           badge={unread > 0}
           onPress={() => router.push("/driver/notifications")}
         />
-      </View>
+      }
+    />
+  );
 
+  return (
+    <Screen
+      contentClassName="pb-8"
+      header={header}
+      refreshing={tripsQuery.isRefetching || driverQuery.isRefetching}
+      onRefresh={() => {
+        tripsQuery.refetch();
+        driverQuery.refetch();
+      }}
+    >
       {isLoading || !driver ? (
         <DriverTripsSkeleton />
       ) : (
         <View className="px-4">
-          {/* Driver status — on-shift info, not brand chrome */}
-          <View className="flex-row items-center justify-between py-2 mt-1">
-            <View className="flex-row items-center gap-1.5 rounded-full bg-successSoft border border-success/20 px-2.5 py-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-success" />
-              <Text className="text-2xs font-semibold text-success">
-                {t("driver.status.gps")}
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1.5">
-              <Icon name="cloud-done" size={14} color={colors.primary} />
-              <Text className="text-2xs font-semibold text-secText">
-                {t("driver.status.synced")}
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row items-center gap-3 py-3 border-b border-border">
-            <DriverAvatar initials={driver.initials} size={50} online={driver.online} />
-            <View className="flex-1">
-              <Text className="text-2xs font-bold uppercase tracking-[0.7px] text-muted" numberOfLines={1}>
-                {metaDate} • {driver.base.toUpperCase()} BASE
-              </Text>
-              <Text className="text-lg font-bold text-text mt-0.5" numberOfLines={1}>
-                {t("driver.salaam", { name: driver.name })}
-              </Text>
-            </View>
-          </View>
-
-          <View className="flex-row items-center bg-disable rounded-full p-1 mt-3">
+          {/* Upcoming / completed / cancelled — the only chrome above the list */}
+          <View className="flex-row items-center bg-disable rounded-full p-1">
             {tabs.map((item) => {
               const active = tab === item.key;
               return (

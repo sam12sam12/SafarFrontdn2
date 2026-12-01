@@ -10,6 +10,7 @@ import { DetailRow } from "@/components/ui/DetailRow";
 import { Icon } from "@/components/ui/Icon";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { BarChart, SplitBar } from "@/components/ui/Progress";
+import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
@@ -142,6 +143,10 @@ export default function OwnerStatsScreen() {
             <HeroTile label={t("owner.netRetained")} value={`${formatNumber(net)} ${t("common.afn")}`} />
           </View>
         </GradientHero>
+
+        {/* The range switch and the hero stay up; the rest of the report
+            mounts once the tab has settled. */}
+        <LazyMountView>
 
         <View className="flex-row gap-2.5 mt-3">
           <StatTile
@@ -351,6 +356,7 @@ export default function OwnerStatsScreen() {
             })}
           </Card>
         </Section>
+        </LazyMountView>
       </View>
     </Screen>
   );

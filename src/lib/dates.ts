@@ -147,10 +147,6 @@ export function addDaysISO(dateISO: string, days: number) {
   return toISODate(parseDate(dateISO).add(days, "day"));
 }
 
-export function tomorrowISO() {
-  return addDaysISO(DEMO_TODAY, 1);
-}
-
 export function daysUntil(dateISO: string) {
   return Math.max(0, parseDate(dateISO).diff(parseDate(DEMO_TODAY), "day"));
 }
@@ -199,11 +195,6 @@ export function monthGrid(anchorISO: string): (string | null)[] {
   for (let d = 0; d < total; d += 1) cells.push(toISODate(first.add(d, "day")));
   while (cells.length % 7 !== 0) cells.push(null);
   return cells;
-}
-
-/** Last selectable day of the month that contains `anchorISO`. */
-export function endOfMonthISO(anchorISO: string) {
-  return toISODate(parseDate(anchorISO).endOf("month"));
 }
 
 function formatDate(dateISO: string, pattern: string, lng?: string) {

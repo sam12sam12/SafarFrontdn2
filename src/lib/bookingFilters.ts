@@ -3,14 +3,14 @@ import type { Booking, Trip } from "@/lib/db/types";
 export type BookingStatusFilter = "all" | "new" | "confirmed" | "cancelled";
 export type BookingKindFilter = "all" | "shared" | "vip";
 
-export type OwnerBookingFilterState = {
+type OwnerBookingFilterState = {
   status: BookingStatusFilter;
   kind: BookingKindFilter;
   search: string;
 };
 
 /** One card per departure: the trip on top, its passengers below. */
-export type OwnerBookingGroup = { trip: Trip; bookings: Booking[] };
+type OwnerBookingGroup = { trip: Trip; bookings: Booking[] };
 
 export function bookingStatusCounts(bookings: Booking[]) {
   return {
@@ -59,5 +59,20 @@ export function ownerBookingGroups(
     groups.set(trip.id, group);
   }
 
-  return [...groups.values()].sort((a, b) => byDeparture(a.trip, b.trip));
+  // Requests waiting on the owner always surface first: the departures holding
+  // them rise to the top of the board, and inside a card the unconfirmed
+  // passengers sit above the rest.
+  const waitingFirst = (bookings: Booking[]) =>
+    [...bookings].sort(
+      (a, b) => Number(b.status === "new") - Number(a.status === "new"),
+    );
+
+  const pendingCount = (group: OwnerBookingGroup) =>
+    group.bookings.filter((booking) => booking.status === "new").length;
+
+  return [...groups.values()]
+    .map((group) => ({ ...group, bookings: waitingFirst(group.bookings) }))
+    .sort(
+      (a, b) => pendingCount(b) - pendingCount(a) || byDeparture(a.trip, b.trip),
+    );
 }

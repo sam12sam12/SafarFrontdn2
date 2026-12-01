@@ -82,10 +82,6 @@ export function TripDetailsSkeleton() {
   );
 }
 
-export function SearchResultsSkeleton() {
-  return <TripCardSkeleton rows={4} />;
-}
-
 export function SeatSelectionSkeleton() {
   return (
     <View className="px-4 gap-3">

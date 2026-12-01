@@ -2,35 +2,11 @@ import { Text, View } from "react-native";
 
 import { cn } from "@/utils/cn";
 
-type SegmentsProps = {
-  total: number;
-  filled: number;
-  tone?: "blue" | "teal" | "amber";
-  className?: string;
-};
-
 const TONE = {
   blue: "bg-primary",
   teal: "bg-teal",
   amber: "bg-warning",
 } as const;
-
-/** The 4-segment bar used on every trip row in the Figma owner/driver apps. */
-export function SeatProgress({ total, filled, tone = "blue", className }: SegmentsProps) {
-  return (
-    <View className={cn("flex-row gap-1", className)}>
-      {Array.from({ length: total }).map((_, index) => (
-        <View
-          key={index}
-          className={cn(
-            "h-1.5 flex-1 rounded-full",
-            index < filled ? TONE[tone] : "bg-disable",
-          )}
-        />
-      ))}
-    </View>
-  );
-}
 
 type TrackProps = {
   value: number;

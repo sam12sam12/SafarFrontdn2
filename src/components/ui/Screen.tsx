@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Animated, RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
+import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 
-import { useHideOnScroll } from "@/hooks/useHideOnScroll";
+import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
 import { cn } from "@/utils/cn";
 
 const FLOATING_FOOTER = { position: "absolute", left: 0, right: 0, bottom: 0 } as const;
@@ -42,7 +43,14 @@ export function Screen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
-  const footerMotion = useHideOnScroll();
+  const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
+
+  // Same motion as Bazar56's shy floating button: fade and dip 24px out of
+  // the way while the page scrolls down, come straight back on scroll up.
+  const footerStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(footerVisible ? 1 : 0, { duration: 200 }),
+    transform: [{ translateY: withTiming(footerVisible ? 0 : 24, { duration: 200 }) }],
+  }));
 
   return (
     <View
@@ -56,7 +64,7 @@ export function Screen({
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerClassName={cn("pb-28", contentClassName)}
-          onScroll={floatingFooter ? footerMotion.onScroll : undefined}
+          onScroll={floatingFooter ? handleScroll : undefined}
           scrollEventThrottle={16}
           refreshControl={
             onRefresh ? (
@@ -80,10 +88,10 @@ export function Screen({
         floatingFooter ? (
           <Animated.View
             // floats over the page — never reserves layout height
-            style={[FLOATING_FOOTER, footerMotion.style]}
-            pointerEvents={footerMotion.hidden ? "none" : "auto"}
-            accessibilityElementsHidden={footerMotion.hidden}
-            importantForAccessibility={footerMotion.hidden ? "no-hide-descendants" : "auto"}
+            style={[FLOATING_FOOTER, footerStyle]}
+            pointerEvents={footerVisible ? "auto" : "none"}
+            accessibilityElementsHidden={!footerVisible}
+            importantForAccessibility={footerVisible ? "auto" : "no-hide-descendants"}
           >
             {footer}
           </Animated.View>
