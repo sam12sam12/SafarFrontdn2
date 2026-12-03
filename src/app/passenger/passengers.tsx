@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
-import type { SavedPassengerRelation } from "@/lib/db/types";
+import type { SavedPassengerRelation } from "@/lib/api/types";
 import {
   useAddSavedPassenger,
   useRemoveSavedPassenger,

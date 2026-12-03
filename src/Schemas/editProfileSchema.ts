@@ -2,7 +2,7 @@ import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import type { PassengerProfile } from "@/lib/db/types";
+import type { PassengerProfile } from "@/lib/api/types";
 import type { UpdateProfileInput } from "@/lib/queries/statsQueries";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

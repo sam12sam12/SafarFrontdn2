@@ -8,7 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { Booking, Seat } from "@/lib/db/types";
+import type { Booking, Seat } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 
 type Props = {

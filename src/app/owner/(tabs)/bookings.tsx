@@ -18,7 +18,7 @@ import {
   type BookingKindFilter,
   type BookingStatusFilter,
 } from "@/lib/bookingFilters";
-import type { Booking } from "@/lib/db/types";
+import type { Booking } from "@/lib/api/types";
 import { useAcceptBooking, useBookings, useDeclineBooking } from "@/lib/queries/bookingsQueries";
 import { useDrivers } from "@/lib/queries/driversQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";

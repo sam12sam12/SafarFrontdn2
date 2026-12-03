@@ -1,3 +1,3 @@
-/** The signed-in driver in the demo build — one constant so the profile and
- * its edit screen never drift apart. */
-export const DRIVER_ID = "d-wali";
+/** The driver app's own record. "me" is resolved by the API from the signed-in
+ * account, so the app never hardcodes a database id. */
+export const DRIVER_ID = "me";

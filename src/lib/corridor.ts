@@ -1,4 +1,4 @@
-import type { City, Trip } from "@/lib/db/types";
+import type { City, Trip } from "@/lib/api/types";
 import { to24Hour } from "@/lib/format";
 
 type CorridorRole = "origin" | "checkpoint" | "rest" | "destination";

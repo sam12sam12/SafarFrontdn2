@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
-import type { PaymentMethod } from "@/lib/db/types";
+import type { PaymentMethod } from "@/lib/api/types";
 import { useDefaultPaymentMethod, useSetDefaultPaymentMethod } from "@/lib/queries/passengersQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";

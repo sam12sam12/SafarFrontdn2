@@ -1,29 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { db, respond, wait } from "@/lib/db";
-import type { City, Driver, DriverStatus } from "@/lib/db/types";
-import { initialsOf } from "@/lib/format";
+import { getData, patchData, postData } from "@/lib/api/client";
+import { toDriver, type DriverDTO } from "@/lib/api/mappers";
+import type { City, Driver, DriverStatus } from "@/lib/api/types";
 import { queryKeys } from "./queryKeys";
-
-async function fetchDrivers(status?: DriverStatus | "all"): Promise<Driver[]> {
-  const items =
-    !status || status === "all"
-      ? db.drivers
-      : db.drivers.filter((driver) => driver.status === status);
-  return respond([...items]);
-}
 
 export function useDrivers(status?: DriverStatus | "all") {
   return useQuery({
     queryKey: queryKeys.drivers.list(status),
-    queryFn: () => fetchDrivers(status),
+    queryFn: async () => {
+      const rows = await getData<DriverDTO[]>("/drivers", {
+        ...(status && status !== "all" ? { status } : {}),
+      });
+      return rows.map(toDriver);
+    },
   });
 }
 
+/** `driverId` is a roster id, or "me" for the driver app's own record. */
 export function useDriver(driverId?: string) {
   return useQuery({
     queryKey: queryKeys.drivers.detail(driverId ?? "none"),
-    queryFn: () => respond(db.drivers.find((driver) => driver.id === driverId) ?? null),
+    queryFn: async () => {
+      const url = driverId === "me" ? "/drivers/me" : `/drivers/${driverId}`;
+      return toDriver(await getData<DriverDTO>(url));
+    },
     enabled: Boolean(driverId),
   });
 }
@@ -54,24 +55,12 @@ export function useUpdateDriver() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: UpdateDriverInput) => {
-      await wait(450);
-      const driver = db.drivers.find((item) => item.id === input.driverId);
-      if (!driver) throw new Error("Driver not found");
-
-      driver.name = input.name;
-      driver.initials = initialsOf(input.name);
-      driver.phone = input.phone;
-      driver.email = input.email;
-      if (driver.base !== input.base) {
-        driver.base = input.base;
-        driver.homeTerminal =
-          input.base === "Kabul" ? "Kabul — Company Chowk" : "Kandahar (Eidgah Gate)";
-      }
-      if (input.vehicleModel !== undefined) driver.vehicleModel = input.vehicleModel;
-      if (input.plate !== undefined) driver.plate = input.plate;
-      if (input.canTakeTrips !== undefined) driver.canTakeTrips = input.canTakeTrips;
-      return driver;
+    mutationFn: async ({ driverId, ...input }: UpdateDriverInput) => {
+      const dto = await patchData<DriverDTO>(
+        driverId === "me" ? "/drivers/me" : `/drivers/${driverId}`,
+        input,
+      );
+      return toDriver(dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.drivers.all });
@@ -84,29 +73,17 @@ export function useAddDriver() {
 
   return useMutation({
     mutationFn: async (input: AddDriverInput) => {
-      await wait(600);
-      const driver: Driver = {
-        id: `d-${Date.now()}`,
+      // A picked photo is a local file URI the API can't read: photo upload
+      // isn't wired yet, so only an already-hosted URL is sent.
+      const isHosted = input.photoUri?.startsWith("http");
+      const dto = await postData<DriverDTO>("/drivers", {
         name: input.name,
-        initials: initialsOf(input.name),
-        rating: 4.8,
-        tripsThisMonth: 0,
-        totalTrips: 0,
-        base: input.base,
-        status: "free",
-        statusNote: `At ${input.base} base · just added`,
         phone: input.phone,
         email: input.email,
-        vehicleModel: "Toyota Fielder 2018",
-        plate: "—",
-        joinedLabel: "New",
-        homeTerminal: input.base === "Kabul" ? "Kabul — Company Chowk" : "Kandahar (Eidgah Gate)",
-        emergencyContact: "—",
-        canTakeTrips: true,
-        photo: input.photoUri ? { uri: input.photoUri } : undefined,
-      };
-      db.drivers.unshift(driver);
-      return driver;
+        base: input.base,
+        ...(isHosted ? { photoUrl: input.photoUri } : {}),
+      });
+      return toDriver(dto);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.drivers.all });

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { Booking, Trip } from "@/lib/db/types";
+import type { Booking, Trip } from "@/lib/api/types";
 import { formatDateWithYear } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { AppButton } from "../ui/AppButton";

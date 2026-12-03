@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import { MiniCabin } from "@/components/trip/MiniCabin";
-import type { Booking } from "@/lib/db/types";
+import type { Booking } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";

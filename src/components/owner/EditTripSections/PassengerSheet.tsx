@@ -15,7 +15,7 @@ import { Field } from "@/components/ui/Field";
 import { Ripple } from "@/components/ui/Ripple";
 import { Segmented } from "@/components/ui/Segmented";
 import { showToast } from "@/components/ui/Toast";
-import type { Booking, Seat } from "@/lib/db/types";
+import type { Booking, Seat } from "@/lib/api/types";
 import { useAddWalkIn, useUpdateBooking } from "@/lib/queries/bookingsQueries";
 import { cn } from "@/utils/cn";
 

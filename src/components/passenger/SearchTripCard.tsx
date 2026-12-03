@@ -1,4 +1,4 @@
-import type { Driver, Trip } from "@/lib/db/types";
+import type { Driver, Trip } from "@/lib/api/types";
 
 import { TripCard } from "../trip/TripCard";
 

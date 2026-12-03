@@ -6,7 +6,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import type { ScheduleTripFormValues } from "@/Schemas/scheduleTripSchema";
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
-import type { City } from "@/lib/db/types";
+import type { City } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
 import { useDrivers } from "@/lib/queries/driversQueries";
 

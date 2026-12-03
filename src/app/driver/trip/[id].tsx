@@ -16,7 +16,7 @@ import { useBookings } from "@/lib/queries/bookingsQueries";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useSeatMap, useTrip } from "@/lib/queries/tripsQueries";
 import { corridorStops } from "@/lib/corridor";
-import type { TripStatus } from "@/lib/db/types";
+import type { TripStatus } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { showToast } from "@/components/ui/Toast";
-import type { Driver } from "@/lib/db/types";
+import type { Driver } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";

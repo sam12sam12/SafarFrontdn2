@@ -2,7 +2,7 @@ import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import type { Booking } from "@/lib/db/types";
+import type { Booking } from "@/lib/api/types";
 import type { RateBookingInput } from "@/lib/queries/bookingsQueries";
 
 export function useRateTripSchema() {

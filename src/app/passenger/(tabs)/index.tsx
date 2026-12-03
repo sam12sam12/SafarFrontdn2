@@ -22,8 +22,7 @@ import {
   timeValueToMinutes,
   type WhenValue,
 } from "@/components/ui/WhenFilterSheet";
-import { seatAvailability } from "@/lib/db";
-import type { ServiceType } from "@/lib/db/types";
+import type { ServiceType } from "@/lib/api/types";
 import { formatRelativeDay, isPastDay, isSameDay } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
 import { useDrivers } from "@/lib/queries/driversQueries";
@@ -88,7 +87,7 @@ export default function PassengerHomeScreen() {
       if (route === "to-kabul" && !(trip.from === "Kandahar" && trip.to === "Kabul")) return false;
       if (route === "to-kandahar" && !(trip.from === "Kabul" && trip.to === "Kandahar")) return false;
       if (service !== "all" && trip.service !== service) return false;
-      if (seatAvailability(trip.id) < seats) return false;
+      if (Math.max(trip.seatsTotal - trip.seatsBooked, 0) < seats) return false;
       if (when.date && !isSameDay(trip.date, when.date)) return false;
       if (afterMinutes !== null && tripDepartMinutes(trip.departTime, trip.departPeriod) < afterMinutes)
         return false;
@@ -238,7 +237,7 @@ export default function PassengerHomeScreen() {
                   key={trip.id}
                   trip={trip}
                   driver={drivers?.find((driver) => driver.id === trip.driverId)}
-                  seatsAvailable={seatAvailability(trip.id)}
+                  seatsAvailable={Math.max(trip.seatsTotal - trip.seatsBooked, 0)}
                   onOpen={() =>
                     router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })
                   }

@@ -1,4 +1,4 @@
-import type { BookingStatus, City, ServiceType, TripStatus } from "@/lib/db/types";
+import type { BookingStatus, City, ServiceType, TripStatus } from "@/lib/api/types";
 
 export type TripFilter = {
   from?: City;

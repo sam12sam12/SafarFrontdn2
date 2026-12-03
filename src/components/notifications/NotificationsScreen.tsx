@@ -18,7 +18,7 @@ import {
   useMarkRead,
   useNotifications,
 } from "@/lib/queries/notificationsQueries";
-import type { AppNotification, NotificationRole, NotificationTone } from "@/lib/db/types";
+import type { AppNotification, NotificationRole, NotificationTone } from "@/lib/api/types";
 import { formatRelativeDateTime, isToday } from "@/lib/dates";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";

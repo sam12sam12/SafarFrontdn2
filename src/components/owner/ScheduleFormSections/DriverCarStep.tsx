@@ -12,7 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
-import type { City, DriverStatus } from "@/lib/db/types";
+import type { City, DriverStatus } from "@/lib/api/types";
 import { useDrivers } from "@/lib/queries/driversQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";

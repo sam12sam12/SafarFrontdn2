@@ -2,7 +2,7 @@ import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import type { Driver } from "@/lib/db/types";
+import type { Driver } from "@/lib/api/types";
 import type { UpdateDriverInput } from "@/lib/queries/driversQueries";
 
 export function useEditDriverSchema() {

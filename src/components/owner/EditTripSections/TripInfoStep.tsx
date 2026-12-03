@@ -11,7 +11,7 @@ import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { TimeField, type Period } from "@/components/ui/TimeField";
-import type { Trip } from "@/lib/db/types";
+import type { Trip } from "@/lib/api/types";
 import { formatLongDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 

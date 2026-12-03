@@ -27,7 +27,7 @@ import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { SelectMenuSheet, type SelectOption } from "@/components/ui/SelectMenuSheet";
 import { showToast } from "@/components/ui/Toast";
-import type { PaymentMethod } from "@/lib/db/types";
+import type { PaymentMethod } from "@/lib/api/types";
 import { useCreateBooking } from "@/lib/queries/bookingsQueries";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useDefaultPaymentMethod } from "@/lib/queries/passengersQueries";

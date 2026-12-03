@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import type { Driver, Trip } from "@/lib/db/types";
+import type { Driver, Trip } from "@/lib/api/types";
 import { formatRelativeDay } from "@/lib/dates";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";

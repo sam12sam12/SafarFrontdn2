@@ -11,7 +11,7 @@ import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
-import type { Trip } from "@/lib/db/types";
+import type { Trip } from "@/lib/api/types";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useUnreadCount } from "@/lib/queries/notificationsQueries";
 import { useTrips } from "@/lib/queries/tripsQueries";
@@ -19,7 +19,8 @@ import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 import { addDaysISO, DEMO_TODAY } from "@/lib/dates";
 
-const DRIVER_ID = "d-wali";
+import { DRIVER_ID } from "@/lib/driverSession";
+
 type TabKey = "upcoming" | "completed" | "cancelled";
 
 /** Seed trips run about a week out from "today" — same window, now relative
@@ -37,9 +38,11 @@ export default function DriverTripsScreen() {
   const { data: trips, isLoading } = tripsQuery;
   const { count: unread } = useUnreadCount("driver");
 
+  // The roster id comes from the driver's own record, not the portal switch:
+  // every departure is matched against the id the API assigned this account.
   const mine = useMemo(
-    () => (trips ?? []).filter((trip) => trip.driverId === DRIVER_ID),
-    [trips],
+    () => (trips ?? []).filter((trip) => trip.driverId === driver?.id),
+    [trips, driver],
   );
 
   const nextTrip = useMemo(() => {

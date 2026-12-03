@@ -13,7 +13,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
-import type { Seat } from "@/lib/db/types";
+import type { Seat } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useSeatMap, useTrip } from "@/lib/queries/tripsQueries";

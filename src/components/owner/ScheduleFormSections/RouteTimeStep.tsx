@@ -16,7 +16,7 @@ import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { TimeField } from "@/components/ui/TimeField";
-import type { City, ServiceType } from "@/lib/db/types";
+import type { City, ServiceType } from "@/lib/api/types";
 import { agencyKeyForCity } from "@/lib/agencies";
 import { formatLongDate } from "@/lib/dates";
 import { cn } from "@/utils/cn";

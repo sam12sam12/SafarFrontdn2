@@ -15,8 +15,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import { corridorStops } from "@/lib/corridor";
-import { seatAvailability } from "@/lib/db";
-import type { TripStatus } from "@/lib/db/types";
+import type { TripStatus } from "@/lib/api/types";
 import { useBookings, useCancelBooking } from "@/lib/queries/bookingsQueries";
 import { useDriver } from "@/lib/queries/driversQueries";
 import { useTrip } from "@/lib/queries/tripsQueries";
@@ -42,7 +41,11 @@ export default function TripDetailsScreen() {
       booking.tripId === id && (booking.status === "confirmed" || booking.status === "new"),
   );
 
-  const available = trip ? seatAvailability(trip.id) : 0;
+  // Seats left is the departure's own count the API derived from live
+  // bookings, so the seat map and this label are never two numbers.
+  const available = trip
+    ? Math.max(trip.seatsTotal - trip.seatsBooked, 0)
+    : 0;
   const status: TripStatus = trip?.status ?? "scheduled";
   const bookable = status === "scheduled" && available > 0;
   const live = status === "on-road";

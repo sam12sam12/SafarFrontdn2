@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from "react-native-maps";
 import { useCSSVariable } from "uniwind";
 
-import type { City, Driver } from "@/lib/db/types";
+import type { City, Driver } from "@/lib/api/types";
 
 // Highway 1 (Ring Road) — the corridor stops, drawn in the trip's direction.
 const KANDAHAR = { latitude: 31.6133, longitude: 65.7101 };

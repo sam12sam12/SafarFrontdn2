@@ -6,7 +6,7 @@ import { useCSSVariable } from "uniwind";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { TripCard } from "@/components/trip/TripCard";
-import type { Driver, Trip } from "@/lib/db/types";
+import type { Driver, Trip } from "@/lib/api/types";
 import { formatRelativeDay } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 

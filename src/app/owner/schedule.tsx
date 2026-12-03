@@ -17,7 +17,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
-import type { City } from "@/lib/db/types";
+import type { City } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
 import { useScheduleTrip } from "@/lib/queries/tripsQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";

@@ -21,7 +21,7 @@ import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented } from "@/components/ui/Segmented";
 import { showToast } from "@/components/ui/Toast";
-import type { City } from "@/lib/db/types";
+import type { City } from "@/lib/api/types";
 import { useAddDriver } from "@/lib/queries/driversQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
 import { colors } from "@/utils/theme";

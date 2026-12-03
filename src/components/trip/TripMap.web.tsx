@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { City, Driver } from "@/lib/db/types";
+import type { City, Driver } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
 

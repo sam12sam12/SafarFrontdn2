@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { formatRelativeDateTime } from "@/lib/dates";
-import type { SupportConversation } from "@/lib/db/types";
+import type { SupportConversation } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { Booking, Driver, Trip } from "@/lib/db/types";
+import type { Booking, Driver, Trip } from "@/lib/api/types";
 import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";

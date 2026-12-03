@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { db, respond, wait } from "@/lib/db";
-import type { AppNotification, NotificationRole } from "@/lib/db/types";
+import { getData, patchData } from "@/lib/api/client";
+import type { AppNotification, NotificationRole } from "@/lib/api/types";
 import { queryKeys } from "./queryKeys";
 
 function sorted(items: AppNotification[]) {
@@ -11,7 +11,12 @@ function sorted(items: AppNotification[]) {
 export function useNotifications(role: NotificationRole) {
   return useQuery({
     queryKey: queryKeys.notifications.list(role),
-    queryFn: () => respond(sorted(db.notifications.filter((item) => item.role === role))),
+    queryFn: async () => {
+      const rows = await getData<AppNotification[]>("/notifications");
+      // The API returns the signed-in account's own inbox; the role keeps each
+      // portal's cache separate.
+      return sorted(rows.filter((item) => item.role === role));
+    },
   });
 }
 
@@ -25,13 +30,7 @@ export function useUnreadCount(role: NotificationRole) {
 export function useMarkAllRead(role: NotificationRole) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      await wait(250);
-      db.notifications.forEach((item) => {
-        if (item.role === role) item.read = true;
-      });
-      return true;
-    },
+    mutationFn: () => patchData<{ updated: number }>("/notifications/read-all"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all });
     },
@@ -41,12 +40,8 @@ export function useMarkAllRead(role: NotificationRole) {
 export function useMarkRead(role: NotificationRole) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
-      await wait(150);
-      const item = db.notifications.find((entry) => entry.id === id);
-      if (item) item.read = true;
-      return id;
-    },
+    mutationFn: (id: string) =>
+      patchData<AppNotification>(`/notifications/${id}/read`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.notifications.list(role) });
     },

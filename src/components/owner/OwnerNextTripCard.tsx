@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
-import type { Driver, Trip } from "@/lib/db/types";
+import type { Driver, Trip } from "@/lib/api/types";
 import { formatRelativeDay } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";

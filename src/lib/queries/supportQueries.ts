@@ -1,13 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import {
-  appendSupportMessage,
-  db,
-  respond,
-  startSupportConversation,
-  wait,
-} from "@/lib/db";
-import type { SupportConversation } from "@/lib/db/types";
+import { getData, postData } from "@/lib/api/client";
+import type { SupportConversation } from "@/lib/api/types";
 import { queryKeys } from "./queryKeys";
 
 function sorted(threads: SupportConversation[]) {
@@ -18,7 +12,7 @@ function sorted(threads: SupportConversation[]) {
 export function useSupportConversations() {
   return useQuery({
     queryKey: queryKeys.support.list(),
-    queryFn: () => respond(sorted(db.supportConversations)),
+    queryFn: async () => sorted(await getData<SupportConversation[]>("/support")),
   });
 }
 
@@ -27,7 +21,7 @@ export function useSupportConversation(conversationId?: string) {
   return useQuery({
     queryKey: queryKeys.support.detail(conversationId ?? "new"),
     queryFn: () =>
-      respond(db.supportConversations.find((thread) => thread.id === conversationId) ?? null),
+      getData<SupportConversation>(`/support/${conversationId}`),
     enabled: Boolean(conversationId),
   });
 }
@@ -37,10 +31,8 @@ export function useSupportConversation(conversationId?: string) {
 export function useStartSupportConversation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (topic: string) => {
-      await wait(500);
-      return startSupportConversation(topic);
-    },
+    mutationFn: (topic: string) =>
+      postData<SupportConversation>("/support", { topic }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.support.all });
     },
@@ -51,10 +43,10 @@ export function useStartSupportConversation() {
 export function useSendSupportMessage(conversationId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (text: string) => {
-      await wait(500);
-      return appendSupportMessage(conversationId, text);
-    },
+    mutationFn: (text: string) =>
+      postData<SupportConversation>(`/support/${conversationId}/messages`, {
+        text,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.support.detail(conversationId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.support.list() });

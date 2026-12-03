@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { CarCabin } from "@/components/passenger/CarCabin";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
-import type { Booking, Seat } from "@/lib/db/types";
+import type { Booking, Seat } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 

@@ -1,0 +1,74 @@
+import axios, { AxiosError } from "axios";
+import Constants from "expo-constants";
+
+import { useSessionStore } from "@/Stores/useSessionStore";
+
+/** Where the API lives. `EXPO_PUBLIC_API_URL` wins (a real device on another
+ * network, a deployed API); otherwise it follows the Expo dev server's host so a
+ * phone on the same Wi-Fi reaches the laptop, and falls back to loopback. */
+function resolveBaseUrl() {
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  if (configured) return configured.replace(/\/+$/, "");
+
+  const host = Constants.expoConfig?.hostUri?.split(":")[0];
+  if (host) return `http://${host}:3000`;
+
+  return "http://127.0.0.1:3000";
+}
+
+export const API_BASE_URL = resolveBaseUrl();
+
+export const api = axios.create({
+  baseURL: `${API_BASE_URL}/api/v1`,
+  timeout: 15_000,
+});
+
+api.interceptors.request.use((config) => {
+  // The three portals switch without a sign-in screen, so the app tells the API
+  // which one is open. The backend maps the role to its seeded account; a build
+  // with real sign-in sends `Authorization: Bearer <session>` here instead.
+  config.headers.set("x-safar-role", useSessionStore.getState().role);
+  return config;
+});
+
+type Envelope<T> = { success: boolean; data: T; message?: string };
+
+/** Absolute URL for a path the API returned (e.g. a driver photo). */
+export function absoluteUrl(path?: string | null) {
+  if (!path) return undefined;
+  if (path.startsWith("http")) return path;
+  return `${API_BASE_URL}${path}`;
+}
+
+export async function getData<T>(
+  url: string,
+  params?: Record<string, unknown>,
+): Promise<T> {
+  const response = await api.get<Envelope<T>>(url, { params });
+  return response.data.data;
+}
+
+export async function postData<T>(url: string, body?: unknown): Promise<T> {
+  const response = await api.post<Envelope<T>>(url, body ?? {});
+  return response.data.data;
+}
+
+export async function patchData<T>(url: string, body?: unknown): Promise<T> {
+  const response = await api.patch<Envelope<T>>(url, body ?? {});
+  return response.data.data;
+}
+
+export async function deleteData<T>(url: string): Promise<T> {
+  const response = await api.delete<Envelope<T>>(url);
+  return response.data.data;
+}
+
+/** The message the API sent (`{ success: false, message }`), so a screen can
+ * show "Seat 02 was just taken" instead of axios's generic failure. */
+export function apiErrorMessage(error: unknown): string {
+  if (error instanceof AxiosError) {
+    const payload = error.response?.data as { message?: string } | undefined;
+    return payload?.message ?? error.message;
+  }
+  return error instanceof Error ? error.message : "Something went wrong";
+}

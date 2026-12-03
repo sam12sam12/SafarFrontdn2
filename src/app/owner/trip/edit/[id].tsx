@@ -17,7 +17,7 @@ import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import type { Period } from "@/components/ui/TimeField";
-import type { Booking, Seat } from "@/lib/db/types";
+import type { Booking, Seat } from "@/lib/api/types";
 import { useBookings, useDeclineBooking } from "@/lib/queries/bookingsQueries";
 import { useDriver, useDrivers } from "@/lib/queries/driversQueries";
 import { useAssignDriver, useSeatMap, useTrip, useUpdateTrip } from "@/lib/queries/tripsQueries";

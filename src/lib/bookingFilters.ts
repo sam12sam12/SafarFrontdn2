@@ -1,4 +1,4 @@
-import type { Booking, Trip } from "@/lib/db/types";
+import type { Booking, Trip } from "@/lib/api/types";
 
 export type BookingStatusFilter = "all" | "new" | "confirmed" | "cancelled";
 export type BookingKindFilter = "all" | "shared" | "vip";

@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/Icon";
-import type { SupportMessage } from "@/lib/db/types";
+import type { SupportMessage } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
