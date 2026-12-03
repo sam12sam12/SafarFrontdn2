@@ -7,6 +7,8 @@ import { TripStatusCard } from "@/components/screensSections/PassengerTripSectio
 import { TripTicketActions } from "@/components/screensSections/PassengerTripSections/TripTicketActions";
 import { TripMap } from "@/components/trip/TripMap";
 import { TripRouteHero } from "@/components/trip/TripRouteHero";
+import { LazyMountView } from "@/components/ui/LazyMountView";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { useTripDetail } from "@/hooks/useTripDetail";
 import { formatTripDate } from "@/lib/dates";
 
@@ -39,7 +41,11 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
         />
       ) : null}
 
-      <TripMap height={190} driver={driver} from={trip.from} to={trip.to} />
+      {/* the map is a native view — mount it after the push transition so it
+       * does not compete with the animation */}
+      <LazyMountView placeholder={<Skeleton className="h-47.5 w-full rounded-lg" />}>
+        <TripMap height={190} driver={driver} from={trip.from} to={trip.to} />
+      </LazyMountView>
 
       <TripStatusCard
         live={detail.live}

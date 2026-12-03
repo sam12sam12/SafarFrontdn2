@@ -5,32 +5,36 @@ import { useLazyMount } from "@/hooks/useLazyMount";
 
 type Props = {
   children: ReactNode;
-  /** className for the empty placeholder shown before first focus —
-   * defaults to a plain flex-filling box. */
+  /** shown in place of the content while it waits for its first mount — pass
+   * the section's own skeleton so the space never looks empty. */
+  placeholder?: ReactNode;
+  /** className for the empty placeholder when no `placeholder` node is given. */
   placeholderClassName?: string;
-  /** extra delay (ms) before mounting the real content, on top of waiting
-   * for the JS thread to go idle — bump this to intentionally hold a
-   * screen's placeholder on screen longer. */
-  duration?: number;
   className?: string;
+  /** extra delay (ms) on top of waiting for the JS thread to go idle. */
+  duration?: number;
 };
 
-/** wraps a tab's heavy content (a list, a section, ...) so it only mounts the
- * first time the tab is actually focused instead of eagerly at launch like
- * every native tab does. Deliberately never wraps a whole screen: the header,
- * search row and filters stay mounted so the user always sees something while
- * the list below settles in. */
-export default function LazyMountView({
+/** Defers a heavy section (a long list, a map, a manifest) until the screen has
+ * actually been focused, instead of mounting it eagerly at launch or in the
+ * middle of the navigation transition. Wrap the heavy part only — headers,
+ * filters and the primary action stay mounted so the screen is usable at once. */
+export function LazyMountView({
   children,
+  placeholder,
   placeholderClassName = "flex-1",
-  duration,
   className,
+  duration,
 }: Props) {
   const hasMounted = useLazyMount(duration);
 
   if (!hasMounted) {
-    return <View className={placeholderClassName} />;
+    return (
+      <View className={placeholder ? className : placeholderClassName}>{placeholder ?? null}</View>
+    );
   }
 
-  return <View className={`flex-1 ${className}`}>{children}</View>;
+  return <View className={className}>{children}</View>;
 }
+
+export default LazyMountView;

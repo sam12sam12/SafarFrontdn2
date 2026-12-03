@@ -7,7 +7,9 @@ import { DriverTripDetailsSkeleton } from "@/components/skeletons/DriverSkeleton
 import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { TripMap } from "@/components/trip/TripMap";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useDriverTripDetail } from "@/hooks/useDriverTripDetail";
 import { formatTripDate } from "@/lib/dates";
 
@@ -41,7 +43,11 @@ export default function DriverTripDetailsScreen() {
             dateText={formatTripDate(trip.date, i18n.language)}
           />
 
-          <TripMap height={190} driver={driver ?? undefined} from={trip.from} to={trip.to} />
+          {/* the map is a native view — mount it once the push transition is
+           * over instead of competing with it */}
+          <LazyMountView placeholder={<Skeleton className="h-47.5 w-full rounded-lg" />}>
+            <TripMap height={190} driver={driver ?? undefined} from={trip.from} to={trip.to} />
+          </LazyMountView>
 
           <DriverTripStatusCard screen={screen} />
           <DriverTripCabinCard screen={screen} />

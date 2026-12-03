@@ -7,8 +7,10 @@ import { PassengerSearchFilters } from "@/components/screensSections/PassengerHo
 import { PassengerSearchSheets } from "@/components/screensSections/PassengerHomeSections/PassengerSearchSheets";
 import { PassengerTripResults } from "@/components/screensSections/PassengerHomeSections/PassengerTripResults";
 import { HomeSkeleton } from "@/components/skeletons/PassengerSkeletons";
+import { TripCardSkeleton } from "@/components/skeletons/TripCardSkeleton";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
 import { usePassengerSearch } from "@/hooks/usePassengerSearch";
@@ -33,7 +35,11 @@ export default function PassengerHomeScreen() {
 
           <Section title={t("common.allTrips")}>
             <PassengerSearchFilters search={search} />
-            <PassengerTripResults search={search} />
+            {/* the result list is the heavy part — the banner, filters and
+             * guarantee card above stay mounted so the tab is usable at once */}
+            <LazyMountView placeholder={<TripCardSkeleton rows={2} />}>
+              <PassengerTripResults search={search} />
+            </LazyMountView>
           </Section>
 
           <Card flat className="mt-3 rounded-lg bg-disable border-transparent flex-row items-center gap-3 p-3.5">

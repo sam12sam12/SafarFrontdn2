@@ -10,7 +10,9 @@ import {
 import { TrackingStatusCard } from "@/components/screensSections/TrackingSections/TrackingStatusCard";
 import { TrackingSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useTrackingDetail } from "@/hooks/useTrackingDetail";
 
 export default function TrackingScreen() {
@@ -39,7 +41,11 @@ export default function TrackingScreen() {
       <AppHeader title={t("tracking.title")} subtitle={t("tracking.subtitle", { code: trip.code })} />
 
       <View className="px-4 gap-3">
-        <MapPanel progress={progress} location={trip.locationLabel} />
+        {/* the corridor map is the expensive part — status and driver cards
+         * below mount immediately with it */}
+        <LazyMountView placeholder={<Skeleton className="h-47.5 w-full rounded-lg" />}>
+          <MapPanel progress={progress} location={trip.locationLabel} />
+        </LazyMountView>
         <TrackingStatusCard detail={detail} />
         <TrackingDriverCard detail={detail} />
         <TrackingMilestonesCard detail={detail} />

@@ -6,6 +6,7 @@ import { DriverTripsEmpty, DriverTripsTabs } from "@/components/screensSections/
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
+import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { useDriverTripsBoard } from "@/hooks/useDriverTripsBoard";
 
@@ -57,7 +58,16 @@ export default function DriverTripsScreen() {
             </View>
           ) : null}
 
-          <View className="gap-3 mt-3">
+          {/* the schedule list is the heavy part — the tabs and the next
+           * departure card above stay mounted so the tab answers instantly */}
+          <LazyMountView
+            className="gap-3 mt-3"
+            placeholder={
+              <View className="gap-3">
+                <DriverTripsSkeleton />
+              </View>
+            }
+          >
             {visible.length === 0 ? (
               <DriverTripsEmpty />
             ) : (
@@ -70,7 +80,7 @@ export default function DriverTripsScreen() {
                 />
               ))
             )}
-          </View>
+          </LazyMountView>
         </View>
       )}
     </Screen>

@@ -1,27 +1,21 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
-const DEFAULT_MOUNT_DELAY_MS = 300;
+const DEFAULT_MOUNT_DELAY_MS = 100;
 
-/** true once this screen (or the part of it wrapped by this hook) has been
- * focused at least once, and stays true forever after — the "load once,
- * then keep mounted" pattern Expo Router's native tabs docs recommend.
- * Native tabs mount every tab eagerly at launch (a native SwiftUI/Compose
- * requirement, not something JS can defer), so without this every tab's
- * heavy content would render immediately on app start instead of only the
- * one the user is actually looking at.
+/** true once the screen holding this hook has been focused at least once, and
+ * stays true forever after — the "load once, then keep mounted" pattern.
  *
- * Mounting is deferred until the JS thread goes idle (the tab/nav
- * transition's own work has drained off the queue), plus a small buffer —
- * otherwise the heavy content mounts mid-transition and competes with it
- * for the JS thread, causing the animation to stutter. `InteractionManager`
- * used to be the tool for this but is deprecated in favor of the
- * (now RN-native) web-standard `requestIdleCallback`.
+ * Mounting waits for the JS thread to go idle (the navigation transition's own
+ * work has drained off the queue), then a small buffer, so heavy content never
+ * mounts mid-transition and competes with the animation for the JS thread.
+ * `InteractionManager` used to be the tool for this but is deprecated in favour
+ * of the web-standard `requestIdleCallback` that React Native now ships.
  *
  * @param duration extra buffer (ms) after the JS thread goes idle before
- * mounting — bump this per-caller to intentionally hold the placeholder/
- * skeleton on screen longer. Defaults to 300ms. */
-export const useLazyMount = (duration: number = DEFAULT_MOUNT_DELAY_MS) => {
+ * mounting. Defaults to 100ms.
+ */
+export function useLazyMount(duration: number = DEFAULT_MOUNT_DELAY_MS) {
   const [hasMounted, setHasMounted] = useState(false);
 
   useFocusEffect(
@@ -40,4 +34,4 @@ export const useLazyMount = (duration: number = DEFAULT_MOUNT_DELAY_MS) => {
   );
 
   return hasMounted;
-};
+}
