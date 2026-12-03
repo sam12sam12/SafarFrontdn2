@@ -1,0 +1,70 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "expo-router";
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+import {
+  type EditProfileFormValues,
+  getEditProfileDefaults,
+  toUpdateProfileInput,
+  useEditProfileSchema,
+} from "@/Schemas/editProfileSchema";
+import { showToast } from "@/components/ui/Toast";
+import { useProfileQuery, useUpdateProfileMutation } from "@/lib/queries/statsQueries";
+import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
+
+export function useEditPassengerProfile() {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const profileQuery = useProfileQuery();
+  const { data: profile, isLoading } = profileQuery;
+  const updateProfile = useUpdateProfileMutation();
+  const schema = useEditProfileSchema();
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<EditProfileFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getEditProfileDefaults(profile),
+  });
+
+  // defaultValues are captured once at mount, before the profile query may
+  // have resolved — reset for real once the actual profile arrives.
+  useEffect(() => {
+    if (profile) reset(getEditProfileDefaults(profile));
+  }, [profile, reset]);
+
+  const showValidationToast = () => {
+    showToast("error", t("editProfile.nameRequired"), t("editProfile.nameRequiredSub"));
+  };
+
+  const onSubmit = async (values: EditProfileFormValues) => {
+    showLoading(t("editProfile.saving"));
+    try {
+      await updateProfile.mutateAsync(toUpdateProfileInput(values));
+      dismissLoading();
+      showToast("success", t("editProfile.saved"), t("editProfile.savedSub"));
+      router.back();
+    } catch {
+      dismissLoading();
+      showToast("error", t("editProfile.saveFailed"), t("editProfile.saveFailedSub"));
+    }
+  };
+
+  return {
+    t,
+    profile,
+    isLoading,
+    profileQuery,
+    control,
+    isSubmitting,
+    isPending: updateProfile.isPending,
+    submit: handleSubmit(onSubmit, showValidationToast),
+  };
+}
+
+export type EditPassengerProfileScreen = ReturnType<typeof useEditPassengerProfile>;

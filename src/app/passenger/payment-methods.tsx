@@ -8,7 +8,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
 import type { PaymentMethod } from "@/lib/api/types";
-import { useDefaultPaymentMethod, useSetDefaultPaymentMethod } from "@/lib/queries/passengersQueries";
+import { useDefaultPaymentMethodQuery, useSetDefaultPaymentMethodMutation } from "@/lib/queries/passengersQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
@@ -19,8 +19,8 @@ const METHODS: { value: PaymentMethod; titleKey: string; subKey: string; icon: I
 
 export default function PaymentMethodsScreen() {
   const { t } = useTranslation();
-  const { data: selected } = useDefaultPaymentMethod();
-  const setDefault = useSetDefaultPaymentMethod();
+  const { data: selected } = useDefaultPaymentMethodQuery();
+  const setDefault = useSetDefaultPaymentMethodMutation();
 
   return (
     <Screen contentClassName="pb-8">

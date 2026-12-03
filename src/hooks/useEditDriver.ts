@@ -1,0 +1,86 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect } from "react";
+import { type FieldErrors, useForm, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+import {
+  type EditDriverFormValues,
+  getEditDriverDefaults,
+  toUpdateDriverInput,
+  useEditDriverSchema,
+} from "@/Schemas/editDriverSchema";
+import { showToast } from "@/components/ui/Toast";
+import { useDriverQuery, useUpdateDriverMutation } from "@/lib/queries/driversQueries";
+import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
+
+export function useEditDriver() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const driverQuery = useDriverQuery(id);
+  const { data: driver } = driverQuery;
+  const updateDriver = useUpdateDriverMutation();
+  const schema = useEditDriverSchema();
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<EditDriverFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getEditDriverDefaults(driver),
+  });
+
+  const values = useWatch({ control });
+  const baseHint =
+    values.base === "Kabul"
+      ? t("owner.homeBaseKabulHint")
+      : t("owner.homeBaseKandaharHint");
+
+  useEffect(() => {
+    if (driver) reset(getEditDriverDefaults(driver));
+  }, [driver, reset]);
+
+  const onInvalid = (errors: FieldErrors<EditDriverFormValues>) => {
+    if (errors.name) {
+      showToast("error", t("owner.nameRequired"), t("owner.nameRequiredBody"));
+    } else if (errors.phone) {
+      showToast("error", t("owner.phoneRequired"), t("owner.phoneRequiredBody"));
+    } else if (errors.email) {
+      showToast("error", t("owner.email"), t("owner.emailInvalid"));
+    }
+  };
+
+  const onSubmit = async (formValues: EditDriverFormValues) => {
+    showLoading(t("owner.saveChanges"));
+    try {
+      await updateDriver.mutateAsync(toUpdateDriverInput(id, formValues));
+      dismissLoading();
+      showToast(
+        "success",
+        t("owner.driverUpdated"),
+        t("owner.driverUpdatedSub", { name: formValues.name.trim() }),
+      );
+      router.back();
+    } catch {
+      dismissLoading();
+      showToast("error", t("owner.couldNotUpdate"), t("owner.tryAgain"));
+    }
+  };
+
+  return {
+    t,
+    router,
+    driver,
+    isLoading: driverQuery.isLoading,
+    control,
+    baseHint,
+    isSubmitting,
+    isPending: updateDriver.isPending,
+    submit: handleSubmit(onSubmit, onInvalid),
+  };
+}
+
+export type EditDriverScreen = ReturnType<typeof useEditDriver>;

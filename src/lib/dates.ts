@@ -246,7 +246,9 @@ export function formatRelativeDay(dateISO: string, lng?: string) {
 
 /** Relative timestamp in the active language: "12 minutes ago", "پریروز". */
 export function formatRelativeDateTime(isoDateTime: string, lng?: string) {
-  const anchor = parseDateTime(DEMO_NOW);
+  // Real wall-clock "now", not the 18:00 seed anchor: a support message sent
+  // a minute ago has to read "a minute ago", not "8 hours ago".
+  const anchor = dayjs.utc();
   const then = parseDateTime(isoDateTime);
   const moment = then.isAfter(anchor) ? anchor : then;
   return localizeDigits(moment.locale(dateLocale(lng)).from(anchor), lng);

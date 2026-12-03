@@ -8,7 +8,11 @@ export type TripFilter = {
   status?: TripStatus[];
 };
 
-export const queryKeys = {
+/**
+ * Query key factory — grouped by domain, each with a shared `all` root so a
+ * whole domain (or one of its children) can be invalidated/refetched together.
+ */
+export const QUERY_KEYS = {
   trips: {
     all: ["trips"] as const,
     list: (filter?: TripFilter) => ["trips", "list", filter ?? {}] as const,
@@ -42,4 +46,4 @@ export const queryKeys = {
     list: () => ["support", "list"] as const,
     detail: (conversationId: string) => ["support", "detail", conversationId] as const,
   },
-};
+} as const;

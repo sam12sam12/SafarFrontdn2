@@ -1,0 +1,80 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "expo-router";
+import { useEffect } from "react";
+import { type FieldErrors, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+import {
+  type EditDriverFormValues,
+  getEditDriverDefaults,
+  toUpdateDriverInput,
+  useEditDriverSchema,
+} from "@/Schemas/editDriverSchema";
+import { showToast } from "@/components/ui/Toast";
+import { DRIVER_ID } from "@/lib/driverSession";
+import { useDriverQuery, useUpdateDriverMutation } from "@/lib/queries/driversQueries";
+import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
+
+export function useDriverEditProfile() {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const driverQuery = useDriverQuery(DRIVER_ID);
+  const { data: driver, isLoading } = driverQuery;
+  const updateDriver = useUpdateDriverMutation();
+  const schema = useEditDriverSchema();
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<EditDriverFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: getEditDriverDefaults(driver),
+  });
+
+  // The query usually resolves after mount — seed the form with the real
+  // record once it lands.
+  useEffect(() => {
+    if (driver) reset(getEditDriverDefaults(driver));
+  }, [driver, reset]);
+
+  const onInvalid = (errors: FieldErrors<EditDriverFormValues>) => {
+    if (errors.name) {
+      showToast("error", t("owner.nameRequired"), t("owner.nameRequiredBody"));
+    } else if (errors.phone) {
+      showToast("error", t("owner.phoneRequired"), t("owner.phoneRequiredBody"));
+    } else if (errors.email) {
+      showToast("error", t("owner.email"), t("owner.emailInvalid"));
+    }
+  };
+
+  const onSubmit = async (values: EditDriverFormValues) => {
+    showLoading(t("editProfile.saving"));
+    try {
+      await updateDriver.mutateAsync({
+        ...toUpdateDriverInput(DRIVER_ID, values),
+        base: driver?.base ?? values.base,
+      });
+      dismissLoading();
+      showToast("success", t("driver.saved"), t("driver.savedSub"));
+      router.back();
+    } catch {
+      dismissLoading();
+      showToast("error", t("driver.saveFailed"), t("driver.saveFailedSub"));
+    }
+  };
+
+  return {
+    t,
+    router,
+    driver,
+    isLoading,
+    control,
+    isSubmitting,
+    isPending: updateDriver.isPending,
+    submit: handleSubmit(onSubmit, onInvalid),
+  };
+}
+
+export type DriverEditProfileScreen = ReturnType<typeof useDriverEditProfile>;

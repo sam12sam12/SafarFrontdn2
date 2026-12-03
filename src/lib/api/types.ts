@@ -185,6 +185,8 @@ export type SavedPassenger = {
 export type PassengerProfile = {
   name: string;
   initials: string;
+  /** Uploaded avatar URL, or null when the account has none. */
+  avatarUrl?: string | null;
   phone: string;
   email: string;
   trips: number;
@@ -199,7 +201,10 @@ export type SupportMessage = {
   id: string;
   sender: SupportSender;
   text: string;
-  /** ISO timestamp — formatted relative to the demo "now" at render time. */
+  /** A voice note the passenger or the desk recorded. */
+  audioUrl?: string | null;
+  audioDurationSeconds?: number | null;
+  /** ISO timestamp — formatted relative to the message time at render time. */
   at: string;
 };
 
@@ -210,8 +215,14 @@ export type SupportConversation = {
   messages: SupportMessage[];
   /** ISO timestamp of the latest message — drives list order and the time label. */
   updatedAt: string;
-  /** Still answered by the AI assistant, or escalated to a human agent. */
+  /** Still waiting on the desk, or a human has already replied. */
   handledBy: "assistant" | "agent";
+  /** Set on every row the owner's inbox loads. */
+  passengerId?: string;
+  passengerName?: string;
+  passengerAvatarUrl?: string | null;
+  /** Passenger messages the desk hasn't opened yet. */
+  unreadForOwner?: number;
 };
 
 export type NotificationRole = "passenger" | "driver" | "owner";

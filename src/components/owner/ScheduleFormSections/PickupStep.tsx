@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
 import type { City } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
-import { useDrivers } from "@/lib/queries/driversQueries";
+import { useDriversQuery } from "@/lib/queries/driversQueries";
 
 type Props = { control: Control<ScheduleTripFormValues> };
 
@@ -18,7 +18,7 @@ type Props = { control: Control<ScheduleTripFormValues> };
 export default function PickupStep({ control }: Props) {
   const { t, i18n } = useTranslation();
   const values = useWatch({ control });
-  const { data: drivers } = useDrivers();
+  const { data: drivers } = useDriversQuery();
 
   const cityName = (city: City) => t(`common.${city.toLowerCase()}`);
   const driverName = (drivers ?? []).find((driver) => driver.id === values.driverId)?.name;

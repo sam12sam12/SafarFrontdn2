@@ -45,7 +45,8 @@
     "clearAll": "Clear all",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
-    "stepOf": "Step {{current}} of {{total}}"
+    "stepOf": "Step {{current}} of {{total}}",
+    "back": "Back"
   },
   "tabs": {
     "home": "Home",
@@ -385,7 +386,7 @@
     "tabAsk": "Ask a question",
     "tabConversations": "My conversations",
     "chatTitle": "Support Chat",
-    "chatIntro": "Tell us how we can help. Our AI assistant replies first and connects you with our support team if needed.",
+    "chatIntro": "Tell us what went wrong. Your message goes straight to the operations desk, and their reply appears here.",
     "assistant": "AI assistant",
     "agent": "Support agent",
     "greeting": "Hello! Thank you for contacting Express Highway 🙂 How can we help you today?",
@@ -405,7 +406,27 @@
     "q1": "How do I change or cancel a trip?",
     "q2": "Where does the Kandahar convoy depart?",
     "q3": "What is the refund policy?",
-    "q4": "How do I report lost luggage?"
+    "q4": "How do I report lost luggage?",
+    "faqHint": "Answers appear instantly — anything you type is sent to the operations desk.",
+    "faqAnswers": {
+      "q1": "Open the booking and choose Change trip up to 6 hours before departure, or cancel and the fare returns to your original payment method.",
+      "q2": "Shared and VIP departures leave from the agency terminal in each city — the Kandahar terminal for Kabul-bound trips, the Kabul terminal for Kandahar-bound.",
+      "q3": "Cash refunds are paid at the agency within 3 days; HesabPay refunds go back to the source wallet immediately.",
+      "q4": "Report a lost bag within 24 hours with your ticket code and the desk will trace it with the driver."
+    },
+    "recordVoice": "Record a voice message",
+    "cancelRecording": "Cancel recording",
+    "voiceMessage": "Voice message",
+    "threadEmpty": "Ask a question below and the desk will reply here.",
+    "voiceUploadFailedTitle": "Voice message not sent",
+    "voiceUploadFailedBody": "The recording could not be uploaded. Please try again.",
+    "recordingTooShortTitle": "Recording too short",
+    "recordingTooShortBody": "Hold the mic a little longer, then send.",
+    "recordingFailedTitle": "Recording failed",
+    "recordingFailedBody": "The microphone could not start. Please try again.",
+    "micPermissionTitle": "Microphone permission needed",
+    "micPermissionBody": "Allow microphone access to send a voice message.",
+    "waitingDesk": "Waiting for the desk"
   },
   "about": {
     "title": "About Us",
@@ -821,7 +842,8 @@
       "bookings": "Bookings",
       "drivers": "Drivers",
       "stats": "Stats",
-      "profile": "Profile"
+      "profile": "Profile",
+      "chats": "Chats"
     },
     "editTripTitle": "Edit trip",
     "saveChanges": "Save changes",
@@ -930,7 +952,16 @@
     "noFreeSeats": "Every seat is taken — remove a passenger to open one.",
     "noPassengersYetBody": "Nobody is on this car yet. Add a walk-in from the counter, or wait for a request.",
     "passengerSeatsHint": "Tap more than one seat to give this passenger several seats.",
-    "currentSeat": "Current"
+    "currentSeat": "Current",
+    "chat": {
+      "title": "Support inbox",
+      "subtitle": "Messages from passengers",
+      "searchPlaceholder": "Search passengers or messages",
+      "empty": "No messages yet",
+      "emptyBody": "Passenger questions will appear here.",
+      "passenger": "Passenger",
+      "replyingAsDesk": "Replying as the operations desk"
+    }
   },
   "editProfile": {
     "title": "Edit Profile",
@@ -995,5 +1026,20 @@
     "footer": "This receipt is generated from your trip record.",
     "share": "Share receipt",
     "shareSub": "A copy goes to your saved contacts."
+  },
+  "auth": {
+    "welcomeLine1": "Kandahar ⇄ Kabul,",
+    "welcomeLine2": "signed in your way",
+    "subtitle": "Sign in with Google to book seats, track your trip and message the operations desk. Browsing departures stays open to everyone.",
+    "continueWithGoogle": "Continue with Google",
+    "signingIn": "Signing in…",
+    "termsNotice": "By continuing you agree to Express Highway's terms of service and privacy policy.",
+    "browseAsGuest": "Browse without an account",
+    "browseTrips": "Browse trips",
+    "signInRequiredTitle": "Sign in required",
+    "signInRequiredDescription": "Create your account with Google to continue.",
+    "signInFailed": "Sign-in failed",
+    "missingToken": "Google did not return an ID token.",
+    "signOut": "Sign out"
   }
 }

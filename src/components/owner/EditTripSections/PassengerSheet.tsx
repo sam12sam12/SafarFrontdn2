@@ -16,7 +16,7 @@ import { Ripple } from "@/components/ui/Ripple";
 import { Segmented } from "@/components/ui/Segmented";
 import { showToast } from "@/components/ui/Toast";
 import type { Booking, Seat } from "@/lib/api/types";
-import { useAddWalkIn, useUpdateBooking } from "@/lib/queries/bookingsQueries";
+import { useAddWalkInMutation, useUpdateBookingMutation } from "@/lib/queries/bookingsQueries";
 import { cn } from "@/utils/cn";
 
 const LUGGAGE_OPTIONS = ["", "1", "2", "3"];
@@ -51,8 +51,8 @@ export default function PassengerSheet({
 }: Props) {
   const { t } = useTranslation();
   const schema = usePassengerSchema();
-  const addWalkIn = useAddWalkIn();
-  const updateBooking = useUpdateBooking();
+  const addWalkIn = useAddWalkInMutation();
+  const updateBooking = useUpdateBookingMutation();
   const editing = Boolean(booking);
 
   const {

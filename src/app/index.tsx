@@ -1,33 +1,34 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, TextInput, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { AppButton } from "@/components/ui/AppButton";
-import { Badge } from "@/components/ui/Badge";
-import { Card } from "@/components/ui/Card";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { SplashFeatureList } from "@/components/screensSections/SplashSections/SplashFeatureList";
+import { SplashHero } from "@/components/screensSections/SplashSections/SplashHero";
+import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
+import { useAuth } from "@/hooks/useAuth";
 import { useSessionStore } from "@/Stores/useSessionStore";
+import { colors } from "@/utils/theme";
 
-const FEATURES: { icon: IconName; titleKey: string; bodyKey: string }[] = [
-  { icon: "schedule", titleKey: "onboarding.dailyTrips", bodyKey: "onboarding.dailyTripsSub" },
-  { icon: "ac-unit", titleKey: "onboarding.ac", bodyKey: "onboarding.acSub" },
-  { icon: "shield", titleKey: "onboarding.safeDoor", bodyKey: "onboarding.safeDoorSub" },
-];
-
-export default function OnboardingScreen() {
+/** First launch. There is no phone-number form: browsing is public, so the
+ * default action lands on the passenger home and trips, and the only sign-in
+ * is Google (the same gate bazar56 uses). */
+export default function SplashScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const setRole = useSessionStore((state) => state.setRole);
-  const [phone, setPhone] = useState("");
+  const { signIn, isSigningIn } = useAuth();
 
-  const enter = () => {
+  const browse = () => {
     setRole("passenger");
     router.replace("/passenger");
+  };
+
+  const handleGoogle = async () => {
+    if (await signIn()) browse();
   };
 
   return (
@@ -39,154 +40,53 @@ export default function OnboardingScreen() {
         style={{ position: "absolute", left: 0, right: 0, top: -100, height: 560 }}
       />
 
-      <View className="pt-8">
-        <View className="flex-row items-center gap-2">
-          <Icon name="route" size={15} color="#1D4ED8" />
-          <Text className="text-2xs font-bold tracking-[1.4px] uppercase text-secText">
-            {t("onboarding.eyebrow")}
-          </Text>
-        </View>
+      <SplashHero />
+      <SplashFeatureList />
 
-        <Text className="text-3xl font-bold text-text leading-9 mt-3">
-          {t("onboarding.title1")}
-          {"\n"}
-          <Text className="text-primary">{t("onboarding.title2")}</Text>{" "}
-          {t("onboarding.title3")}
-        </Text>
+      <View className="mt-8 gap-3">
+        <Ripple
+          onPress={browse}
+          accessibilityLabel={t("auth.browseAsGuest")}
+          className="flex-row items-center justify-center gap-2 h-12 rounded-base bg-primary"
+        >
+          <Text className="text-base-lg font-bold text-onPrimary">{t("auth.browseTrips")}</Text>
+          <Icon name="arrow-forward" size={18} color={colors.onPrimary} />
+        </Ripple>
 
-        <Text className="text-base-lg text-secText leading-6 mt-3">
-          {t("onboarding.intro")}
-        </Text>
-      </View>
-
-      <Card className="mt-5 rounded-xl p-3">
-        <View className="flex-row items-center justify-between mb-3">
-          <View className="flex-row items-center gap-2.5">
-            <View className="w-9 h-9 rounded-base bg-primarySoft items-center justify-center">
-              <Icon name="directions-car" size={19} color="#1D4ED8" />
-            </View>
-            <View>
-              <Text className="text-base font-bold text-text">Toyota Fielder X 2018</Text>
-              <Text className="text-xs text-secText mt-0.5">{t("home.fleetSpec")}</Text>
-            </View>
-          </View>
-          <Badge label={t("home.vettedDriver")} tone="blue" icon="verified-user" />
-        </View>
-
-        <View className="rounded-base overflow-hidden">
+        <Ripple
+          onPress={handleGoogle}
+          disabled={isSigningIn}
+          accessibilityLabel={t("auth.continueWithGoogle")}
+          accessibilityState={{ disabled: isSigningIn }}
+          className="flex-row items-center justify-center gap-3 h-12 rounded-base bg-card border border-border shadow-sm shadow-shadowColor"
+        >
           <Image
-            source={require("@/assets/images/car-hero.jpg")}
-            style={{ width: "100%", height: 168 }}
-            contentFit="cover"
+            source={require("@/assets/images/google.png")}
+            style={{ width: 20, height: 20 }}
+            contentFit="contain"
           />
-          <View className="absolute right-2.5 bottom-2.5 flex-row items-center gap-1.5 bg-card/95 rounded-full px-2.5 py-1.5">
-            <View className="w-1.5 h-1.5 rounded-full bg-primary" />
-            <Text className="text-sm font-semibold text-text">{t("home.liveTransit")}</Text>
-          </View>
-        </View>
-
-        <View className="flex-row items-start justify-between px-1.5 mt-3 mb-1">
-          <View>
-            <Text className="text-xs font-bold text-text">{t("home.transitWindow")}</Text>
-            <Text className="text-base-lg font-bold text-primary mt-1">
-              {t("home.transitTime")}
-            </Text>
-          </View>
-          <View>
-            <Text className="text-xs font-bold text-text">{t("home.passengerCap")}</Text>
-            <Text className="text-base-lg font-bold text-text mt-1">{t("home.maxSeats")}</Text>
-          </View>
-          <View>
-            <Text className="text-xs font-bold text-text">{t("home.startingRate")}</Text>
-            <Text className="text-base-lg font-bold text-text mt-1">AFN 1,200</Text>
-          </View>
-        </View>
-      </Card>
-
-      <View className="gap-2.5 mt-3">
-        {FEATURES.map((feature) => (
-          <Card
-            key={feature.titleKey}
-            flat
-            className="rounded-full flex-row items-center gap-3 py-2.5 pl-2.5 pr-3"
-          >
-            <View className="w-10 h-10 rounded-full bg-primarySoft items-center justify-center">
-              <Icon name={feature.icon} size={19} color="#1D4ED8" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-base-lg font-bold text-text">{t(feature.titleKey)}</Text>
-              <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
-                {t(feature.bodyKey)}
-              </Text>
-            </View>
-            <Icon name="chevron-right" size={18} color="#B6C2D2" />
-          </Card>
-        ))}
-      </View>
-
-      <Card className="mt-3">
-        <View className="flex-row items-center justify-between mb-2.5">
-          <Text className="text-base-lg font-bold text-text">{t("onboarding.quickBooking")}</Text>
-          <View className="flex-row items-center gap-1">
-            <Icon name="lock" size={12} color="#1D4ED8" />
-            <Text className="text-sm font-bold text-primary">{t("onboarding.smsCode")}</Text>
-          </View>
-        </View>
-
-        <View className="flex-row items-center gap-2 rounded-base bg-elevated border border-border px-4 py-1">
-          <Text className="text-base-lg">🇦🇫</Text>
-          <Text className="text-base-lg font-semibold text-text border-r border-border pr-2">
-            +93
+          <Text className="text-base-lg font-bold text-text">
+            {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
           </Text>
-          <TextInput
-            value={phone}
-            onChangeText={setPhone}
-            placeholder="70 123 4567"
-            placeholderTextColor="#A8B3C4"
-            keyboardType="phone-pad"
-            className="flex-1 text-base-lg text-text"
-          />
-          <Icon name="qr-code-2" size={20} color="#1D4ED8" />
-        </View>
-
-        <Text className="text-sm text-secText mt-2.5">{t("onboarding.supported")}</Text>
-      </Card>
-
-      <AppButton
-        label={t("onboarding.getStarted")}
-        icon="arrow-forward"
-        onPress={enter}
-        className="mt-4"
-      />
-
-      <View className="flex-row items-center justify-center gap-1.5 mt-3">
-        <Text className="text-base text-secText">{t("onboarding.haveAccount")}</Text>
-        <Ripple onPress={enter} accessibilityLabel={t("onboarding.signIn")}>
-          <Text className="text-base-lg font-bold text-primary">{t("onboarding.signIn")}</Text>
         </Ripple>
       </View>
 
-      <View className="flex-row items-center justify-between mt-5 px-4">
-        <View className="items-center gap-1">
-          <Icon name="wifi-tethering" size={17} color="#94A3B8" />
-          <Text className="text-xs font-semibold text-secText text-center">
-            {t("onboarding.checkpoints")}
-          </Text>
-        </View>
-        <View className="w-1 h-1 rounded-full bg-border" />
-        <View className="items-center gap-1">
-          <Icon name="luggage" size={17} color="#94A3B8" />
-          <Text className="text-xs font-semibold text-secText text-center">
-            {t("onboarding.bagsFree")}
-          </Text>
-        </View>
-        <View className="w-1 h-1 rounded-full bg-border" />
-        <View className="items-center gap-1">
-          <Icon name="support-agent" size={17} color="#94A3B8" />
-          <Text className="text-xs font-semibold text-secText text-center">
-            {t("onboarding.helpline")}
-          </Text>
-        </View>
+      <View className="flex-row items-center justify-between mt-8 px-4">
+        {(["checkpoints", "bagsFree", "helpline"] as const).map((key, index) => (
+          <View key={key} className="flex-row items-center gap-4">
+            {index > 0 ? <View className="w-1 h-1 rounded-full bg-border" /> : null}
+            <View className="items-center gap-1">
+              <Icon
+                name={key === "checkpoints" ? "wifi-tethering" : key === "bagsFree" ? "luggage" : "support-agent"}
+                size={17}
+                color="#94A3B8"
+              />
+              <Text className="text-xs font-semibold text-secText text-center">
+                {t(`onboarding.${key}`)}
+              </Text>
+            </View>
+          </View>
+        ))}
       </View>
     </Screen>
   );

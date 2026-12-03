@@ -1,250 +1,39 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { SearchTripCard } from "@/components/passenger/SearchTripCard";
-import { SeatsPicker } from "@/components/passenger/SeatsPicker";
+import { PassengerHomeBanner } from "@/components/screensSections/PassengerHomeSections/PassengerHomeBanner";
+import { PassengerHomeHeader } from "@/components/screensSections/PassengerHomeSections/PassengerHomeHeader";
+import { PassengerSearchFilters } from "@/components/screensSections/PassengerHomeSections/PassengerSearchFilters";
+import { PassengerSearchSheets } from "@/components/screensSections/PassengerHomeSections/PassengerSearchSheets";
+import { PassengerTripResults } from "@/components/screensSections/PassengerHomeSections/PassengerTripResults";
 import { HomeSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { Card } from "@/components/ui/Card";
-import { ClearFiltersChip } from "@/components/ui/ClearFiltersChip";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { FilterTriggerChip } from "@/components/ui/FilterTriggerChip";
 import { Icon } from "@/components/ui/Icon";
-import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Screen } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
-import { SelectMenuSheet, type SelectOption } from "@/components/ui/SelectMenuSheet";
-import {
-  WhenFilterSheet,
-  timeValueToMinutes,
-  type WhenValue,
-} from "@/components/ui/WhenFilterSheet";
-import type { ServiceType } from "@/lib/api/types";
-import { formatRelativeDay, isPastDay, isSameDay } from "@/lib/dates";
-import { to24Hour } from "@/lib/format";
-import { useDrivers } from "@/lib/queries/driversQueries";
-import { useUnreadCount } from "@/lib/queries/notificationsQueries";
-import { useTrips } from "@/lib/queries/tripsQueries";
+import { usePassengerSearch } from "@/hooks/usePassengerSearch";
 import { colors } from "@/utils/theme";
 
-type SortValue = "earliest" | "price";
-type ServiceFilter = ServiceType | "all";
-type RouteFilter = "all" | "to-kabul" | "to-kandahar";
-
-function tripDepartMinutes(time: string, period: string) {
-  const [h, m] = to24Hour(time, period).split(":").map(Number);
-  return h * 60 + m;
-}
-
 export default function PassengerHomeScreen() {
-  const router = useRouter();
-  const { t, i18n } = useTranslation();
-
-  const [route, setRoute] = useState<RouteFilter>("all");
-  const [service, setService] = useState<ServiceFilter>("all");
-  const [seats, setSeats] = useState(1);
-  const [when, setWhen] = useState<WhenValue>({ date: null, time: null });
-  const [sort, setSort] = useState<SortValue>("earliest");
-
-  const [routeSheet, setRouteSheet] = useState(false);
-  const [serviceSheet, setServiceSheet] = useState(false);
-  const [seatsSheet, setSeatsSheet] = useState(false);
-  const [whenSheet, setWhenSheet] = useState(false);
-  const [sortSheet, setSortSheet] = useState(false);
-
-  const tripsQuery = useTrips();
-  const driversQuery = useDrivers();
-  const { data: trips, isLoading, isRefetching, refetch } = tripsQuery;
-  const { data: drivers } = driversQuery;
-  const { count: unread } = useUnreadCount("passenger");
-
-  const ROUTE_OPTIONS: SelectOption<RouteFilter>[] = [
-    { value: "all", label: t("home.allDirections"), icon: "swap-horiz" },
-    { value: "to-kabul", label: `${t("common.kandahar")} → ${t("common.kabul")}`, icon: "arrow-forward" },
-    { value: "to-kandahar", label: `${t("common.kabul")} → ${t("common.kandahar")}`, icon: "arrow-forward" },
-  ];
-
-  const SERVICE_OPTIONS: SelectOption<ServiceFilter>[] = [
-    { value: "all", label: t("home.allServices"), icon: "filter-list" },
-    { value: "shared", label: t("home.shared"), icon: "groups" },
-    { value: "vip", label: "VIP", icon: "star" },
-  ];
-
-  const SORT_OPTIONS: SelectOption<SortValue>[] = [
-    { value: "earliest", label: t("search.earliest"), icon: "bolt" },
-    { value: "price", label: t("search.lowestPrice"), icon: "payments" },
-  ];
-
-  const results = useMemo(() => {
-    const afterMinutes = timeValueToMinutes(when.time);
-    const items = (trips ?? []).filter((trip) => {
-      if (trip.status === "draft" || trip.status === "needs-driver" || trip.status === "completed")
-        return false;
-      if (isPastDay(trip.date)) return false; // only now / future, never past
-      if (route === "to-kabul" && !(trip.from === "Kandahar" && trip.to === "Kabul")) return false;
-      if (route === "to-kandahar" && !(trip.from === "Kabul" && trip.to === "Kandahar")) return false;
-      if (service !== "all" && trip.service !== service) return false;
-      if (Math.max(trip.seatsTotal - trip.seatsBooked, 0) < seats) return false;
-      if (when.date && !isSameDay(trip.date, when.date)) return false;
-      if (afterMinutes !== null && tripDepartMinutes(trip.departTime, trip.departPeriod) < afterMinutes)
-        return false;
-      return true;
-    });
-    const liveRank = (status: string) =>
-      status === "on-road" ? 0 : status === "boarding" ? 1 : 2;
-    return [...items].sort((a, b) =>
-      sort === "price"
-        ? a.price - b.price
-        : liveRank(a.status) - liveRank(b.status) ||
-          a.date.localeCompare(b.date) ||
-          a.departTime.localeCompare(b.departTime) ||
-          a.code.localeCompare(b.code),
-    );
-  }, [trips, sort, route, service, seats, when]);
-
-  const anyFilterActive =
-    route !== "all" ||
-    service !== "all" ||
-    seats > 1 ||
-    when.date !== null ||
-    when.time !== null ||
-    sort !== "earliest";
-
-  const clearAllFilters = () => {
-    setRoute("all");
-    setService("all");
-    setSeats(1);
-    setWhen({ date: null, time: null });
-    setSort("earliest");
-  };
-
-  const openSeats = (tripId: string) => {
-    router.push({
-      pathname: "/passenger/seats/[id]",
-      params: { id: tripId, seats: String(seats) },
-    });
-  };
-
-  const routeLabel =
-    route === "all"
-      ? t("home.routeTitle")
-      : route === "to-kabul"
-        ? `${t("common.kandahar")} → ${t("common.kabul")}`
-        : `${t("common.kabul")} → ${t("common.kandahar")}`;
-  const serviceLabel =
-    service === "all" ? t("home.serviceTitle") : service === "vip" ? "VIP" : t("home.shared");
-  const sortLabel = sort === "price" ? t("search.lowestPrice") : t("search.earliest");
-  const whenActive = when.date !== null || when.time !== null;
-  const timeText = when.time ? `${when.time.time} ${when.time.period}` : null;
-  const whenLabel = !whenActive
-    ? t("home.whenTitle")
-    : when.date && timeText
-      ? `${formatRelativeDay(when.date, i18n.language)} · ${timeText}`
-      : when.date
-        ? formatRelativeDay(when.date, i18n.language)
-        : t("home.afterTime", { time: timeText });
+  const { t } = useTranslation();
+  const search = usePassengerSearch();
 
   return (
     <Screen
-      refreshing={isRefetching || driversQuery.isRefetching}
-      onRefresh={() => {
-        refetch();
-        driversQuery.refetch();
-      }}
+      refreshing={search.refreshing}
+      onRefresh={search.refresh}
       contentClassName="pb-8"
+      header={<PassengerHomeHeader />}
     >
-      {/* Brand bar */}
-      <View className="bg-card border-b border-border px-4 pb-3 flex-row items-center justify-between" style={{ paddingTop: 6 }}>
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
-            <Icon name="route" size={20} color="#FFFFFF" />
-          </View>
-          <Text className="text-lg font-bold text-text">Express Highway</Text>
-        </View>
-        <HeaderIcon
-          icon="notifications-none"
-          accessibilityLabel={t("notifications.title")}
-          badge={unread > 0}
-          onPress={() => router.push("/passenger/notifications")}
-        />
-      </View>
-
-      {isLoading && !trips ? (
+      {search.tripsQuery.isLoading && !search.tripsQuery.data ? (
         <HomeSkeleton />
       ) : (
         <View className="px-4">
-          {/* Banner */}
-          <View className="mt-3 overflow-hidden bg-text" style={{ borderRadius: 18, height: 200 }}>
-            <Image
-              source={require("@/assets/images/car-hero.png")}
-              style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
-              contentFit="cover"
-            />
-            <LinearGradient
-              colors={[colors.text, "transparent"]}
-              start={{ x: 0.15, y: 1 }}
-              end={{ x: 0.75, y: 0.2 }}
-              className="flex-1 justify-end p-4"
-            >
-              <View className="flex-row items-center gap-1.5 self-start rounded-full bg-card/15 border border-card/25 px-2.5 py-1">
-                <Icon name="directions-car" size={11} color={colors.onPrimary} />
-                <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-onPrimary">
-                  {t("common.directExpress")}
-                </Text>
-              </View>
-              <Text className="text-2xl font-bold text-onPrimary leading-7 mt-2">
-                {t("home.bannerTitle")}
-              </Text>
-              <Text className="text-sm text-onPrimary/80 mt-1" numberOfLines={1}>
-                {t("home.fleetSubtitle")}
-              </Text>
-            </LinearGradient>
-          </View>
+          <PassengerHomeBanner />
 
           <Section title={t("common.allTrips")}>
-            {/* Filters — sit under the section title, right above the results */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-2 pr-4 items-center"
-            >
-              {anyFilterActive ? <ClearFiltersChip onPress={clearAllFilters} /> : null}
-              <FilterTriggerChip label={routeLabel} active={route !== "all"} onPress={() => setRouteSheet(true)} />
-              <FilterTriggerChip label={serviceLabel} active={service !== "all"} onPress={() => setServiceSheet(true)} />
-              <FilterTriggerChip
-                label={`${seats} ${seats === 1 ? t("common.seat") : t("common.seats")}`}
-                active={seats > 1}
-                onPress={() => setSeatsSheet(true)}
-              />
-              <FilterTriggerChip label={whenLabel} active={whenActive} onPress={() => setWhenSheet(true)} />
-              <FilterTriggerChip label={sortLabel} active={sort !== "earliest"} onPress={() => setSortSheet(true)} />
-            </ScrollView>
-
-            {results.length === 0 ? (
-              <Card className="py-2">
-                <EmptyState
-                  icon="search-off"
-                  title={t("search.emptyTitle")}
-                  description={t("search.emptyMessage")}
-                />
-              </Card>
-            ) : (
-              results.map((trip) => (
-                <SearchTripCard
-                  key={trip.id}
-                  trip={trip}
-                  driver={drivers?.find((driver) => driver.id === trip.driverId)}
-                  seatsAvailable={Math.max(trip.seatsTotal - trip.seatsBooked, 0)}
-                  onOpen={() =>
-                    router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })
-                  }
-                  onSelect={() => openSeats(trip.id)}
-                />
-              ))
-            )}
+            <PassengerSearchFilters search={search} />
+            <PassengerTripResults search={search} />
           </Section>
 
           <Card flat className="mt-3 rounded-lg bg-disable border-transparent flex-row items-center gap-3 p-3.5">
@@ -261,45 +50,7 @@ export default function PassengerHomeScreen() {
         </View>
       )}
 
-      <SelectMenuSheet
-        visible={routeSheet}
-        onClose={() => setRouteSheet(false)}
-        title={t("home.routeTitle")}
-        options={ROUTE_OPTIONS}
-        value={route}
-        onSelect={setRoute}
-        clearTo="all"
-      />
-      <SelectMenuSheet
-        visible={serviceSheet}
-        onClose={() => setServiceSheet(false)}
-        title={t("home.serviceTitle")}
-        options={SERVICE_OPTIONS}
-        value={service}
-        onSelect={setService}
-        clearTo="all"
-      />
-      <SeatsPicker
-        visible={seatsSheet}
-        onClose={() => setSeatsSheet(false)}
-        value={seats}
-        onChange={setSeats}
-      />
-      <WhenFilterSheet
-        visible={whenSheet}
-        onClose={() => setWhenSheet(false)}
-        value={when}
-        onApply={setWhen}
-      />
-      <SelectMenuSheet
-        visible={sortSheet}
-        onClose={() => setSortSheet(false)}
-        title={t("home.sortTitle")}
-        options={SORT_OPTIONS}
-        value={sort}
-        onSelect={setSort}
-        clearTo="earliest"
-      />
+      <PassengerSearchSheets search={search} />
     </Screen>
   );
 }

@@ -1,67 +1,63 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { deleteData, getData, patchData, postData } from "@/lib/api/client";
-import type {
-  PaymentMethod,
-  SavedPassenger,
-  SavedPassengerRelation,
-} from "@/lib/api/types";
-import { queryKeys } from "./queryKeys";
+import {
+  addSavedPassenger,
+  getDefaultPaymentMethod,
+  getSavedPassengers,
+  removeSavedPassenger,
+  setDefaultPaymentMethod,
+  type AddSavedPassengerInput,
+} from "../api/passengersApi";
+import type { PaymentMethod } from "../api/types";
+import { QUERY_KEYS } from "./queryKeys";
 
-export function useSavedPassengers() {
+export type { AddSavedPassengerInput };
+
+export function useSavedPassengersQuery() {
   return useQuery({
-    queryKey: queryKeys.savedPassengers,
-    queryFn: () => getData<SavedPassenger[]>("/saved-passengers"),
+    queryKey: QUERY_KEYS.savedPassengers,
+    queryFn: getSavedPassengers,
   });
 }
 
-type AddSavedPassengerInput = {
-  name: string;
-  phone: string;
-  relation: SavedPassengerRelation;
-};
-
-export function useAddSavedPassenger() {
+export function useAddSavedPassengerMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: AddSavedPassengerInput) =>
-      postData<SavedPassenger>("/saved-passengers", input),
+    mutationFn: (input: AddSavedPassengerInput) => addSavedPassenger(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.savedPassengers });
-      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.savedPassengers });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profile });
     },
   });
 }
 
-export function useRemoveSavedPassenger() {
+export function useRemoveSavedPassengerMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (passengerId: string) =>
-      deleteData<{ id: string }>(`/saved-passengers/${passengerId}`),
+    mutationFn: (passengerId: string) => removeSavedPassenger(passengerId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.savedPassengers });
-      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.savedPassengers });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profile });
     },
   });
 }
 
-export function useDefaultPaymentMethod() {
+export function useDefaultPaymentMethodQuery() {
   return useQuery({
-    queryKey: queryKeys.defaultPayment,
-    queryFn: () => getData<PaymentMethod>("/preferences"),
+    queryKey: QUERY_KEYS.defaultPayment,
+    queryFn: getDefaultPaymentMethod,
   });
 }
 
-export function useSetDefaultPaymentMethod() {
+export function useSetDefaultPaymentMethodMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (method: PaymentMethod) =>
-      patchData<PaymentMethod>("/preferences", { defaultPaymentMethod: method }),
+    mutationFn: (method: PaymentMethod) => setDefaultPaymentMethod(method),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.defaultPayment });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.defaultPayment });
     },
   });
 }

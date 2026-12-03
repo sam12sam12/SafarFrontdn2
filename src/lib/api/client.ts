@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import Constants from "expo-constants";
 
+import { getBearerToken } from "@/lib/auth/getBearerToken";
 import { useSessionStore } from "@/Stores/useSessionStore";
 
 /** Where the API lives. `EXPO_PUBLIC_API_URL` wins (a real device on another
@@ -37,10 +38,13 @@ function activeRole() {
   return useSessionStore.getState().role;
 }
 
-api.interceptors.request.use((config) => {
-  // The three portals switch without a sign-in screen, so the app tells the API
-  // which one is open. The backend maps the role to its seeded account; a build
-  // with real sign-in sends `Authorization: Bearer <session>` here instead.
+api.interceptors.request.use(async (config) => {
+  // A real Google session always wins: the backend prefers it over the demo
+  // header. The header stays for the owner/driver portals, which are still
+  // entered with the seeded accounts rather than a sign-in.
+  const token = await getBearerToken();
+  if (token) config.headers.set("Authorization", `Bearer ${token}`);
+
   config.headers.set("x-safar-role", activeRole());
   return config;
 });

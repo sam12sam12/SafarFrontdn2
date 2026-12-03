@@ -1,3 +1,4 @@
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -16,6 +17,15 @@ import { useThemeStore } from "@/Stores/useThemeStore";
 
 import "../global.css";
 import "../utils/i18n";
+
+// Google is the only identity provider (see useAuth). Configure once for the
+// app's lifetime; the web build goes through the OAuth redirect instead and
+// never calls this SDK.
+if (Platform.OS !== "web") {
+  GoogleSignin.configure({
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID,
+  });
+}
 
 export default function RootLayout() {
   return (

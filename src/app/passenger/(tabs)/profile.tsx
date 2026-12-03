@@ -1,264 +1,47 @@
-import { useRouter } from "expo-router";
-import { type ReactNode, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
+import { ProfileFooter } from "@/components/screensSections/PassengerProfileSections/ProfileFooter";
+import { ProfileIdentityCard } from "@/components/screensSections/PassengerProfileSections/ProfileIdentityCard";
+import {
+  ProfileGeneralCard,
+  ProfileInfoCard,
+  ProfilePortalCard,
+} from "@/components/screensSections/PassengerProfileSections/ProfileSettingsCards";
 import { LanguagePicker } from "@/components/share/LanguagePicker";
 import { ThemePicker } from "@/components/share/ThemePicker";
 import { ProfileSkeleton } from "@/components/skeletons/PassengerSkeletons";
-import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { Avatar } from "@/components/ui/Avatar";
-import { Card } from "@/components/ui/Card";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
-import { Section } from "@/components/ui/Section";
-import { showToast } from "@/components/ui/Toast";
-import {
-  useDefaultPaymentMethod,
-  useSavedPassengers,
-} from "@/lib/queries/passengersQueries";
-import { useProfile } from "@/lib/queries/statsQueries";
-import { useLanguageStore } from "@/Stores/useLanguageStore";
-import { useSessionStore } from "@/Stores/useSessionStore";
-import { useThemeStore } from "@/Stores/useThemeStore";
-import { cn } from "@/utils/cn";
+import { usePassengerProfile } from "@/hooks/usePassengerProfile";
 
 export default function PassengerProfileScreen() {
-  const router = useRouter();
-  const { t } = useTranslation();
-  const profileQuery = useProfile();
-  const { data: profile, isLoading } = profileQuery;
-  const passengersQuery = useSavedPassengers();
-  const { data: defaultPayment } = useDefaultPaymentMethod();
-  const setRole = useSessionStore((state) => state.setRole);
-
-  const theme = useThemeStore((state) => state.theme);
-  const language = useLanguageStore((state) => state.language);
-  const [themePicker, setThemePicker] = useState(false);
-  const [languagePicker, setLanguagePicker] = useState(false);
-
-  const themeLabel = theme === "light" ? t("profile.themeLight") : t("profile.themeDark");
-  const languageLabel =
-    language === "en" ? "English" : language === "ps" ? "پښتو" : "دری";
+  const screen = usePassengerProfile();
 
   return (
     <Screen
       contentClassName="pb-8"
-      refreshing={profileQuery.isRefetching}
-      onRefresh={profileQuery.refetch}
+      refreshing={screen.profileQuery.isRefetching}
+      onRefresh={screen.profileQuery.refetch}
     >
-      <AppHeader title={t("profile.title")} showBack={false} />
+      <AppHeader title={screen.t("profile.title")} showBack={false} />
 
-      {isLoading ? (
+      {screen.isLoading ? (
         <ProfileSkeleton />
       ) : (
         <View className="px-4">
-          <Card className="flex-row items-center gap-3 p-3">
-            <Avatar
-              initials={profile?.initials ?? "AP"}
-              photo={require("@/assets/images/passenger.jpg")}
-              size="lg"
-              verified
-            />
-            <View className="flex-1">
-              <Text className="text-lg font-bold text-text">{profile?.name}</Text>
-              <Text className="text-base text-secText mt-0.5">{profile?.phone}</Text>
-            </View>
-            <Ripple
-              onPress={() => router.push("/passenger/profile-edit")}
-              accessibilityLabel={t("profile.edit")}
-              className="w-8 h-8 rounded-full bg-disable items-center justify-center"
-            >
-              <Icon name="edit" size={17} color="#64748B" />
-            </Ripple>
-          </Card>
-
-          <SectionLabel label={t("profile.general")} />
-          <Card className="py-0 px-4">
-            <SettingsRow
-              icon="contrast"
-              tone="blue"
-              title={t("profile.appearance")}
-              subtitle={t("profile.appearanceSub")}
-              value={themeLabel}
-              onPress={() => setThemePicker(true)}
-            />
-            <Divider />
-            <SettingsRow
-              icon="translate"
-              tone="blue"
-              title={t("profile.language")}
-              subtitle={t("profile.languageSub")}
-              value={languageLabel}
-              onPress={() => setLanguagePicker(true)}
-            />
-            <Divider />
-            <SettingsRow
-              icon="group"
-              tone="blue"
-              title={t("savedPassengers.title")}
-              subtitle={t("savedPassengers.subtitle")}
-              value={String(passengersQuery.data?.length ?? profile?.savedPassengers ?? 0)}
-              onPress={() => router.push("/passenger/passengers")}
-            />
-            <Divider />
-            <SettingsRow
-              icon="credit-card"
-              tone="slate"
-              title={t("paymentMethods.title")}
-              subtitle={t("paymentMethods.note")}
-              value={
-                defaultPayment === "cash"
-                  ? t("paymentMethods.cash")
-                  : t("paymentMethods.hesabpay")
-              }
-              onPress={() => router.push("/passenger/payment-methods")}
-            />
-          </Card>
-
-          <SectionLabel label={t("profile.info")} />
-          <Card className="py-0 px-4">
-            <SettingsRow
-              icon="directions-car"
-              tone="slate"
-              title={t("profile.aboutFleet")}
-              subtitle={t("profile.aboutFleetSub")}
-              onPress={() => router.push("/passenger/about")}
-            />
-            <Divider />
-            <SettingsRow
-              icon="share"
-              tone="amber"
-              title={t("profile.shareFriends")}
-              subtitle={t("profile.shareFriendsSub")}
-              onPress={() =>
-                showToast("success", t("profile.shareFriends"), "Invite link copied.")
-              }
-            />
-          </Card>
-
-          <SectionLabel label={t("profile.portal")} />
-          <Card className="py-0 px-4">
-            <SettingsRow
-              icon="swap-horiz"
-              tone="blue"
-              title={t("profile.driverPortal")}
-              subtitle={t("profile.driverPortalSub")}
-              onPress={() => {
-                setRole("driver");
-                router.replace("/driver");
-              }}
-            />
-            <Divider />
-            <SettingsRow
-              icon="storefront"
-              tone="slate"
-              title={t("profile.agencyPortal")}
-              subtitle={t("profile.agencyPortalSub")}
-              onPress={() => {
-                setRole("owner");
-                router.replace("/owner");
-              }}
-            />
-          </Card>
-
-          <AppButton
-            label={t("profile.logout")}
-            variant="danger"
-            icon="logout"
-            iconPosition="left"
-            className="mt-5"
-            onPress={() => {
-              showToast("success", t("profile.logoutDone"), t("profile.logoutDoneSub"));
-              setRole("passenger");
-              router.replace("/");
-            }}
-          />
-
-          <View className="items-center mt-4 gap-1">
-            <Text className="text-sm text-muted">{t("profile.delete")}</Text>
-            <View className="flex-row items-center gap-1.5">
-              <Icon name="route" size={11} color="#94A3B8" />
-              <Text className="text-2xs text-muted">{t("profile.version")}</Text>
-            </View>
-          </View>
+          <ProfileIdentityCard screen={screen} />
+          <ProfileGeneralCard screen={screen} />
+          <ProfileInfoCard screen={screen} />
+          <ProfilePortalCard screen={screen} />
+          <ProfileFooter screen={screen} />
         </View>
       )}
 
-      <ThemePicker visible={themePicker} onClose={() => setThemePicker(false)} />
-      <LanguagePicker visible={languagePicker} onClose={() => setLanguagePicker(false)} />
+      <ThemePicker visible={screen.themePicker} onClose={() => screen.setThemePicker(false)} />
+      <LanguagePicker
+        visible={screen.languagePicker}
+        onClose={() => screen.setLanguagePicker(false)}
+      />
     </Screen>
-  );
-}
-
-type Tone = "blue" | "red" | "amber" | "slate";
-
-const TONE: Record<Tone, { bg: string; color: string }> = {
-  blue: { bg: "bg-primarySoft", color: "#1D4ED8" },
-  red: { bg: "bg-errorSoft", color: "#EF4444" },
-  amber: { bg: "bg-warningSoft", color: "#F59E0B" },
-  slate: { bg: "bg-disable", color: "#64748B" },
-};
-
-function SectionLabel({ label }: { label: string }) {
-  return <Section title={label} className="mt-5 mb-2 px-1" />;
-}
-
-function Divider() {
-  return <View className="h-[1px] bg-secBorder ms-12" />;
-}
-
-function SettingsRow({
-  icon,
-  tone,
-  title,
-  subtitle,
-  value,
-  valueTone,
-  right,
-  onPress,
-}: {
-  icon: IconName;
-  tone: Tone;
-  title: string;
-  subtitle: string;
-  value?: string;
-  valueTone?: "default" | "success";
-  right?: ReactNode;
-  onPress?: () => void;
-}) {
-  return (
-    <Ripple
-      onPress={onPress}
-      accessibilityLabel={title}
-      className="flex-row items-center gap-3 py-2.5"
-    >
-      <View className={cn("w-9 h-9 rounded-full items-center justify-center", TONE[tone].bg)}>
-        <Icon name={icon} size={18} color={TONE[tone].color} />
-      </View>
-      <View className="flex-1">
-        <Text className="text-base-lg font-semibold text-text">{title}</Text>
-        <Text className="text-xs text-secText mt-0.5" numberOfLines={1}>
-          {subtitle}
-        </Text>
-      </View>
-      {right ?? (
-        <View className="flex-row items-center gap-1">
-          {value ? (
-            <Text
-              className={cn(
-                "text-base font-semibold",
-                valueTone === "success" ? "text-success" : "text-secText",
-              )}
-            >
-              {value}
-            </Text>
-          ) : null}
-          <Icon name="chevron-right" size={18} color="#94A3B8" />
-        </View>
-      )}
-    </Ripple>
   );
 }

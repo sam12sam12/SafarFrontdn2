@@ -1,46 +1,46 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getData, patchData } from "@/lib/api/client";
-import type { DriverStats, OwnerStats, PassengerProfile } from "@/lib/api/types";
-import { queryKeys } from "./queryKeys";
+import {
+  getDriverStats,
+  getOwnerStats,
+  getProfile,
+  updateProfile,
+  type StatsRange,
+  type UpdateProfileInput,
+} from "../api/statsApi";
+import { QUERY_KEYS } from "./queryKeys";
 
-export type StatsRange = "week" | "month" | "year";
+export type { StatsRange, UpdateProfileInput };
 
-/** Both dashboards are real aggregates over the database: revenue, seats sold,
- * fill rate, directions and the weekly series come from grouped SQL, not from
- * scaling an authored table. */
-export function useOwnerStats(range: StatsRange = "month") {
+export function useOwnerStatsQuery(range: StatsRange = "month") {
   return useQuery({
-    queryKey: queryKeys.stats.owner(range),
-    queryFn: () => getData<OwnerStats>("/stats/owner", { range }),
+    queryKey: QUERY_KEYS.stats.owner(range),
+    queryFn: () => getOwnerStats(range),
   });
 }
 
-export function useDriverStats(range: StatsRange = "month") {
+export function useDriverStatsQuery(range: StatsRange = "month") {
   return useQuery({
-    queryKey: queryKeys.stats.driver(range),
-    queryFn: () => getData<DriverStats>("/stats/driver", { range }),
+    queryKey: QUERY_KEYS.stats.driver(range),
+    queryFn: () => getDriverStats(range),
   });
 }
 
-export function useProfile() {
+export function useProfileQuery() {
   return useQuery({
-    queryKey: queryKeys.profile,
-    queryFn: () => getData<PassengerProfile>("/users/me"),
+    queryKey: QUERY_KEYS.profile,
+    queryFn: getProfile,
   });
 }
 
-export type UpdateProfileInput = { name: string; phone: string; email: string };
-
-export function useUpdateProfile() {
+export function useUpdateProfileMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UpdateProfileInput) =>
-      patchData<PassengerProfile>("/users/me", input),
+    mutationFn: (input: UpdateProfileInput) => updateProfile(input),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
-      queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.profile });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.bookings.all });
     },
   });
 }

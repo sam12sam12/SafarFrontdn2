@@ -1,55 +1,84 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getData, postData } from "@/lib/api/client";
-import type { SupportConversation } from "@/lib/api/types";
-import { queryKeys } from "./queryKeys";
+import {
+  getSupportConversation,
+  getSupportConversations,
+  markSupportConversationRead,
+  sendSupportMessage,
+  startSupportConversation,
+  type SupportMessageInput,
+} from "../api/supportApi";
+import type { SupportConversation } from "../api/types";
+import { QUERY_KEYS } from "./queryKeys";
+
+export type { SupportMessageInput };
 
 function sorted(threads: SupportConversation[]) {
   return [...threads].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-/** All of the signed-in passenger's support threads, newest first. */
-export function useSupportConversations() {
+/** Support threads. The passenger gets their own; the owner (the desk) gets
+ * every thread, newest activity first. Polled because the desk replies from a
+ * different device with no socket in this app — 5s feels live and is cheap
+ * against a local API. */
+export function useSupportConversationsQuery() {
   return useQuery({
-    queryKey: queryKeys.support.list(),
-    queryFn: async () => sorted(await getData<SupportConversation[]>("/support")),
+    queryKey: QUERY_KEYS.support.list(),
+    queryFn: async () => sorted(await getSupportConversations()),
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
   });
 }
 
 /** A single thread with its full message history. */
-export function useSupportConversation(conversationId?: string) {
+export function useSupportConversationQuery(conversationId?: string) {
   return useQuery({
-    queryKey: queryKeys.support.detail(conversationId ?? "new"),
-    queryFn: () =>
-      getData<SupportConversation>(`/support/${conversationId}`),
+    queryKey: QUERY_KEYS.support.detail(conversationId ?? "new"),
+    queryFn: () => getSupportConversation(conversationId as string),
     enabled: Boolean(conversationId),
+    refetchInterval: conversationId ? 5_000 : false,
+    refetchOnWindowFocus: true,
   });
 }
 
-/** Opens a new thread from the user's first question. Resolves to the created
- * thread so the screen can switch to it and keep the composer flowing. */
-export function useStartSupportConversation() {
+/** Opens a new thread from the passenger's first question. Resolves to the
+ * created thread so the screen can switch to it and keep the composer flowing. */
+export function useStartSupportConversationMutation() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (topic: string) =>
-      postData<SupportConversation>("/support", { topic }),
+    mutationFn: (topic: string) => startSupportConversation(topic),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.support.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.support.all });
     },
   });
 }
 
-/** Sends a follow-up message in an existing thread. */
-export function useSendSupportMessage(conversationId: string) {
+/** Sends a follow-up — text, a voice note, or both. The backend decides the
+ * sender from the account: a passenger writes as the passenger, the owner
+ * writes as the desk. */
+export function useSendSupportMessageMutation(conversationId: string) {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (text: string) =>
-      postData<SupportConversation>(`/support/${conversationId}/messages`, {
-        text,
-      }),
+    mutationFn: (input: SupportMessageInput) => sendSupportMessage(conversationId, input),
+    onSuccess: (conversation) => {
+      if (conversation) {
+        queryClient.setQueryData(QUERY_KEYS.support.detail(conversationId), conversation);
+      }
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.support.list() });
+    },
+  });
+}
+
+/** Clears the desk's unread badge for a thread. */
+export function useMarkSupportReadMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (conversationId: string) => markSupportConversationRead(conversationId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.support.detail(conversationId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.support.list() });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.support.all });
     },
   });
 }

@@ -1,61 +1,19 @@
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { OwnerDriversList } from "@/components/screensSections/OwnerDriversSections/OwnerDriversList";
+import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
-import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
-import { DriverRow } from "@/components/owner/DriverRow";
-import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
-import { useDrivers } from "@/lib/queries/driversQueries";
+import { useOwnerDriversBoard } from "@/hooks/useOwnerDriversBoard";
 
 export default function OwnerDriversScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
-  const [filter, setFilter] = useState("all");
-  const [search, setSearch] = useState("");
-
-  const driversQuery = useDrivers();
-  const { data: drivers } = driversQuery;
-
-  const counts = useMemo(() => {
-    const all = drivers ?? [];
-    return {
-      all: all.length,
-      onRoad: all.filter((driver) => driver.status === "on-road").length,
-      tripToday: all.filter((driver) => driver.status === "trip-today").length,
-      free: all.filter((driver) => driver.status === "free").length,
-      rest: all.filter((driver) => driver.status === "rest").length,
-      cars: new Set(all.map((driver) => driver.plate).filter((plate) => plate !== "—")).size,
-    };
-  }, [drivers]);
-
-  const FILTERS = [
-    { label: `${t("owner.filterAll")} · ${counts.all}`, value: "all" },
-    { label: `${t("owner.countOnRoad")} · ${counts.onRoad}`, value: "on-road" },
-    { label: `${t("owner.countTripToday")} · ${counts.tripToday}`, value: "trip-today" },
-    { label: `${t("owner.countFree")} · ${counts.free}`, value: "free" },
-    { label: `${t("owner.countRest")} · ${counts.rest}`, value: "rest" },
-  ];
-
-  const visible = useMemo(
-    () =>
-      (drivers ?? []).filter((driver) => {
-        if (filter !== "all" && driver.status !== filter) return false;
-        if (!search.trim()) return true;
-        const needle = search.trim().toLowerCase();
-        return (
-          driver.name.toLowerCase().includes(needle) ||
-          driver.plate.toLowerCase().includes(needle)
-        );
-      }),
-    [drivers, filter, search],
-  );
+  const board = useOwnerDriversBoard();
+  const { t } = board;
 
   const header = (
     <AppHeader
@@ -65,7 +23,7 @@ export default function OwnerDriversScreen() {
     />
   );
 
-  if (driversQuery.isLoading) {
+  if (board.driversQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8" header={header}>
         <OwnerDriversSkeleton />
@@ -78,8 +36,8 @@ export default function OwnerDriversScreen() {
       contentClassName="pb-8"
       header={header}
       floatingFooter
-      refreshing={driversQuery.isRefetching}
-      onRefresh={() => driversQuery.refetch()}
+      refreshing={board.driversQuery.isRefetching}
+      onRefresh={() => board.driversQuery.refetch()}
       footer={
         <View className="items-end px-4 py-3">
           <AppButton
@@ -96,52 +54,20 @@ export default function OwnerDriversScreen() {
         <Field
           className="mt-3"
           placeholder={t("owner.searchDriver")}
-          value={search}
-          onChangeText={setSearch}
+          value={board.search}
+          onChangeText={board.setSearch}
           icon="search"
         />
 
         <View className="mt-3">
-          <FilterChips options={FILTERS} value={filter} onChange={setFilter} />
+          <FilterChips
+            options={board.filters}
+            value={board.filter}
+            onChange={board.setFilter}
+          />
         </View>
 
-        <LazyMountView className="gap-3 mt-3 pb-2">
-          {visible.length === 0 ? (
-            <EmptyState
-              icon="person-search"
-              title={
-                (drivers ?? []).length === 0
-                  ? t("owner.noDriversTitle")
-                  : t("owner.noDriversFound")
-              }
-              description={
-                (drivers ?? []).length === 0
-                  ? t("owner.noDriversBody")
-                  : t("owner.noDriversFoundBody")
-              }
-              actionLabel={filter !== "all" || search ? t("common.clearAll") : undefined}
-              onAction={
-                filter !== "all" || search
-                  ? () => {
-                      setFilter("all");
-                      setSearch("");
-                    }
-                  : undefined
-              }
-              position="top"
-            />
-          ) : null}
-
-          {visible.map((driver) => (
-            <DriverRow
-              key={driver.id}
-              driver={driver}
-              onPress={() =>
-                router.push({ pathname: "/owner/driver/[id]", params: { id: driver.id } })
-              }
-            />
-          ))}
-        </LazyMountView>
+        <OwnerDriversList board={board} />
       </View>
     </Screen>
   );

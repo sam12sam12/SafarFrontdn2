@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
@@ -10,19 +11,32 @@ import { colors } from "@/utils/theme";
 
 type Props = {
   conversation: SupportConversation;
-  onPress: () => void;
+  onPress?: () => void;
+  /** Used by the owner's inbox, which navigates straight to the thread. */
+  href?: string;
 };
 
 /** A row in the "My conversations" list: topic, last reply preview and when it
  * was last updated, with a sparkle avatar and the handler label underneath. */
-export function SupportConversationCard({ conversation, onPress }: Props) {
+export function SupportConversationCard({ conversation, onPress, href }: Props) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const lastMessage = conversation.messages[conversation.messages.length - 1];
-  const handlerLabel = conversation.handledBy === "agent" ? t("support.agent") : t("support.assistant");
+  const handlerLabel =
+    conversation.handledBy === "agent" ? t("support.agent") : t("support.waitingDesk");
+  const preview = lastMessage?.text || (lastMessage?.audioUrl ? t("support.voiceMessage") : "");
+
+  const handlePress = () => {
+    if (onPress) {
+      onPress();
+      return;
+    }
+    if (href) router.push(href as Parameters<typeof router.push>[0]);
+  };
 
   return (
     <Ripple
-      onPress={onPress}
+      onPress={handlePress}
       accessibilityLabel={conversation.topic}
       className="flex-row items-center gap-3 bg-card border border-border rounded-lg p-3.5 shadow-sm shadow-shadowColor"
     >
@@ -40,7 +54,7 @@ export function SupportConversationCard({ conversation, onPress }: Props) {
           </Text>
         </View>
         <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
-          {lastMessage?.text}
+          {preview}
         </Text>
         <View className="flex-row items-center gap-1.5 mt-1.5">
           <View

@@ -13,7 +13,7 @@ import { FilterChips } from "@/components/ui/FilterChips";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import type { City, DriverStatus } from "@/lib/api/types";
-import { useDrivers } from "@/lib/queries/driversQueries";
+import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
@@ -41,7 +41,7 @@ type Props = { control: Control<ScheduleTripFormValues> };
 export default function DriverCarStep({ control }: Props) {
   const { t } = useTranslation();
   const values = useWatch({ control });
-  const { data: drivers } = useDrivers();
+  const { data: drivers } = useDriversQuery();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
 

@@ -2,13 +2,19 @@ import { Tabs } from "expo-router/js-tabs";
 import { useTranslation } from "react-i18next";
 
 import { AppTabBar, type TabItem } from "@/components/ui/AppTabBar";
-import { useBookings } from "@/lib/queries/bookingsQueries";
+import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
+import { useSupportConversationsQuery } from "@/lib/queries/supportQueries";
 import { colors } from "@/utils/theme";
 
 export default function OwnerTabsLayout() {
   const { t } = useTranslation();
-  const { data: bookings } = useBookings("owner");
+  const { data: bookings } = useBookingsQuery("owner");
   const newRequests = (bookings ?? []).filter((booking) => booking.status === "new").length;
+  const { data: supportThreads } = useSupportConversationsQuery();
+  const unreadMessages = (supportThreads ?? []).reduce(
+    (total, thread) => total + (thread.unreadForOwner ?? 0),
+    0,
+  );
 
   const tabs: TabItem[] = [
     { name: "index", label: t("owner.nav.trips"), icon: "local-taxi", activeIcon: "local-taxi" },
@@ -18,6 +24,13 @@ export default function OwnerTabsLayout() {
       icon: "confirmation-number",
       activeIcon: "confirmation-number",
       badge: newRequests || undefined,
+    },
+    {
+      name: "chats",
+      label: t("owner.nav.chats"),
+      icon: "forum",
+      activeIcon: "forum",
+      badge: unreadMessages || undefined,
     },
     { name: "drivers", label: t("owner.nav.drivers"), icon: "people-outline", activeIcon: "people" },
     { name: "stats", label: t("owner.nav.stats"), icon: "insert-chart-outlined", activeIcon: "insert-chart" },
@@ -30,6 +43,7 @@ export default function OwnerTabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t("owner.nav.trips") }} />
       <Tabs.Screen name="bookings" options={{ title: t("owner.nav.bookings") }} />
+      <Tabs.Screen name="chats" options={{ title: t("owner.nav.chats") }} />
       <Tabs.Screen name="drivers" options={{ title: t("owner.nav.drivers") }} />
       <Tabs.Screen name="stats" options={{ title: t("owner.nav.stats") }} />
     </Tabs>

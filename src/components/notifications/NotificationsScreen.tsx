@@ -14,9 +14,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { Section as PageSection } from "@/components/ui/Section";
 import { showToast } from "@/components/ui/Toast";
 import {
-  useMarkAllRead,
-  useMarkRead,
-  useNotifications,
+  useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
+  useNotificationsQuery,
 } from "@/lib/queries/notificationsQueries";
 import type { AppNotification, NotificationRole, NotificationTone } from "@/lib/api/types";
 import { formatRelativeDateTime, isToday } from "@/lib/dates";
@@ -33,9 +33,9 @@ const TONE: Record<NotificationTone, { bg: string; color: string }> = {
 
 export function NotificationsScreen({ role }: { role: NotificationRole }) {
   const { t, i18n } = useTranslation();
-  const query = useNotifications(role);
-  const markAll = useMarkAllRead(role);
-  const markRead = useMarkRead(role);
+  const query = useNotificationsQuery(role);
+  const markAll = useMarkAllNotificationsReadMutation();
+  const markRead = useMarkNotificationReadMutation(role);
 
   const items = useMemo(() => query.data ?? [], [query.data]);
   const unread = items.filter((item) => !item.read).length;
