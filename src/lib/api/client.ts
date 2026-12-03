@@ -1,23 +1,11 @@
 import axios, { AxiosError } from "axios";
-import Constants from "expo-constants";
 
 import { getBearerToken } from "@/lib/auth/getBearerToken";
 import { useSessionStore } from "@/Stores/useSessionStore";
 
-/** Where the API lives. `EXPO_PUBLIC_API_URL` wins (a real device on another
- * network, a deployed API); otherwise it follows the Expo dev server's host so a
- * phone on the same Wi-Fi reaches the laptop, and falls back to loopback. */
-function resolveBaseUrl() {
-  const configured = process.env.EXPO_PUBLIC_API_URL;
-  if (configured) return configured.replace(/\/+$/, "");
+import { API_BASE_URL } from "./baseUrl";
 
-  const host = Constants.expoConfig?.hostUri?.split(":")[0];
-  if (host) return `http://${host}:3000`;
-
-  return "http://127.0.0.1:3000";
-}
-
-export const API_BASE_URL = resolveBaseUrl();
+export { API_BASE_URL };
 
 export const api = axios.create({
   baseURL: `${API_BASE_URL}/api/v1`,

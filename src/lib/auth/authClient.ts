@@ -1,7 +1,7 @@
 import { expoClient } from "@better-auth/expo/client";
 import { createAuthClient } from "better-auth/react";
 
-import { API_BASE_URL } from "@/lib/api/client";
+import { API_BASE_URL } from "@/lib/api/baseUrl";
 import { authStorage } from "./storage";
 
 /** One auth client for the whole app — same shape as bazar56's. Sign-in is
