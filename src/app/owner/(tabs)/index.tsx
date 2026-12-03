@@ -63,7 +63,14 @@ export default function OwnerTripsScreen() {
   const [search, setSearch] = useState("");
 
   const tripsQuery = useTrips({
-    status: ["scheduled", "boarding", "on-road", "full", "needs-driver", "draft"],
+    status: [
+      "scheduled",
+      "boarding",
+      "on-road",
+      "full",
+      "needs-driver",
+      "draft",
+    ],
   });
   const driversQuery = useDrivers();
   const { count: unread } = useUnreadCount("owner");
@@ -71,8 +78,11 @@ export default function OwnerTripsScreen() {
   const { data: drivers } = driversQuery;
 
   const onDay = useMemo(
-    () => (trips ?? []).filter((trip) => trip.date === day && trip.status !== "completed"),
-    [trips, day],
+    () =>
+      (trips ?? []).filter(
+        (trip) => trip.date === day && trip.status !== "completed"
+      ),
+    [trips, day]
   );
 
   // The departure leaving next, highlighted above the board — the on-road
@@ -80,8 +90,8 @@ export default function OwnerTripsScreen() {
   const upcoming = useMemo(() => {
     const ranked = [...onDay].sort((a, b) =>
       `${a.date}${to24Hour(a.departTime, a.departPeriod)}`.localeCompare(
-        `${b.date}${to24Hour(b.departTime, b.departPeriod)}`,
-      ),
+        `${b.date}${to24Hour(b.departTime, b.departPeriod)}`
+      )
     );
     return ranked.find((trip) => trip.status !== "on-road") ?? ranked[0];
   }, [onDay]);
@@ -89,8 +99,16 @@ export default function OwnerTripsScreen() {
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return onDay.filter((trip) => {
-      if (routeFilter === "to-kabul" && !(trip.from === "Kandahar" && trip.to === "Kabul")) return false;
-      if (routeFilter === "to-kandahar" && !(trip.from === "Kabul" && trip.to === "Kandahar")) return false;
+      if (
+        routeFilter === "to-kabul" &&
+        !(trip.from === "Kandahar" && trip.to === "Kabul")
+      )
+        return false;
+      if (
+        routeFilter === "to-kandahar" &&
+        !(trip.from === "Kabul" && trip.to === "Kandahar")
+      )
+        return false;
       if (kindFilter !== "all" && trip.service !== kindFilter) return false;
       if (statusFilter !== "all" && trip.status !== statusFilter) return false;
 
@@ -109,14 +127,18 @@ export default function OwnerTripsScreen() {
     routeFilter === "all"
       ? t("owner.filterRoute")
       : routeFilter === "to-kabul"
-        ? `${t("common.kandahar")} → ${t("common.kabul")}`
-        : `${t("common.kabul")} → ${t("common.kandahar")}`;
+      ? `${t("common.kandahar")} → ${t("common.kabul")}`
+      : `${t("common.kabul")} → ${t("common.kandahar")}`;
 
   const kindChipLabel =
-    kindFilter === "all" ? t("owner.filterKind") : t(KIND_LABEL_KEY[kindFilter]);
+    kindFilter === "all"
+      ? t("owner.filterKind")
+      : t(KIND_LABEL_KEY[kindFilter]);
 
   const statusChipLabel =
-    statusFilter === "all" ? t("owner.filterStatus") : t(STATUS_LABEL_KEY[statusFilter]);
+    statusFilter === "all"
+      ? t("owner.filterStatus")
+      : t(STATUS_LABEL_KEY[statusFilter]);
 
   const anyFilterActive =
     routeFilter !== "all" || kindFilter !== "all" || statusFilter !== "all";
@@ -205,87 +227,106 @@ export default function OwnerTripsScreen() {
         ) : (
           <Section title={t("owner.tripsTitle")}>
             {/* Filters — date, route, kind and status menus */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerClassName="gap-2 pr-4 items-center"
-            >
-              {anyFilterActive ? (
-                <ClearFiltersChip onPress={clearFilters} />
-              ) : null}
-              <FilterTriggerChip
-                label={formatRelativeDay(day, i18n.language)}
-                active
-                onPress={() => setDateSheet(true)}
-              />
-              <FilterTriggerChip
-                label={routeChipLabel}
-                active={routeFilter !== "all"}
-                onPress={() => setRouteSheet(true)}
-              />
-              <FilterTriggerChip
-                label={kindChipLabel}
-                active={kindFilter !== "all"}
-                onPress={() => setKindSheet(true)}
-              />
-              <FilterTriggerChip
-                label={statusChipLabel}
-                active={statusFilter !== "all"}
-                onPress={() => setStatusSheet(true)}
-              />
-            </ScrollView>
+            <View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerClassName="gap-2 pr-4 items-center"
+              >
+                {anyFilterActive ? (
+                  <ClearFiltersChip onPress={clearFilters} />
+                ) : null}
+                <FilterTriggerChip
+                  label={formatRelativeDay(day, i18n.language)}
+                  active
+                  onPress={() => setDateSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={routeChipLabel}
+                  active={routeFilter !== "all"}
+                  onPress={() => setRouteSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={kindChipLabel}
+                  active={kindFilter !== "all"}
+                  onPress={() => setKindSheet(true)}
+                />
+                <FilterTriggerChip
+                  label={statusChipLabel}
+                  active={statusFilter !== "all"}
+                  onPress={() => setStatusSheet(true)}
+                />
+              </ScrollView>
+            </View>
 
             {/* The filters stay mounted; only the cards below are deferred. */}
             <LazyMountView className="gap-3">
-            {/* Upcoming departure — leads the trip cards, not the filters */}
-            {upcoming ? (
-              <OwnerNextTripCard
-                trip={upcoming}
-                driver={drivers?.find((driver) => driver.id === upcoming.driverId)}
-                onPress={() =>
-                  router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })
-                }
-              />
-            ) : null}
-
-            {rest.length === 0 ? (
-              <Card className="py-2">
-                <EmptyState
-                  icon="route"
-                  title={
-                    (trips ?? []).length === 0
-                      ? t("owner.noTripsTitle")
-                      : t("owner.emptyFilter")
+              {/* Upcoming departure — leads the trip cards, not the filters */}
+              {upcoming ? (
+                <OwnerNextTripCard
+                  trip={upcoming}
+                  driver={drivers?.find(
+                    (driver) => driver.id === upcoming.driverId
+                  )}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/owner/trip/[id]",
+                      params: { id: upcoming.id },
+                    })
                   }
-                  description={
-                    (trips ?? []).length === 0
-                      ? t("owner.noTripsBody")
-                      : t("owner.emptyFilterBody")
-                  }
-                  actionLabel={
-                    anyFilterActive ? t("common.clearAll") : t("owner.scheduleTripCta")
-                  }
-                  onAction={
-                    anyFilterActive ? clearFilters : () => router.push("/owner/schedule")
-                  }
-                  position="top"
                 />
-              </Card>
-            ) : (
-              rest.map((trip) => (
+              ) : null}
+
+              {rest.length === 0 ? (
+                <Card className="py-2">
+                  <EmptyState
+                    icon="route"
+                    title={
+                      (trips ?? []).length === 0
+                        ? t("owner.noTripsTitle")
+                        : t("owner.emptyFilter")
+                    }
+                    description={
+                      (trips ?? []).length === 0
+                        ? t("owner.noTripsBody")
+                        : t("owner.emptyFilterBody")
+                    }
+                    actionLabel={
+                      anyFilterActive
+                        ? t("common.clearAll")
+                        : t("owner.scheduleTripCta")
+                    }
+                    onAction={
+                      anyFilterActive
+                        ? clearFilters
+                        : () => router.push("/owner/schedule")
+                    }
+                    position="top"
+                  />
+                </Card>
+              ) : (
+                rest.map((trip) => (
                   <OwnerTripCard
                     key={trip.id}
                     trip={trip}
-                    driver={drivers?.find((driver) => driver.id === trip.driverId)}
+                    driver={drivers?.find(
+                      (driver) => driver.id === trip.driverId
+                    )}
                     onPress={() =>
-                      router.push({ pathname: "/owner/trip/[id]", params: { id: trip.id } })
+                      router.push({
+                        pathname: "/owner/trip/[id]",
+                        params: { id: trip.id },
+                      })
                     }
                     onAssign={() =>
-                      router.push({ pathname: "/owner/trip/edit/[id]", params: { id: trip.id } })
+                      router.push({
+                        pathname: "/owner/trip/edit/[id]",
+                        params: { id: trip.id },
+                      })
                     }
                   />
                 ))
-            )}
+              )}
             </LazyMountView>
           </Section>
         )}

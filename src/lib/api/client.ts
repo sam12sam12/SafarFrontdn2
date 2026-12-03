@@ -23,11 +23,25 @@ export const api = axios.create({
   timeout: 15_000,
 });
 
+/** Which portal the request belongs to. The route wins over the stored role:
+ * a reload or a deep link lands on /owner or /driver without going through the
+ * passenger profile's portal switch, and otherwise every request would keep
+ * acting as the previous portal's account (owner bookings/stats came back
+ * empty). */
+function activeRole() {
+  if (typeof window !== "undefined") {
+    const { pathname } = window.location;
+    if (pathname.startsWith("/owner")) return "owner";
+    if (pathname.startsWith("/driver")) return "driver";
+  }
+  return useSessionStore.getState().role;
+}
+
 api.interceptors.request.use((config) => {
   // The three portals switch without a sign-in screen, so the app tells the API
   // which one is open. The backend maps the role to its seeded account; a build
   // with real sign-in sends `Authorization: Bearer <session>` here instead.
-  config.headers.set("x-safar-role", useSessionStore.getState().role);
+  config.headers.set("x-safar-role", activeRole());
   return config;
 });
 
