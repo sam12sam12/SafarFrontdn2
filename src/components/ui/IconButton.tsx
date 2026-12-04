@@ -21,7 +21,7 @@ type Props = {
 const SHELL: Record<Variant, string> = {
   soft: "bg-primarySoft",
   white: "bg-card border border-border",
-  primary: "bg-primary",
+  primary: "bg-primarySolid",
   outline: "bg-transparent border border-border",
 };
 

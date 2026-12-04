@@ -2,13 +2,16 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
 import { Icon } from "@/components/ui/Icon";
 import { colors } from "@/utils/theme";
 
 const FACTS: { value: string; labelKey: string }[] = [
-  { value: "45m", labelKey: "onboarding.frequency" },
-  { value: "3h 30m", labelKey: "onboarding.journey" },
+  // The corridor runs two scheduled departures a day (06:30 and 13:00); the
+  // card must not promise a frequency the timetable does not have.
+  { value: "2", labelKey: "onboarding.frequency" },
+  { value: "6h 45m", labelKey: "onboarding.journey" },
   { value: "2", labelKey: "onboarding.bags" },
 ];
 
@@ -17,12 +20,13 @@ const FACTS: { value: string; labelKey: string }[] = [
  * and what is included — before any sign-in is mentioned. */
 export function SplashHero() {
   const { t } = useTranslation();
+  const [washFrom, washTo] = useCSSVariable(["--color-washFrom", "--color-washTo"]) as string[];
 
   return (
     <View>
       <View className="flex-row items-center justify-between pt-3">
         <View className="flex-row items-center gap-2.5">
-          <View className="w-10 h-10 rounded-2xl bg-primary items-center justify-center shadow-button shadow-buttonShadow">
+          <View className="w-10 h-10 rounded-2xl bg-primarySolid items-center justify-center shadow-button shadow-buttonShadow">
             <Icon name="route" size={21} color={colors.onPrimary} />
           </View>
           <View>
@@ -44,7 +48,7 @@ export function SplashHero() {
       <View className="mt-5 rounded-2xl bg-card border border-border overflow-hidden shadow-card shadow-shadowColor">
         <View style={{ height: 214 }}>
           <LinearGradient
-            colors={["#E9F1FF", "#FFFFFF"]}
+            colors={[washFrom, washTo]}
             start={{ x: 0.1, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}

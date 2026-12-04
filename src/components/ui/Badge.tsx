@@ -38,7 +38,7 @@ const TEXT: Record<BadgeTone, string> = {
 };
 
 const SOLID: Record<BadgeTone, string> = {
-  blue: "bg-primary",
+  blue: "bg-primarySolid",
   teal: "bg-teal",
   green: "bg-success",
   amber: "bg-warning",

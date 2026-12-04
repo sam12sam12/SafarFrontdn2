@@ -22,7 +22,7 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: Props)
       <View
         className={cn(
           "w-12 h-7 rounded-full px-0.5 justify-center",
-          value ? "bg-primary" : "bg-disable",
+          value ? "bg-primarySolid" : "bg-disable",
           disabled && "opacity-50",
         )}
       >

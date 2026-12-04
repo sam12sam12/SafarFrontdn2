@@ -20,12 +20,16 @@ function sorted(threads: SupportConversation[]) {
 /** Support threads. The passenger gets their own; the owner (the desk) gets
  * every thread, newest activity first. Polled because the desk replies from a
  * different device with no socket in this app — 5s feels live and is cheap
- * against a local API. */
-export function useSupportConversationsQuery() {
+ * against a local API.
+ *
+ * Set `live: false` for badge-only observers (the owner tab bar): they still
+ * refetch on focus, but four of the five owner tabs no longer poll a screen
+ * that is not open. */
+export function useSupportConversationsQuery({ live = true }: { live?: boolean } = {}) {
   return useQuery({
     queryKey: QUERY_KEYS.support.list(),
     queryFn: async () => sorted(await getSupportConversations()),
-    refetchInterval: 5_000,
+    refetchInterval: live ? 5_000 : false,
     refetchOnWindowFocus: true,
   });
 }

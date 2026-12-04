@@ -30,10 +30,10 @@ export function SplashFeatureList() {
             <View className="w-8 h-8 rounded-lg bg-primarySoft items-center justify-center">
               <Icon name={feature.icon} size={17} color={colors.primary} />
             </View>
-            <Text className="text-base-lg font-bold text-text leading-4 mt-2.5" numberOfLines={2}>
+            <Text className="text-base-lg font-bold text-text leading-4 mt-2.5" numberOfLines={3}>
               {t(feature.titleKey)}
             </Text>
-            <Text className="text-2xs text-secText leading-3.5 mt-1.5" numberOfLines={3}>
+            <Text className="text-2xs text-secText leading-3.5 mt-1.5" numberOfLines={4}>
               {t(feature.bodyKey)}
             </Text>
           </View>

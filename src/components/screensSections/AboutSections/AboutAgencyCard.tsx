@@ -9,14 +9,14 @@ import { colors } from "@/utils/theme";
 
 const AGENCIES = [
   { city: "Kandahar", area: "Eidgah Highway Expressway Hub, Terminal 4, Shikarpur Gate" },
-  { city: "Kabul", area: "Eidgah Highway Expressway Hub, Terminal 4, Shikarpur Gate" },
+  { city: "Kabul", area: "Company Sarai, Company Chowk" },
 ];
 
 export function AboutAgencyCard() {
   const { t } = useTranslation();
 
   return (
-    <Card className="bg-primary border-primary rounded-xl p-4">
+    <Card className="bg-primarySolid border-primarySolid rounded-xl p-4">
       <Text className="text-2xs font-bold uppercase tracking-[1.4px] text-onPrimary/70">
         {t("about.officialTerminals")}
       </Text>

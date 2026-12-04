@@ -30,7 +30,7 @@ export default function PickupStep({ control }: Props) {
       bottomOffset={24}
       contentContainerClassName="px-4 pb-8 gap-3"
     >
-      <View className="rounded-lg bg-primary p-3.5 shadow-card shadow-shadowColor">
+      <View className="rounded-lg bg-primarySolid p-3.5 shadow-card shadow-shadowColor">
         <Text className="text-2xs font-bold uppercase tracking-[1px] text-onPrimary/70">
           {t("owner.summary")}
         </Text>

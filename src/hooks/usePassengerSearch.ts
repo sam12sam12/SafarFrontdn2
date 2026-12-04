@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { type WhenValue, timeValueToMinutes } from "@/components/ui/WhenFilterSheet";
 import type { ServiceType } from "@/lib/api/types";
-import { formatRelativeDay, isPastDay, isSameDay } from "@/lib/dates";
+import { formatRelativeDay, isPastDay, isSameDay, isToday } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
@@ -45,6 +45,14 @@ export function usePassengerSearch() {
       if (trip.status === "draft" || trip.status === "needs-driver" || trip.status === "completed")
         return false;
       if (isPastDay(trip.date)) return false; // only now / future, never past
+      // A departure earlier today has already left; it is not bookable even
+      // though its date still reads "today".
+      const now = new Date();
+      if (
+        isToday(trip.date) &&
+        tripDepartMinutes(trip.departTime, trip.departPeriod) < now.getHours() * 60 + now.getMinutes()
+      )
+        return false;
       if (route === "to-kabul" && !(trip.from === "Kandahar" && trip.to === "Kabul")) return false;
       if (route === "to-kandahar" && !(trip.from === "Kabul" && trip.to === "Kandahar")) return false;
       if (service !== "all" && trip.service !== service) return false;

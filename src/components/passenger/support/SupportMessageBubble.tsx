@@ -21,7 +21,7 @@ export function SupportMessageBubble({ message }: Props) {
   if (isUser) {
     return (
       <View className="flex-row justify-end mb-3">
-        <View className="max-w-[82%] rounded-2xl rounded-tr-sm bg-primary px-4 py-3">
+        <View className="max-w-[82%] rounded-2xl rounded-tr-sm bg-primarySolid px-4 py-3">
           {message.audioUrl ? (
             <VoiceNoteBubble
               uri={message.audioUrl}

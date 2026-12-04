@@ -42,7 +42,6 @@ export default function PaymentsScreen() {
   return (
     <Screen
       scroll={false}
-      contentClassName="pb-52"
       footer={
         trip ? (
           <CheckoutFooter

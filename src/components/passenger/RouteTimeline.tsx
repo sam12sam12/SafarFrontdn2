@@ -37,7 +37,7 @@ export function RouteTimeline({ stops, className }: Props) {
           style={{ left: `${offset}%`, right: `${offset}%`, top: 18 }}
         />
         <View
-          className="absolute h-[2px] bg-primary"
+          className="absolute h-[2px] bg-primarySolid"
           style={{ left: `${offset}%`, width: `${progress}%`, top: 18 }}
         />
 
@@ -52,7 +52,7 @@ export function RouteTimeline({ stops, className }: Props) {
                 className={cn(
                   "w-9 h-9 rounded-full items-center justify-center border",
                   active
-                    ? "bg-primary border-primary shadow-button shadow-buttonShadow"
+                    ? "bg-primarySolid border-primarySolid shadow-button shadow-buttonShadow"
                     : done || passed
                       ? "bg-primarySoft border-primaryBorder"
                       : "bg-card border-border",

@@ -39,6 +39,19 @@ describe("corridor times", () => {
     expect(timetable(stops)).toEqual(["06:30 AM", "08:45 AM", "11:00 AM", "01:15 PM"]);
   });
 
+  test("handles afternoon trips stored on a 24-hour clock", () => {
+    const stops = corridorStops({
+      from: "Kandahar",
+      to: "Kabul",
+      departTime: "13:00",
+      departPeriod: "PM",
+      arriveTime: "07:45",
+      arrivePeriod: "PM",
+    });
+
+    expect(timetable(stops)).toEqual(["01:00 PM", "03:15 PM", "05:30 PM", "07:45 PM"]);
+  });
+
   test("keeps the same offsets on the return leg", () => {
     const stops = corridorStops({
       from: "Kabul",

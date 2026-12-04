@@ -41,7 +41,7 @@ type Props = {
 };
 
 const SHELL: Record<Variant, string> = {
-  primary: "bg-primary",
+  primary: "bg-primarySolid",
   secondary: "bg-card border border-border",
   outline: "bg-transparent border border-primaryBorder",
   danger: "bg-transparent border border-error/40",
@@ -89,10 +89,11 @@ export function AppButton({
   className,
   textClassName,
 }: Props) {
-  const [primaryLight, primary, onPrimary] = useCSSVariable([
-    "--color-primaryLight",
+  const [primary, onPrimary, ctaFrom, ctaTo] = useCSSVariable([
     "--color-primary",
     "--color-onPrimary",
+    "--color-ctaFrom",
+    "--color-ctaTo",
   ]) as string[];
 
   const iconColor =
@@ -153,7 +154,7 @@ export function AppButton({
        * and leave a lighter inset rectangle that reads as a pressed state. */}
       {variant === "primary" ? (
         <LinearGradient
-          colors={[primaryLight, primary]}
+          colors={[ctaFrom, ctaTo]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           pointerEvents="none"

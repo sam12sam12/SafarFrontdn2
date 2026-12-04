@@ -27,24 +27,30 @@ export function ProfileGeneralCard({ screen }: { screen: PassengerProfileScreen 
           value={languageLabel}
           onPress={() => screen.setLanguagePicker(true)}
         />
-        <Divider />
-        <SettingsRow
-          icon="group"
-          tone="blue"
-          title={t("savedPassengers.title")}
-          subtitle={t("savedPassengers.subtitle")}
-          value={String(passengersCount)}
-          onPress={() => router.push("/passenger/passengers")}
-        />
-        <Divider />
-        <SettingsRow
-          icon="credit-card"
-          tone="slate"
-          title={t("paymentMethods.title")}
-          subtitle={t("paymentMethods.note")}
-          value={paymentLabel}
-          onPress={() => router.push("/passenger/payment-methods")}
-        />
+        {/* Saved passengers and the saved card belong to an account, so a
+            guest must not be shown the demo account's rows. */}
+        {screen.isSignedIn ? (
+          <>
+            <Divider />
+            <SettingsRow
+              icon="group"
+              tone="blue"
+              title={t("savedPassengers.title")}
+              subtitle={t("savedPassengers.subtitle")}
+              value={String(passengersCount)}
+              onPress={() => router.push("/passenger/passengers")}
+            />
+            <Divider />
+            <SettingsRow
+              icon="credit-card"
+              tone="slate"
+              title={t("paymentMethods.title")}
+              subtitle={t("paymentMethods.note")}
+              value={paymentLabel}
+              onPress={() => router.push("/passenger/payment-methods")}
+            />
+          </>
+        ) : null}
       </Card>
     </>
   );

@@ -37,7 +37,7 @@ const CHECKS = [
   },
 ];
 
-export function DriverComplianceCard() {
+export function DriverComplianceCard({ motValid }: { motValid?: string }) {
   const { t } = useTranslation();
 
   return (
@@ -51,7 +51,9 @@ export function DriverComplianceCard() {
               </View>
               <View className="flex-1">
                 <Text className="text-base-lg font-semibold text-text">{t(check.titleKey)}</Text>
-                <Text className="text-sm text-secText mt-0.5 leading-4">{t(check.detailKey)}</Text>
+                <Text className="text-sm text-secText mt-0.5 leading-4">
+                  {t(check.detailKey, { date: motValid ?? "—" })}
+                </Text>
               </View>
               {check.badgeKey ? (
                 <Badge label={t(check.badgeKey)} tone={check.badgeTone} compact />

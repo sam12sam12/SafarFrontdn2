@@ -59,7 +59,7 @@ export function SeatPickupCard() {
           connector
         />
         <Stop
-          dotClassName="w-2.5 h-2.5 rounded-full bg-primary"
+          dotClassName="w-2.5 h-2.5 rounded-full bg-primarySolid"
           label={t("seats.arrivalTerminal")}
           point={t("seats.arrivalPoint")}
           time={t("seats.arrivalTime")}

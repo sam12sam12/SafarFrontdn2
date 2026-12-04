@@ -47,7 +47,7 @@ export function ChatComposer({ value, onChangeText, onSend, onSendVoice, sending
               <View
                 key={index}
                 style={{ height: `${level * 100}%` }}
-                className="w-0.5 rounded-full bg-primary"
+                className="w-0.5 rounded-full bg-primarySolid"
               />
             ))}
           </View>
@@ -57,7 +57,7 @@ export function ChatComposer({ value, onChangeText, onSend, onSendVoice, sending
         <Ripple
           onPress={recorder.stopAndSend}
           accessibilityLabel={t("support.send")}
-          className="w-10 h-10 rounded-full bg-primary items-center justify-center"
+          className="w-10 h-10 rounded-full bg-primarySolid items-center justify-center"
         >
           <Icon name="send" size={18} color={colors.onPrimary} />
         </Ripple>
@@ -92,7 +92,7 @@ export function ChatComposer({ value, onChangeText, onSend, onSendVoice, sending
         accessibilityState={{ disabled: !canSend }}
         className={cn(
           "w-10 h-10 rounded-full items-center justify-center",
-          canSend ? "bg-primary" : "bg-disable",
+          canSend ? "bg-primarySolid" : "bg-disable",
         )}
       >
         <Icon name="send" size={18} color={canSend ? colors.onPrimary : colors.muted} />

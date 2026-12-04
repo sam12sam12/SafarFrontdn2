@@ -91,7 +91,7 @@ export function MapPanel({ progress, speed = "85 km/h", location, className }: P
           top: `${Math.max(34 - progress * 0.18, 8)}%`,
         }}
       >
-        <View className="w-8 h-8 rounded-full bg-primary items-center justify-center border-2 border-card shadow-raised shadow-shadowStrong">
+        <View className="w-8 h-8 rounded-full bg-primarySolid items-center justify-center border-2 border-card shadow-raised shadow-shadowStrong">
           <Icon name="directions-car" size={16} color={colors.onPrimary} />
         </View>
         {location ? (

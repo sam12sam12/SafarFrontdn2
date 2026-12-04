@@ -25,11 +25,11 @@ type HeroProps = {
  */
 export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
   const { t, i18n } = useTranslation();
-  const [primaryDark, primary, primaryLight, onPrimary] = useCSSVariable([
-    "--color-primaryDark",
-    "--color-primary",
-    "--color-primaryLight",
+  const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
+    "--color-brandFrom",
+    "--color-brandMid",
+    "--color-brandTo",
   ]) as string[];
 
   const from = t(`common.${trip.from.toLowerCase()}`);
@@ -44,7 +44,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
       style={{ borderRadius: 18 }}
     >
       <LinearGradient
-        colors={[primaryDark, primary, primaryLight]}
+        colors={[brandFrom, brandMid, brandTo]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{ borderRadius: 18, padding: 15 }}

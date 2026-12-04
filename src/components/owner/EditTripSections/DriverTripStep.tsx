@@ -94,7 +94,7 @@ export default function DriverTripStep({ drivers, city, selectedId, onSelect }: 
             {t("owner.sectionDriver")} <Text className="text-error">*</Text>
           </Text>
           <Text className="text-sm font-semibold text-success">
-            {t("owner.freeIn", { city: cityName(city) })}
+            {t("owner.fleetAvailability")}
           </Text>
         </View>
 
@@ -124,13 +124,13 @@ export default function DriverTripStep({ drivers, city, selectedId, onSelect }: 
               accessibilityState={{ selected: active }}
               className={cn(
                 "flex-row items-center gap-3 rounded-base border px-3 py-2.5",
-                active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
               )}
             >
               <View
                 className={cn(
                   "w-10 h-10 rounded-full items-center justify-center",
-                  active ? "bg-primary" : "bg-primarySoft",
+                  active ? "bg-primarySolid" : "bg-primarySoft",
                 )}
               >
                 <Text

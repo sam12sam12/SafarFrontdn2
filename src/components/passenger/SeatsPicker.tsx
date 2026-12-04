@@ -57,7 +57,7 @@ export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
             disabled={value >= MAX_SEATS}
             accessibilityLabel={t("common.addPassenger")}
             className={cn(
-              "w-11 h-11 rounded-full items-center justify-center bg-primary",
+              "w-11 h-11 rounded-full items-center justify-center bg-primarySolid",
               value >= MAX_SEATS && "opacity-40",
             )}
           >

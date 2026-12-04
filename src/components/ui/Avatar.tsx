@@ -59,7 +59,7 @@ export function Avatar({
       </View>
 
       {verified && (
-        <View className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary items-center justify-center border border-card">
+        <View className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primarySolid items-center justify-center border border-card">
           <Icon name="check" size={9} color={colors.onPrimary} />
         </View>
       )}

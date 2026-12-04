@@ -26,7 +26,7 @@ export function CabinSeat({ seat, selected, onPress, extraLabel, cursor }: Props
   return (
     <View className="flex-1 relative">
       {extraLabel && available ? (
-        <View className="absolute -top-2 right-2 z-10 rounded-full bg-primary px-1.5 py-0.5">
+        <View className="absolute -top-2 right-2 z-10 rounded-full bg-primarySolid px-1.5 py-0.5">
           <Text className="text-2xs font-bold text-onPrimary">{extraLabel}</Text>
         </View>
       ) : null}
@@ -37,7 +37,7 @@ export function CabinSeat({ seat, selected, onPress, extraLabel, cursor }: Props
         className={cn(
           "w-full h-full rounded-md border items-center justify-center px-1 py-1.5",
           selected
-            ? "bg-primary border-primary"
+            ? "bg-primarySolid border-primarySolid"
             : reserved
               ? "bg-disable border-secBorder"
               : "bg-card border-border",

@@ -32,11 +32,11 @@ type Props = {
  */
 export function TripRouteHero({ trip, driver, onDriverPress, tiles, dateText, className }: Props) {
   const { t } = useTranslation();
-  const [primaryDark, primary, primaryLight, onPrimary] = useCSSVariable([
-    "--color-primaryDark",
-    "--color-primary",
-    "--color-primaryLight",
+  const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
+    "--color-brandFrom",
+    "--color-brandMid",
+    "--color-brandTo",
   ]) as string[];
 
   const from = t(`common.${trip.from.toLowerCase()}`);
@@ -46,7 +46,7 @@ export function TripRouteHero({ trip, driver, onDriverPress, tiles, dateText, cl
 
   return (
     <LinearGradient
-      colors={[primaryDark, primary, primaryLight]}
+      colors={[brandFrom, brandMid, brandTo]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       className={className}

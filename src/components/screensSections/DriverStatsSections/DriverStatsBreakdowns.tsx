@@ -46,10 +46,10 @@ function Breakdown({ label, rows, split }: { label: string; rows: Row[]; split?:
             className={
               split
                 ? index === 0
-                  ? "bg-primary"
+                  ? "bg-primarySolid"
                   : "bg-warning"
                 : index === 0
-                  ? "bg-primary"
+                  ? "bg-primarySolid"
                   : "bg-primaryLight"
             }
           />

@@ -70,7 +70,7 @@ export function Field({
           autoCorrect={autoCapitalize === "none" ? false : undefined}
           editable={editable}
           multiline={multiline}
-          className={cn("flex-1 text-base-lg text-text", multiline && "min-h-[54px]")}
+          className={cn("flex-1 text-base-lg text-text", multiline && "min-h-[84px]")}
           style={multiline ? { textAlignVertical: "top" } : undefined}
         />
         {right}

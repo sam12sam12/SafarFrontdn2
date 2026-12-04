@@ -61,7 +61,7 @@ export function ConfirmationModal({
             <View
               className={cn(
                 "w-14 h-14 rounded-full items-center justify-center mb-3",
-                danger ? "bg-error/15" : "bg-primary/15",
+                danger ? "bg-error/15" : "bg-primarySolid/15",
               )}
             >
               <Icon

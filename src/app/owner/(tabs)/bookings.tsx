@@ -20,7 +20,9 @@ export default function OwnerBookingsScreen() {
     />
   );
 
-  if (board.bookingsQuery.isLoading) {
+  // Cards are grouped by departure, so a loaded bookings page with the trips
+  // query still in flight would render an empty board with no skeleton.
+  if (board.bookingsQuery.isLoading || board.tripsQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8" header={header}>
         <OwnerBookingsSkeleton />

@@ -1,3 +1,4 @@
+import { usePathname } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +11,12 @@ export default function OwnerTabsLayout() {
   const { t } = useTranslation();
   const { data: bookings } = useBookingsQuery("owner");
   const newRequests = (bookings ?? []).filter((booking) => booking.status === "new").length;
-  const { data: supportThreads } = useSupportConversationsQuery();
+  // The badge only needs to be live on the Chats tab; elsewhere a focus
+  // refetch is enough and avoids a 5s poll on every other owner screen.
+  const pathname = usePathname();
+  const { data: supportThreads } = useSupportConversationsQuery({
+    live: pathname.startsWith("/owner/chats"),
+  });
   const unreadMessages = (supportThreads ?? []).reduce(
     (total, thread) => total + (thread.unreadForOwner ?? 0),
     0,

@@ -3,7 +3,7 @@ import type { DefaultValues } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import { DEMO_TODAY } from "@/lib/dates";
+import { addDaysISO, DEMO_TODAY } from "@/lib/dates";
 import type { ScheduleTripInput } from "@/lib/queries/tripsQueries";
 
 export function useScheduleTripSchema() {
@@ -32,11 +32,15 @@ export type ScheduleTripFormValues = z.infer<ReturnType<typeof useScheduleTripSc
 /** Both points start on the agency address of their city — the owner only
  * edits them when the car leaves from somewhere else. */
 export function getScheduleTripDefaults(t: TFunction): DefaultValues<ScheduleTripFormValues> {
+  // The form opens on the 06:30 departure; once that time has passed, opening
+  // on today would pre-fill a departure that has already left.
+  const now = new Date();
+  const firstDepartureGone = now.getHours() * 60 + now.getMinutes() >= 6 * 60 + 30;
   return {
     from: "Kandahar",
     to: "Kabul",
     service: "shared",
-    date: DEMO_TODAY,
+    date: firstDepartureGone ? addDaysISO(DEMO_TODAY, 1) : DEMO_TODAY,
     departTime: "06:30",
     departPeriod: "AM",
     price: "1200",

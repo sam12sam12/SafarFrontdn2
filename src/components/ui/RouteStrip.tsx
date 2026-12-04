@@ -36,7 +36,7 @@ export function RouteStrip({
       )}
     >
       <View className="flex-1">
-        <View className="flex-row items-baseline gap-1">
+        <View className="flex-row items-baseline gap-1" style={{ direction: "ltr" }}>
           <Text className="text-xl font-bold text-text">{departTime}</Text>
           <Text className="text-sm font-semibold text-secText">{departPeriod}</Text>
         </View>
@@ -52,13 +52,13 @@ export function RouteStrip({
       <View className="flex-1 items-center px-1">
         <Text className="text-xs text-muted mb-1">{duration}</Text>
         <View className="flex-row items-center w-full">
-          <View className="w-1.5 h-1.5 rounded-full bg-primary" />
-          <View className="flex-1 h-[2px] bg-primary/50" />
+          <View className="w-1.5 h-1.5 rounded-full bg-primarySolid" />
+          <View className="flex-1 h-[2px] bg-primarySolid/50" />
           <View className="w-6 h-6 rounded-full bg-card border border-primaryBorder items-center justify-center -mx-0.5">
             <Icon name="directions-car" size={13} color={colors.primary} />
           </View>
-          <View className="flex-1 h-[2px] bg-primary/50" />
-          <View className="w-1.5 h-1.5 rounded-full bg-primary" />
+          <View className="flex-1 h-[2px] bg-primarySolid/50" />
+          <View className="w-1.5 h-1.5 rounded-full bg-primarySolid" />
         </View>
         {dateText ? (
           <View className="flex-row items-center gap-1 mt-1.5">
@@ -71,7 +71,7 @@ export function RouteStrip({
       </View>
 
       <View className="flex-1 items-end">
-        <View className="flex-row items-baseline gap-1">
+        <View className="flex-row items-baseline gap-1" style={{ direction: "ltr" }}>
           <Text className="text-xl font-bold text-text">{arriveTime}</Text>
           <Text className="text-sm font-semibold text-secText">{arrivePeriod}</Text>
         </View>

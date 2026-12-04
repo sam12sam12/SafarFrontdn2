@@ -40,7 +40,7 @@ export function LanguagePicker({ visible, onClose }: Props) {
               accessibilityLabel={option.native}
               className={cn(
                 "flex-row items-center gap-3 rounded-base border px-4 py-3.5",
-                active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
               )}
             >
               <View className="w-9 h-9 rounded-full bg-disable items-center justify-center">

@@ -19,6 +19,11 @@ export function initialsOf(name: string) {
 /** "01:15" + "PM" → "13:15" — storage always keeps a 24-hour clock. */
 export function to24Hour(time: string, period: string) {
   const [hours, minutes] = time.split(":").map(Number);
+  // Seeded and scheduled afternoon departures already store the hour on a
+  // 24-hour clock ("13:00" + PM); adding 12 again would wrap to 01:00.
+  if (hours > 12 || hours === 0) {
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  }
   if (period === "AM") {
     return `${String(hours === 12 ? 0 : hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
   }

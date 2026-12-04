@@ -78,7 +78,7 @@ export default function RouteTimeStep({ control, setValue }: Props) {
                 accessibilityState={{ selected: active }}
                 className={cn(
                   "flex-1 flex-row items-center justify-between gap-2 rounded-base border px-3 py-3",
-                  active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                  active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
                 )}
               >
                 <Text
@@ -184,7 +184,7 @@ export default function RouteTimeStep({ control, setValue }: Props) {
                 accessibilityState={{ selected: active }}
                 className={cn(
                   "flex-1 rounded-base border p-2.5",
-                  active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                  active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
                 )}
               >
                 <Text

@@ -1,5 +1,6 @@
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -30,6 +31,8 @@ if (Platform.OS !== "web") {
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Dev-only cache inspector; the production web export must not ship it. */}
+      {__DEV__ && Platform.OS === "web" ? <ReactQueryDevtools initialIsOpen={false} /> : null}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <SafeAreaProvider>

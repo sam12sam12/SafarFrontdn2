@@ -9,6 +9,8 @@ import { Platform } from "react-native";
 
 import { showToast } from "@/components/ui/Toast";
 import { authClient } from "@/lib/auth/authClient";
+import { queryClient } from "@/lib/queries/queryClient";
+import { useSessionStore } from "@/Stores/useSessionStore";
 
 /** Every known way sign-in can fail, translated into something debuggable —
  * `error code 10` alone means nothing to future-you at 2am. `null` means the
@@ -73,10 +75,21 @@ export function useAuth() {
     }
   };
 
+  /** The one real sign-out. It must end the server session, drop the Google
+   * account, and wipe every cached response belonging to the old account —
+   * otherwise the next screen renders the previous user's data from cache and
+   * the app looks like it never signed out. */
   const signOut = async () => {
-    await authClient.signOut();
-    if (Platform.OS !== "web") {
-      await GoogleSignin.signOut().catch(() => undefined);
+    try {
+      await authClient.signOut();
+    } finally {
+      if (Platform.OS !== "web") {
+        await GoogleSignin.signOut().catch(() => undefined);
+      }
+      // Profile, bookings, passengers, conversations — all keyed to the account
+      // that just left. Clearing the client means nothing stale can be shown.
+      queryClient.clear();
+      useSessionStore.getState().setRole("passenger");
     }
   };
 

@@ -7,9 +7,10 @@ import { Icon } from "@/components/ui/Icon";
 import { colors } from "@/utils/theme";
 
 export function ConfirmedBackdrop() {
+  const [washFrom, washTo] = useCSSVariable(["--color-washFrom", "--color-washTo"]) as string[];
   return (
     <LinearGradient
-      colors={["#E8F1FF", "#F5F8FD"]}
+      colors={[washFrom, washTo]}
       start={{ x: 0.5, y: 0 }}
       end={{ x: 0.5, y: 1 }}
       style={{ position: "absolute", left: 0, right: 0, top: 0, height: 430 }}
@@ -19,17 +20,17 @@ export function ConfirmedBackdrop() {
 
 export function ConfirmedHero({ fromCity, toCity }: { fromCity: string; toCity: string }) {
   const { t } = useTranslation();
-  const [primaryLight, primary, primaryDark] = useCSSVariable([
-    "--color-primaryLight",
-    "--color-primary",
-    "--color-primaryDark",
+  const [brandFrom, brandMid, brandTo] = useCSSVariable([
+    "--color-brandFrom",
+    "--color-brandMid",
+    "--color-brandTo",
   ]) as string[];
 
   return (
     <View className="items-center">
       <View className="w-[104px] h-[104px] rounded-full bg-primarySoft items-center justify-center">
         <LinearGradient
-          colors={[primaryLight, primary, primaryDark]}
+          colors={[brandTo, brandMid, brandFrom]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={{ width: 82, height: 82, borderRadius: 41 }}

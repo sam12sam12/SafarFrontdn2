@@ -39,9 +39,9 @@ export function MilestoneList({ items, className }: Props) {
                   className={cn(
                     "w-6 h-6 rounded-full items-center justify-center border",
                     item.state === "done"
-                      ? "bg-primary border-primary"
+                      ? "bg-primarySolid border-primarySolid"
                       : item.state === "active"
-                        ? "bg-primary border-primary"
+                        ? "bg-primarySolid border-primarySolid"
                         : "bg-elevated border-border",
                   )}
                 >

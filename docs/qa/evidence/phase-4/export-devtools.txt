@@ -1,0 +1,10 @@
+# bunx expo export --platform web --output-dir /tmp/safar-export
+export_exit=0
+# grep for the devtools package in the emitted bundle
+$ grep -rl "ReactQueryDevtools" /tmp/safar-export
+/tmp/safar-export/_expo/static/js/web/_layout-b753db42690d78dac905385524b498ce.js
+$ ls /tmp/safar-export/_expo/static/js/web/Devtools*
+DevtoolsComponent-u2WBBkWz-7fd475214dabc6257288bed979377995.js   763 B
+DevtoolsPanelComponent-DKq0vg7C-999860d1e212d6848e2e882d640c7779.js   865 B
+# Result: two lazy shim chunks (~1.6 KB) are retained by Metro even under the __DEV__ gate.
+# They are not mounted in production (gate is false); the "absent from export" goal is NOT met.

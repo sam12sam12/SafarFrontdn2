@@ -5,18 +5,28 @@ import { Icon } from "@/components/ui/Icon";
 import type { PassengerProfileScreen } from "@/hooks/usePassengerProfile";
 
 export function ProfileFooter({ screen }: { screen: PassengerProfileScreen }) {
-  const { t, logout } = screen;
+  const { t, logout, signIn, isSignedIn } = screen;
 
   return (
     <>
-      <AppButton
-        label={t("profile.logout")}
-        variant="danger"
-        icon="logout"
-        iconPosition="left"
-        className="mt-5"
-        onPress={logout}
-      />
+      {isSignedIn ? (
+        <AppButton
+          label={t("profile.logout")}
+          variant="danger"
+          icon="logout"
+          iconPosition="left"
+          className="mt-5"
+          onPress={logout}
+        />
+      ) : (
+        <AppButton
+          label={t("auth.continueWithGoogle")}
+          icon="login"
+          iconPosition="left"
+          className="mt-5"
+          onPress={signIn}
+        />
+      )}
 
       <View className="items-center mt-4 gap-1">
         <Text className="text-sm text-muted">{t("profile.delete")}</Text>

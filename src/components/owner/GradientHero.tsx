@@ -28,15 +28,15 @@ type Props = {
  * Stats, Bookings and Drivers tabs read as one system.
  */
 export function GradientHero({ eyebrow, amount, unit, subline, icon, className, children }: Props) {
-  const [primaryDark, primary, primaryLight] = useCSSVariable([
-    "--color-primaryDark",
-    "--color-primary",
-    "--color-primaryLight",
+  const [brandFrom, brandMid, brandTo] = useCSSVariable([
+    "--color-brandFrom",
+    "--color-brandMid",
+    "--color-brandTo",
   ]) as string[];
 
   return (
     <LinearGradient
-      colors={[primaryDark, primary, primaryLight]}
+      colors={[brandFrom, brandMid, brandTo]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       className={cn("p-4 overflow-hidden", className)}

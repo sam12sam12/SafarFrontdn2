@@ -19,6 +19,22 @@
       --color-primarySoft: oklch(0.955 0.022 262); /* #EAF1FF */
       --color-primaryBorder: oklch(0.88 0.05 260); /* #CBDCFB */
 
+      /* Primary plays two different roles and needs two tokens: `primary` is
+       * the accent (text/icons on the page), `primarySolid` is a filled
+       * surface that carries white (onPrimary) text. They are identical in
+       * light, where #1D4ED8 already passes 4.5:1 against white. */
+      --color-primarySolid: oklch(0.49 0.21 264); /* #1D4ED8 */
+      /* Gradient stops: brand heroes (white text on top) */
+      --color-brandFrom: oklch(0.42 0.19 264); /* #1E3A8A */
+      --color-brandMid: oklch(0.49 0.21 264); /* #1D4ED8 */
+      --color-brandTo: oklch(0.65 0.17 255); /* #3B82F6 */
+      /* Gradient stops: call-to-action buttons */
+      --color-ctaFrom: oklch(0.65 0.17 255); /* #3B82F6 */
+      --color-ctaTo: oklch(0.49 0.21 264); /* #1D4ED8 */
+      /* Gradient stops: soft page washes (splash, confirmation) */
+      --color-washFrom: oklch(0.955 0.022 262); /* #E9F1FF */
+      --color-washTo: oklch(0.976 0.006 250); /* #F5F8FD */
+
       /* Lines */
       --color-border: oklch(0.925 0.011 255); /* #E5ECF6 */
       --color-secBorder: oklch(0.96 0.008 255); /* #F1F5FB */
@@ -56,7 +72,7 @@
       --color-text: oklch(0.973 0.006 250); /* #F5F8FD */
       --color-secText: oklch(0.77 0.02 258); /* #A7B4C9 */
       --color-muted: oklch(0.63 0.025 258); /* #7C8BA1 */
-      --color-placeholder: oklch(0.56 0.025 258); /* #6B7A90 */
+      --color-placeholder: oklch(0.645 0.025 258); /* #8A99AE */
 
       /* Brand */
       --color-primary: oklch(0.63 0.19 258); /* #3B82F6 */
@@ -65,10 +81,22 @@
       --color-primarySoft: oklch(0.29 0.06 260); /* #172B4D */
       --color-primaryBorder: oklch(0.36 0.07 260); /* #26406B */
 
+      /* 5.1:1 against onPrimary — the old #3B82F6 fill gave 3.58:1. */
+      --color-primarySolid: oklch(0.56 0.19 259); /* #2563EB */
+      /* Hero ramps stay deep so white text never sits on a light blue. */
+      --color-brandFrom: oklch(0.32 0.13 264); /* #16234F */
+      --color-brandMid: oklch(0.46 0.2 264); /* #1D4ED8 */
+      --color-brandTo: oklch(0.56 0.19 259); /* #2563EB */
+      --color-ctaFrom: oklch(0.56 0.19 259); /* #216EE1 — 4.79:1 */
+      --color-ctaTo: oklch(0.46 0.21 264); /* #1D4ED8 */
+      /* Washes in dark are a faint lift off the page, never a pastel. */
+      --color-washFrom: oklch(0.245 0.04 262); /* #16233A */
+      --color-washTo: oklch(0.16 0.02 260); /* #0B1220 */
+
       /* Lines */
-      --color-border: oklch(0.31 0.03 260); /* #243147 */
-      --color-secBorder: oklch(0.27 0.028 260); /* #1C2739 */
-      --color-disable: oklch(0.29 0.028 260); /* #1E293B */
+      --color-border: oklch(0.345 0.03 260); /* #2A3950 */
+      --color-secBorder: oklch(0.305 0.028 260); /* #223045 */
+      --color-disable: oklch(0.33 0.03 260); /* #26344A */
 
       /* Semantic */
       --color-success: oklch(0.78 0.14 165); /* #34D399 */

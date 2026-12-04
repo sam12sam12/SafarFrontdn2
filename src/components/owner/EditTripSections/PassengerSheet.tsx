@@ -187,7 +187,7 @@ export default function PassengerSheet({
                   accessibilityState={{ selected: active }}
                   className={cn(
                     "rounded-base border px-4 py-2",
-                    active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                    active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
                   )}
                 >
                   <Text
@@ -279,7 +279,7 @@ export default function PassengerSheet({
                       }
                       className={cn(
                         "rounded-full border px-3.5 py-2",
-                        active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                        active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
                       )}
                     >
                       <Text

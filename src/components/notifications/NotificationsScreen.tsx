@@ -147,7 +147,7 @@ function NotificationRow({
             <Text className="text-base-lg font-bold text-text flex-1" numberOfLines={1}>
               {item.title}
             </Text>
-            {!item.read ? <View className="w-2 h-2 rounded-full bg-primary" /> : null}
+            {!item.read ? <View className="w-2 h-2 rounded-full bg-primarySolid" /> : null}
           </View>
           <Text className="text-sm text-secText mt-0.5 leading-5">{item.body}</Text>
           <Text className="text-2xs text-muted mt-1.5">{formatRelativeDateTime(item.at, lng)}</Text>

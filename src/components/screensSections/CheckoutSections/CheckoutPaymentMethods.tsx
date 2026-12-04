@@ -57,16 +57,16 @@ export function CheckoutPaymentMethods({
                   accessibilityLabel={t(method.titleKey)}
                   className={cn(
                     "flex-row items-start gap-2.5 rounded-lg border bg-card px-3.5 py-3.5",
-                    active ? "border-primary" : "border-border",
+                    active ? "border-primarySolid" : "border-border",
                   )}
                 >
                   <View
                     className={cn(
                       "w-5 h-5 rounded-full border items-center justify-center mt-0.5",
-                      active ? "border-primary" : "border-secBorder",
+                      active ? "border-primarySolid" : "border-secBorder",
                     )}
                   >
-                    {active ? <View className="w-2.5 h-2.5 rounded-full bg-primary" /> : null}
+                    {active ? <View className="w-2.5 h-2.5 rounded-full bg-primarySolid" /> : null}
                   </View>
                   <View className="flex-1">
                     <Text className="text-base font-bold text-text">{t(method.titleKey)}</Text>

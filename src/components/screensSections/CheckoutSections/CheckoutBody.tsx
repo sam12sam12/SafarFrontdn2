@@ -36,7 +36,7 @@ export function CheckoutBody({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       bottomOffset={24}
-      contentContainerClassName="px-4 gap-3 pb-52"
+      contentContainerClassName="px-4 gap-3 pb-6"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

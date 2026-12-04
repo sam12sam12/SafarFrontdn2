@@ -83,7 +83,7 @@ export function TimeField({
                 accessibilityLabel={item}
                 className={cn(
                   "px-3.5 py-1.5 rounded-sm",
-                  active ? "bg-primary" : "bg-transparent",
+                  active ? "bg-primarySolid" : "bg-transparent",
                 )}
               >
                 <Text

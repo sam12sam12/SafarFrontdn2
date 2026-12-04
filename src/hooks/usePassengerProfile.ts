@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { showToast } from "@/components/ui/Toast";
+import { useAuth } from "@/hooks/useAuth";
 import {
   useDefaultPaymentMethodQuery,
   useSavedPassengersQuery,
@@ -19,11 +20,29 @@ export function usePassengerProfile() {
   const passengersQuery = useSavedPassengersQuery();
   const { data: defaultPayment } = useDefaultPaymentMethodQuery();
   const setRole = useSessionStore((state) => state.setRole);
+  const { signOut, signIn, isSignedIn } = useAuth();
 
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
   const [themePicker, setThemePicker] = useState(false);
   const [languagePicker, setLanguagePicker] = useState(false);
+
+  // Who the identity card shows. A real session wins; without one the visitor
+  // is a guest, never the seeded demo account the API falls back to.
+  const guestName = t("profile.guest");
+  const identity = isSignedIn
+    ? {
+        name: profileQuery.data?.name ?? "",
+        subtitle: profileQuery.data?.phone ?? "",
+        initials: profileQuery.data?.initials ?? "",
+        avatarUrl: profileQuery.data?.avatarUrl,
+      }
+    : {
+        name: guestName,
+        subtitle: t("profile.guestSub"),
+        initials: Array.from(guestName)[0] ?? "G",
+        avatarUrl: undefined,
+      };
 
   const themeLabel = theme === "light" ? t("profile.themeLight") : t("profile.themeDark");
   const languageLabel = language === "en" ? "English" : language === "ps" ? "پښتو" : "دری";
@@ -40,9 +59,11 @@ export function usePassengerProfile() {
     router.replace("/owner");
   };
 
-  const logout = () => {
+  // Ends the session for real: server session, Google account, and the cached
+  // data of the account that just left. Only then is it safe to navigate.
+  const logout = async () => {
+    await signOut();
     showToast("success", t("profile.logoutDone"), t("profile.logoutDoneSub"));
-    setRole("passenger");
     router.replace("/");
   };
 
@@ -50,6 +71,9 @@ export function usePassengerProfile() {
     t,
     router,
     profile: profileQuery.data,
+    identity,
+    isSignedIn,
+    signIn,
     isLoading: profileQuery.isLoading,
     profileQuery,
     passengersCount: passengersQuery.data?.length ?? profileQuery.data?.savedPassengers ?? 0,

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { useCSSVariable } from "uniwind";
 
 import { SplashFeatureList } from "@/components/screensSections/SplashSections/SplashFeatureList";
 import { SplashFooter } from "@/components/screensSections/SplashSections/SplashFooter";
@@ -22,6 +23,7 @@ export default function WelcomeScreen() {
   const { state, complete } = useWelcomeGate();
   const setRole = useSessionStore((store) => store.setRole);
   const [isStarting, setIsStarting] = useState(false);
+  const [washFrom, washTo] = useCSSVariable(["--color-washFrom", "--color-washTo"]) as string[];
 
   if (state === "checking") return <View className="flex-1 bg-mainBack" />;
   if (state === "returning") return <Redirect href="/passenger" />;
@@ -36,7 +38,7 @@ export default function WelcomeScreen() {
   return (
     <Screen contentClassName="px-5 pb-8">
       <LinearGradient
-        colors={["#E7F1FF", "#F4F9FF", "#F5F8FD"]}
+        colors={[washFrom, washTo]}
         start={{ x: 0.2, y: 0 }}
         end={{ x: 0.8, y: 1 }}
         style={{ position: "absolute", left: 0, right: 0, top: -100, height: 620 }}

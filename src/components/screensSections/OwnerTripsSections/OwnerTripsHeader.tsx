@@ -16,7 +16,7 @@ export function OwnerTripsHeader({ board }: { board: ReturnType<typeof useOwnerT
       style={{ paddingTop: 6 }}
     >
       <View className="flex-row items-center gap-2.5">
-        <View className="w-9 h-9 rounded-lg bg-primary items-center justify-center">
+        <View className="w-9 h-9 rounded-lg bg-primarySolid items-center justify-center">
           <Icon name="route" size={20} color="#FFFFFF" />
         </View>
         <View>

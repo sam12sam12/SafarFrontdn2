@@ -60,7 +60,7 @@ export function SupportConversationCard({ conversation, onPress, href }: Props) 
           <View
             className={cn(
               "w-1.5 h-1.5 rounded-full",
-              conversation.handledBy === "agent" ? "bg-success" : "bg-primary",
+              conversation.handledBy === "agent" ? "bg-success" : "bg-primarySolid",
             )}
           />
           <Text className="text-2xs text-muted">{handlerLabel}</Text>

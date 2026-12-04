@@ -39,7 +39,7 @@ export function ThemePicker({ visible, onClose }: Props) {
               accessibilityLabel={t(option.labelKey)}
               className={cn(
                 "flex-1 rounded-lg border p-2",
-                active ? "border-primary" : "border-border",
+                active ? "border-primarySolid" : "border-border",
               )}
             >
               <View

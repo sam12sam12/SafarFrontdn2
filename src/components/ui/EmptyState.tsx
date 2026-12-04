@@ -48,7 +48,7 @@ export function EmptyState({
         transition={timingTransition(250)}
         className="items-center"
       >
-        <View className="w-20 h-20 rounded-full items-center justify-center bg-primary/10">
+        <View className="w-20 h-20 rounded-full items-center justify-center bg-primarySolid/10">
           <Icon name={icon} size={34} color={colors.primary} />
         </View>
         <Text className="text-lg font-bold text-text mt-5 text-center">{title}</Text>

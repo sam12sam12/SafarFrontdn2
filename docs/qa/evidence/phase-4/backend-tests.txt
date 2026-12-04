@@ -1,0 +1,16 @@
+bun test v1.4.4 (38afee6c8)
+
+src/__tests__/readiness.test.ts:
+(pass) seat pricing > front seat adds the legroom premium on shared trips only [3.18ms]
+(pass) seat integrity > two concurrent checkouts for one seat produce exactly one booking [473.44ms]
+(pass) booking status transitions > a cancelled booking cannot be accepted and its seat is released [212.91ms]
+(pass) booking status transitions > a trip cannot be booked once completed [132.36ms]
+(pass) role scoping > anonymous booking reads are rejected [1.46ms]
+(pass) role scoping > a driver cannot read another role's booking [111.65ms]
+(pass) role scoping > owner scope never returns rows to a passenger [11.97ms]
+
+ 7 pass
+ 0 fail
+ 16 expect() calls
+Ran 7 tests across 1 file. [2.22s]
+test_exit=0

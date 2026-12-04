@@ -12,16 +12,16 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
+import { useAuth } from "@/hooks/useAuth";
 import { DRIVER_ID } from "@/lib/driverSession";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
-import { useSessionStore } from "@/Stores/useSessionStore";
 
 export default function DriverProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const driverQuery = useDriverQuery(DRIVER_ID);
   const { data: driver, isLoading } = driverQuery;
-  const setRole = useSessionStore((state) => state.setRole);
+  const { signOut } = useAuth();
 
   const header = (
     <AppHeader
@@ -72,8 +72,10 @@ export default function DriverProfileScreen() {
           icon="logout"
           iconPosition="left"
           className="mt-4"
-          onPress={() => {
-            setRole("passenger");
+          onPress={async () => {
+            // Real sign-out: ends the session and clears the previous account's
+            // cached data before the driver portal is left behind.
+            await signOut();
             router.replace("/");
           }}
         />

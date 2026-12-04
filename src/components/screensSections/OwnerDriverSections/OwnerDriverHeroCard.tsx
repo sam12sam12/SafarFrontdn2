@@ -47,7 +47,7 @@ export function OwnerDriverHeroCard({
 
   return (
     <>
-      <View className="rounded-xl bg-primary p-4 gap-3 shadow-card shadow-shadowColor">
+      <View className="rounded-xl bg-primarySolid p-4 gap-3 shadow-card shadow-shadowColor">
         <View className="flex-row items-center gap-3">
           <View className="w-12 h-12 rounded-full bg-card items-center justify-center">
             <Text className="text-lg font-bold text-primary">{driver.initials}</Text>

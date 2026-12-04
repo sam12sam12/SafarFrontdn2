@@ -45,7 +45,7 @@ export function DriverStatsTripsCard({
                 >
                   <View
                     className={`w-full max-w-[36px] rounded-t-[5px] ${
-                      item.value === 0 ? "bg-disable" : "bg-primary"
+                      item.value === 0 ? "bg-disable" : "bg-primarySolid"
                     }`}
                     style={{ height }}
                   />

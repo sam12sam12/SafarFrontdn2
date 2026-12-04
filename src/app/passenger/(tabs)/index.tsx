@@ -37,7 +37,9 @@ export default function PassengerHomeScreen() {
             <PassengerSearchFilters search={search} />
             {/* the result list is the heavy part — the banner, filters and
              * guarantee card above stay mounted so the tab is usable at once */}
-            <LazyMountView placeholder={<TripCardSkeleton rows={2} />}>
+            {/* the wrapper is a flex child of the Section, so it has to carry
+             * the same rhythm — otherwise the cards inside it stack flush */}
+            <LazyMountView className="gap-3" placeholder={<TripCardSkeleton rows={2} />}>
               <PassengerTripResults search={search} />
             </LazyMountView>
           </Section>

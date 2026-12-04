@@ -11,6 +11,7 @@ import {
   useAddDriverSchema,
 } from "@/Schemas/addDriverSchema";
 import { showToast } from "@/components/ui/Toast";
+import { apiErrorMessage } from "@/lib/api/client";
 import { useAddDriverMutation } from "@/lib/queries/driversQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
 
@@ -67,9 +68,11 @@ export function useAddDriver() {
         t("owner.driverInviteSent", { email: input.email }),
       );
       router.back();
-    } catch {
+    } catch (error) {
       dismissLoading();
-      showToast("error", t("owner.couldNotAddDriver"), t("owner.tryAgain"));
+      // A duplicate email or a number the API refuses explains itself; the
+      // generic line is only the fallback.
+      showToast("error", t("owner.couldNotAddDriver"), apiErrorMessage(error));
     }
   };
 

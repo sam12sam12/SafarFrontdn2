@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { cn } from "@/utils/cn";
 
 const TONE = {
-  blue: "bg-primary",
+  blue: "bg-primarySolid",
   teal: "bg-teal",
   amber: "bg-warning",
 } as const;
@@ -36,7 +36,7 @@ export function ProgressTrack({
       </View>
       {showDot && clamped > 0 && clamped < 100 && (
         <View
-          className="absolute w-3.5 h-3.5 rounded-full bg-primary border-2 border-card"
+          className="absolute w-3.5 h-3.5 rounded-full bg-primarySolid border-2 border-card"
           style={{ left: `${clamped}%`, marginLeft: -7 }}
         />
       )}
@@ -62,7 +62,7 @@ export function SplitBar({ pct, tone = "blue", className }: SplitProps) {
               ? "bg-warning"
               : tone === "success"
                 ? "bg-success"
-                : "bg-primary",
+                : "bg-primarySolid",
         )}
         style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
       />
@@ -91,7 +91,7 @@ export function BarChart({ data, height = 130, className, caption }: BarChartPro
               <View
                 className={cn(
                   "w-full max-w-[46px] rounded-t-md",
-                  item.value === 0 ? "bg-disable" : "bg-primary",
+                  item.value === 0 ? "bg-disable" : "bg-primarySolid",
                 )}
                 style={{ height: barHeight }}
               />

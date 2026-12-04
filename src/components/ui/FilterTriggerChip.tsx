@@ -25,7 +25,7 @@ export function FilterTriggerChip({ label, onPress, active }: Props) {
       accessibilityLabel={label}
       className={cn(
         "flex-row items-center gap-1 rounded-full border px-4 py-1.5",
-        active ? "bg-primary/10 border-primary" : "bg-card border-border",
+        active ? "bg-primarySolid/10 border-primarySolid" : "bg-card border-border",
       )}
     >
       <Text

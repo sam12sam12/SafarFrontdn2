@@ -12,7 +12,7 @@ export function SeatTravelType({ firstSeat }: { firstSeat?: string }) {
     <View>
       <Text className="text-base-lg font-bold text-text">{t("seats.travelType")}</Text>
       <View className="flex-row gap-2.5 mt-2">
-        <View className="flex-1 rounded-base border border-primary bg-primarySoft p-3">
+        <View className="flex-1 rounded-base border border-primarySolid bg-primarySoft p-3">
           <View className="flex-row items-center gap-2">
             <Icon name="radio-button-checked" size={16} color={colors.primary} />
             <Text className="text-base-lg font-bold text-text">{t("seats.specificSeats")}</Text>

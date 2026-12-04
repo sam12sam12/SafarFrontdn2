@@ -43,7 +43,7 @@ export function AddPassengerSheet({ screen }: { screen: SavedPassengersScreen })
               accessibilityState={{ selected: active }}
               className={cn(
                 "flex-1 items-center rounded-full border px-3 py-2",
-                active ? "border-primary bg-primarySoft" : "border-border bg-card",
+                active ? "border-primarySolid bg-primarySoft" : "border-border bg-card",
               )}
             >
               <Text

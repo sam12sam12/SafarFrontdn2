@@ -69,7 +69,7 @@ export function CalendarMonth({ value, onSelect, anchorISO = DEMO_TODAY }: Props
                 accessibilityState={{ selected, disabled: past }}
                 className={cn(
                   "w-9 h-9 rounded-full items-center justify-center",
-                  selected && "bg-primary",
+                  selected && "bg-primarySolid",
                   !selected && today && "border border-primaryBorder",
                 )}
               >

@@ -46,7 +46,7 @@ export function SupportComposer({ value, onChangeText, onSend, onAttach, sending
         accessibilityState={{ disabled: !canSend }}
         className={cn(
           "w-10 h-10 rounded-full items-center justify-center",
-          canSend ? "bg-primary" : "bg-disable",
+          canSend ? "bg-primarySolid" : "bg-disable",
         )}
       >
         <Icon name="send" size={18} color={canSend ? colors.onPrimary : colors.muted} />
