@@ -3,6 +3,8 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { SignInBenefits } from "@/components/screensSections/SignInSections/SignInBenefits";
+import { SignInHero } from "@/components/screensSections/SignInSections/SignInHero";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
@@ -29,58 +31,59 @@ export default function SignInScreen() {
   };
 
   return (
-    <Screen contentClassName="px-6 pb-8">
-      <View className="items-end pt-2">
+    <Screen contentClassName="px-5 pb-8">
+      <View className="flex-row items-center justify-between pt-2">
+        <Text className="text-xs font-bold uppercase tracking-[1.2px] text-muted">
+          {t("onboarding.title3")}
+        </Text>
         <Ripple
           onPress={handleBack}
-          accessibilityLabel={t("common.back")}
-          className="w-10 h-10 rounded-full bg-card border border-border items-center justify-center"
+          accessibilityLabel={t("common.close")}
+          className="w-9 h-9 rounded-full bg-card border border-border items-center justify-center"
         >
-          <Icon name="close" size={20} color={colors.text} />
+          <Icon name="close" size={18} color={colors.text} />
         </Ripple>
       </View>
 
-      <View className="items-center mt-10">
-        <View className="w-20 h-20 rounded-3xl bg-primarySoft items-center justify-center">
-          <Icon name="route" size={38} color={colors.primary} />
-        </View>
-        <Text className="text-3xl font-bold text-text text-center mt-6 leading-9">
-          {t("auth.welcomeLine1")}
-          {"\n"}
-          <Text className="text-primary">{t("auth.welcomeLine2")}</Text>
+      <SignInHero />
+
+      <Text className="text-3xl font-bold text-text leading-8 mt-6">
+        {t("auth.signInTitle")}
+      </Text>
+      <Text className="text-base-lg text-secText leading-5 mt-2">{t("auth.subtitle")}</Text>
+
+      <SignInBenefits />
+
+      <Ripple
+        onPress={handleGoogleSignIn}
+        disabled={isSigningIn}
+        accessibilityLabel={t("auth.continueWithGoogle")}
+        accessibilityState={{ disabled: isSigningIn }}
+        className="h-14 mt-6 rounded-xl bg-card border border-border shadow-card shadow-shadowColor flex-row items-center justify-center gap-3"
+      >
+        <Image
+          source={require("@/assets/images/google.png")}
+          style={{ width: 20, height: 20 }}
+          contentFit="contain"
+        />
+        <Text className="text-md font-bold text-text">
+          {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
         </Text>
-        <Text className="text-base-lg text-secText text-center leading-6 mt-3 px-2">
-          {t("auth.subtitle")}
-        </Text>
+      </Ripple>
+
+      <View className="flex-row items-center justify-center gap-1.5 mt-3 px-2">
+        <Icon name="lock-outline" size={11} color={colors.muted} />
+        <Text className="text-2xs text-secText text-center">{t("auth.secureNote")}</Text>
       </View>
 
-      <View className="mt-10">
-        <Ripple
-          onPress={handleGoogleSignIn}
-          disabled={isSigningIn}
-          accessibilityLabel={t("auth.continueWithGoogle")}
-          accessibilityState={{ disabled: isSigningIn }}
-          className="flex-row items-center justify-center gap-3 h-12 rounded-base bg-card border border-border shadow-sm shadow-shadowColor"
-        >
-          <Image
-            source={require("@/assets/images/google.png")}
-            style={{ width: 20, height: 20 }}
-            contentFit="contain"
-          />
-          <Text className="text-base-lg font-bold text-text">
-            {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
-          </Text>
-        </Ripple>
-
-        <Text className="text-xs text-secText text-center leading-5 mt-4 px-4">
-          {t("auth.termsNotice")}
-        </Text>
-      </View>
+      <Text className="text-2xs text-muted text-center leading-4 mt-4 px-3">
+        {t("auth.termsNotice")}
+      </Text>
 
       <Ripple
         onPress={handleBack}
         accessibilityLabel={t("auth.browseAsGuest")}
-        className="mt-6 items-center py-2"
+        className="mt-3 items-center py-2.5"
       >
         <Text className="text-base-lg font-semibold text-primary">
           {t("auth.browseAsGuest")}

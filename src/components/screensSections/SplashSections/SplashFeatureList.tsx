@@ -6,32 +6,39 @@ import { colors } from "@/utils/theme";
 
 const FEATURES: { icon: IconName; titleKey: string; bodyKey: string }[] = [
   { icon: "schedule", titleKey: "onboarding.dailyTrips", bodyKey: "onboarding.dailyTripsSub" },
-  { icon: "ac-unit", titleKey: "onboarding.ac", bodyKey: "onboarding.acSub" },
   { icon: "shield", titleKey: "onboarding.safeDoor", bodyKey: "onboarding.safeDoorSub" },
+  { icon: "ac-unit", titleKey: "onboarding.ac", bodyKey: "onboarding.acSub" },
 ];
 
-/** The three service guarantees on the first-launch screen. */
+/** Three compact service cards — the guarantees a passenger weighs before
+ * choosing a carrier, sized to scan in one row on a phone. */
 export function SplashFeatureList() {
   const { t } = useTranslation();
 
   return (
-    <View className="gap-2.5 mt-8">
-      {FEATURES.map((feature) => (
-        <View
-          key={feature.titleKey}
-          className="rounded-full bg-card border border-border flex-row items-center gap-3 py-2.5 pl-2.5 pr-3"
-        >
-          <View className="w-10 h-10 rounded-full bg-primarySoft items-center justify-center">
-            <Icon name={feature.icon} size={19} color={colors.primary} />
-          </View>
-          <View className="flex-1">
-            <Text className="text-base-lg font-bold text-text">{t(feature.titleKey)}</Text>
-            <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
+    <View className="mt-7">
+      <Text className="text-xs font-bold uppercase tracking-[1.2px] text-muted">
+        {t("onboarding.serviceTitle")}
+      </Text>
+
+      <View className="flex-row gap-2.5 mt-3">
+        {FEATURES.map((feature) => (
+          <View
+            key={feature.titleKey}
+            className="flex-1 rounded-xl bg-card border border-border p-3"
+          >
+            <View className="w-8 h-8 rounded-lg bg-primarySoft items-center justify-center">
+              <Icon name={feature.icon} size={17} color={colors.primary} />
+            </View>
+            <Text className="text-base-lg font-bold text-text leading-4 mt-2.5" numberOfLines={2}>
+              {t(feature.titleKey)}
+            </Text>
+            <Text className="text-2xs text-secText leading-3.5 mt-1.5" numberOfLines={3}>
               {t(feature.bodyKey)}
             </Text>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
     </View>
   );
 }
