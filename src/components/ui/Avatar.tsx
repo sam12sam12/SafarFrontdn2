@@ -54,7 +54,7 @@ export function Avatar({
         {photo ? (
           <Image source={photo as ImageSource | number} style={{ width: "100%", height: "100%" }} contentFit="cover" />
         ) : (
-          <Text className={cn("font-bold text-primary", TEXT[size])}>{initials}</Text>
+          <Text className={cn("font-bold text-avatarInk", TEXT[size])}>{initials}</Text>
         )}
       </View>
 

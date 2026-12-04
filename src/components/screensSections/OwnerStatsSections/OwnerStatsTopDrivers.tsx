@@ -27,7 +27,7 @@ export function OwnerStatsTopDrivers({
             <View key={item.driverId} className="flex-row items-center gap-2.5 py-2">
               <Text className="w-4 text-sm font-semibold text-muted">{index + 1}</Text>
               <View className="w-9 h-9 rounded-full bg-primarySoft items-center justify-center">
-                <Text className="text-sm font-bold text-primary">{driver?.initials ?? "—"}</Text>
+                <Text className="text-sm font-bold text-avatarInk">{driver?.initials ?? "—"}</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-base-lg font-semibold text-text" numberOfLines={1}>

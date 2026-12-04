@@ -31,14 +31,13 @@ export type CheckoutFormValues = z.infer<ReturnType<typeof useCheckoutSchema>>;
 
 export function getCheckoutDefaults(
   name?: string,
-  phone?: string,
   defaultPayment?: PaymentMethod | null,
 ): DefaultValues<CheckoutFormValues> {
   return {
     name: name ?? "",
-    // Never a placeholder number: empty until the account (or the passenger)
-    // actually provides one, so the placeholder text is what they see.
-    phone: phone ?? "",
+    // Always empty: no demo number is ever pre-filled, so an unset phone shows
+    // the placeholder and the passenger types their own.
+    phone: "",
     luggage: "0",
     note: "",
     payment: defaultPayment ?? null,

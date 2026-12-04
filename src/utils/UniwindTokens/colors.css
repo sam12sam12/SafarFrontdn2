@@ -24,6 +24,10 @@
        * surface that carries white (onPrimary) text. They are identical in
        * light, where #1D4ED8 already passes 4.5:1 against white. */
       --color-primarySolid: oklch(0.49 0.21 264); /* #1D4ED8 */
+      /* The initials inside an avatar circle sit on `primarySoft`, not on a
+       * filled brand surface: blue ink works there in light, but disappears
+       * into the navy circle in dark, where the letters read white. */
+      --color-avatarInk: oklch(0.49 0.21 264); /* #1D4ED8 */
       /* Gradient stops: brand heroes (white text on top) */
       --color-brandFrom: oklch(0.42 0.19 264); /* #1E3A8A */
       --color-brandMid: oklch(0.49 0.21 264); /* #1D4ED8 */
@@ -83,6 +87,7 @@
 
       /* 5.1:1 against onPrimary — the old #3B82F6 fill gave 3.58:1. */
       --color-primarySolid: oklch(0.56 0.19 259); /* #2563EB */
+      --color-avatarInk: oklch(0.973 0.006 250); /* #F5F8FD */
       /* Hero ramps stay deep so white text never sits on a light blue. */
       --color-brandFrom: oklch(0.32 0.13 264); /* #16234F */
       --color-brandMid: oklch(0.46 0.2 264); /* #1D4ED8 */
@@ -94,8 +99,8 @@
       --color-washTo: oklch(0.16 0.02 260); /* #0B1220 */
 
       /* Lines */
-      --color-border: oklch(0.345 0.03 260); /* #2A3950 */
-      --color-secBorder: oklch(0.305 0.028 260); /* #223045 */
+      --color-border: oklch(0.295 0.027 260); /* #252D3A */
+      --color-secBorder: oklch(0.263 0.024 260); /* #1E2531 */
       --color-disable: oklch(0.33 0.03 260); /* #26344A */
 
       /* Semantic */

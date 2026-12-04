@@ -9,27 +9,19 @@ import { Section } from "@/components/ui/Section";
 import type { PassengerSearch } from "@/hooks/usePassengerSearch";
 import { colors } from "@/utils/theme";
 
-/** Screen chrome: the "All Trips" title and the search filters. Pinned above
- * the list, so the controls the page is built around never scroll away. */
-export function PassengerHomeFiltersHeader({ search }: { search: PassengerSearch }) {
+/** The page body, in reading order: the boarding-pass banner leads, then the
+ * "All Trips" title and the filters, then the results. All of it scrolls — only
+ * the brand bar above it stays pinned. */
+export function PassengerHomeListHeader({ search }: { search: PassengerSearch }) {
   const { t } = useTranslation();
 
   return (
-    <View className="px-4">
-      <Section title={t("common.allTrips")} className="mt-2">
+    <>
+      <PassengerHomeBanner />
+      <Section title={t("common.allTrips")} className="mt-5 mb-3">
         <PassengerSearchFilters search={search} />
       </Section>
-    </View>
-  );
-}
-
-/** The boarding-pass banner scrolls with the results — it is content, not
- * chrome, and it is 200px tall. */
-export function PassengerHomeListHeader() {
-  return (
-    <View className="px-4">
-      <PassengerHomeBanner />
-    </View>
+    </>
   );
 }
 

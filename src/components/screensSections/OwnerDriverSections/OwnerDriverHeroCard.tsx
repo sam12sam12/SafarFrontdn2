@@ -50,7 +50,7 @@ export function OwnerDriverHeroCard({
       <View className="rounded-xl bg-primarySolid p-4 gap-3 shadow-card shadow-shadowColor">
         <View className="flex-row items-center gap-3">
           <View className="w-12 h-12 rounded-full bg-card items-center justify-center">
-            <Text className="text-lg font-bold text-primary">{driver.initials}</Text>
+            <Text className="text-lg font-bold text-avatarInk">{driver.initials}</Text>
           </View>
           <View className="flex-1">
             <Text className="text-lg font-bold text-onPrimary" numberOfLines={1}>

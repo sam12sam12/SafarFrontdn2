@@ -44,25 +44,17 @@ export function useCheckoutForm({
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: getCheckoutDefaults(profile?.name, profile?.phone, defaultPayment),
+    defaultValues: getCheckoutDefaults(profile?.name, defaultPayment),
   });
 
   // The profile and saved payment method load async — each backfills its field
   // once, but only before the passenger has touched it.
   const namePrefilled = useRef(false);
-  const phonePrefilled = useRef(false);
   const paymentPrefilled = useRef(false);
   useEffect(() => {
     if (profile && !namePrefilled.current) {
       setValue("name", profile.name);
       namePrefilled.current = true;
-    }
-  }, [profile, setValue]);
-  useEffect(() => {
-    const phone = profile?.phone?.trim();
-    if (phone && !phonePrefilled.current) {
-      setValue("phone", phone);
-      phonePrefilled.current = true;
     }
   }, [profile, setValue]);
   useEffect(() => {

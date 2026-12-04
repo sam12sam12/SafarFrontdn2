@@ -104,7 +104,7 @@ function DriverMarker({
                 onLoadEnd={() => setTracking(false)}
               />
             ) : (
-              <Text className="text-base-lg font-bold text-primary">{driver.initials}</Text>
+              <Text className="text-base-lg font-bold text-avatarInk">{driver.initials}</Text>
             )}
           </View>
         </View>
