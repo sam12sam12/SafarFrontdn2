@@ -171,6 +171,9 @@
     "terminalDetail": "وروستی رسېدل او د مسافرو د سامان ترلاسه کول"
   },
   "bookings": {
+    "guestTitle": "لا تر اوسه هیڅ سفر نشته",
+    "guestBody": "د خپلو بکینګونو، رسیدونو او ژوندي تعقیب لپاره د ګوګل سره ننوځئ.",
+    "guestHint": "ستاسو څوکۍ ستاسو د ګوګل حساب ته خوندي کیږي — پټنوم ته اړتیا نشته.",
     "title": "زما سفرونه",
     "count_one": "{{count}} سفر",
     "count_other": "{{count}} سفرونه",
@@ -504,6 +507,10 @@
     "tripsCount_one": "{{count}} سفر",
     "tripsCount_other": "{{count}} سفرونه",
     "portal": "پورټال (ډیمو)",
+    "portalPassenger": "مسافر",
+    "portalAgency": "اداره",
+    "portalDriver": "ډرایور",
+    "passengerPortal": "د مسافر پورټال",
     "driverPortal": "د ډرایور پورټال",
     "driverPortalSub": "سفرونه، لست او عاید",
     "agencyPortal": "د ادارې پورټال",

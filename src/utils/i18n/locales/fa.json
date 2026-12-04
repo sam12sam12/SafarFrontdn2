@@ -171,6 +171,9 @@
     "terminalDetail": "رسیدن نهایی و تحویل بار مسافران"
   },
   "bookings": {
+    "guestTitle": "هنوز سفرى ندارید",
+    "guestBody": "با گوگل وارد شوید تا رزروها، رسیدها و پیگیری زنده سفر خود را ببینید.",
+    "guestHint": "صندلی شما به حساب گوگل‌تان ذخیره می‌شود — بدون نیاز به رمز.",
     "title": "سفرهای من",
     "count_one": "{{count}} سفر",
     "count_other": "{{count}} سفر",
@@ -504,6 +507,10 @@
     "tripsCount_one": "{{count}} سفر",
     "tripsCount_other": "{{count}} سفر",
     "portal": "پورتال (دمو)",
+    "portalPassenger": "مسافر",
+    "portalAgency": "اداره",
+    "portalDriver": "راننده",
+    "passengerPortal": "پورتال مسافر",
     "driverPortal": "پورتال راننده",
     "driverPortalSub": "سفرها، لیست و درآمد",
     "agencyPortal": "پورتال اداره",

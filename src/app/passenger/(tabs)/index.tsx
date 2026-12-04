@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SearchTripCard } from "@/components/passenger/SearchTripCard";
 import { PassengerHomeHeader } from "@/components/screensSections/PassengerHomeSections/PassengerHomeHeader";
 import {
+  PassengerHomeFiltersHeader,
   PassengerHomeListFooter,
   PassengerHomeListHeader,
 } from "@/components/screensSections/PassengerHomeSections/PassengerHomeListChrome";
@@ -32,12 +33,17 @@ export default function PassengerHomeScreen() {
   return (
     <>
       <ScreenList<Trip>
-        header={<PassengerHomeHeader />}
+        header={
+          <>
+            <PassengerHomeHeader />
+            <PassengerHomeFiltersHeader search={search} />
+          </>
+        }
         data={search.results}
         keyExtractor={(trip) => trip.id}
         itemGap={12}
         contentContainerClassName="px-4 pb-8"
-        listHeader={<PassengerHomeListHeader search={search} />}
+        listHeader={<PassengerHomeListHeader />}
         listFooter={<PassengerHomeListFooter />}
         empty={
           <Card className="py-2">

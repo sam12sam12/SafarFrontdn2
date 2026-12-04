@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { FlashList } from "@shopify/flash-list";
 import { Text, View } from "react-native";
 
 import { Icon } from "@/components/ui/Icon";
@@ -13,39 +13,38 @@ type Props = {
   onReveal?: (item: FaqItem) => void;
 };
 
-/** Frequently asked questions with their answers already in the bundle: a tap
- * expands the answer immediately, with no API call and no waiting. Only a
- * problem the passenger types goes to the owner. */
+/** The bundled questions as a horizontal rail: one chip per question, the
+ * answer drops into the thread below when it is tapped. Nothing to expand, no
+ * second scroll area above the composer. */
 export function SupportFaqList({ items, onReveal }: Props) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  if (items.length === 0) return null;
 
   return (
-    <View className="px-4 gap-2">
-      {items.map((item) => {
-        const open = openId === item.id;
-        return (
-          <View key={item.id} className="rounded-lg bg-card border border-border overflow-hidden">
-            <Ripple
-              onPress={() => {
-                const next = open ? null : item.id;
-                setOpenId(next);
-                if (next) onReveal?.(item);
-              }}
-              accessibilityLabel={item.question}
-              className="flex-row items-center gap-2.5 px-3.5 py-3"
-            >
-              <Icon name="help-outline" size={18} color={colors.primary} />
-              <Text className="flex-1 text-base-lg font-semibold text-text">{item.question}</Text>
-              <Icon name={open ? "expand-less" : "expand-more"} size={20} color={colors.muted} />
-            </Ripple>
-            {open ? (
-              <View className="px-3.5 pb-3.5">
-                <Text className="text-base text-secText leading-5">{item.answer}</Text>
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
+    <View style={{ height: 44 }}>
+      <FlashList
+        data={items}
+        horizontal
+        keyExtractor={(item) => item.id}
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="px-4"
+        ItemSeparatorComponent={ChipGap}
+        renderItem={({ item }) => (
+          <Ripple
+            onPress={() => onReveal?.(item)}
+            accessibilityLabel={item.question}
+            className="flex-row items-center gap-2 rounded-full bg-card border border-border px-3.5 py-2"
+          >
+            <Icon name="help-outline" size={15} color={colors.primary} />
+            <Text className="text-sm font-semibold text-text" numberOfLines={1}>
+              {item.question}
+            </Text>
+          </Ripple>
+        )}
+      />
     </View>
   );
+}
+
+function ChipGap() {
+  return <View style={{ width: 8 }} />;
 }

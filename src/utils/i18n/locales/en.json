@@ -171,6 +171,9 @@
     "seatsEmpty_other": "{{count}} seats empty"
   },
   "bookings": {
+    "guestTitle": "No trips yet",
+    "guestBody": "Sign in with Google to see your bookings, receipts and live trip tracking.",
+    "guestHint": "Your seat is saved to your Google account — no password needed.",
     "title": "My Trips",
     "count_one": "{{count}} trip",
     "count_other": "{{count}} trips",
@@ -504,6 +507,10 @@
     "tripsCount_one": "{{count}} trip",
     "tripsCount_other": "{{count}} trips",
     "portal": "Portal (demo)",
+    "portalPassenger": "Passenger",
+    "portalAgency": "Agency",
+    "portalDriver": "Driver",
+    "passengerPortal": "Passenger portal",
     "driverPortal": "Driver portal",
     "driverPortalSub": "Trips, manifest and earnings",
     "agencyPortal": "Agency portal",

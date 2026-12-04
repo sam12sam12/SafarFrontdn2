@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAuth } from "@/hooks/useAuth";
 import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
@@ -13,7 +14,12 @@ export function usePassengerBookings() {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("all");
 
-  const bookingsQuery = useBookingsQuery("passenger");
+  // A guest sees no bookings at all: the request is never sent, so the demo
+  // account the API impersonates can't leak its trips into My Trips.
+  const { isSignedIn, isPending: sessionPending, signIn } = useAuth();
+  const bookingsQuery = useBookingsQuery("passenger", {
+    enabled: isSignedIn && !sessionPending,
+  });
   const tripsQuery = useTripsQuery();
   const { data: drivers } = useDriversQuery();
 
@@ -55,6 +61,9 @@ export function usePassengerBookings() {
   return {
     t,
     router,
+    isSignedIn,
+    sessionPending,
+    signIn,
     tab,
     setTab,
     tabs,

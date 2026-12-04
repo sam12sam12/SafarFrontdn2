@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { OwnerTripCard } from "@/components/owner/OwnerTripCard";
 import {
   OwnerTripsEmptyCard,
+  OwnerTripsFiltersHeader,
   OwnerTripsListHeader,
 } from "@/components/screensSections/OwnerTripsSections/OwnerTripsListChrome";
 import { OwnerTripsHeader } from "@/components/screensSections/OwnerTripsSections/OwnerTripsHeader";
@@ -12,6 +13,7 @@ import { OwnerTripsSheets } from "@/components/screensSections/OwnerTripsSection
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { Screen } from "@/components/ui/Screen";
+import { PortalSwitcher } from "@/components/ui/PortalSwitcher";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
@@ -38,7 +40,13 @@ export default function OwnerTripsScreen() {
     return (
       <Screen
         contentClassName="pb-8"
-        header={<OwnerTripsHeader board={board} />}
+        header={
+          <>
+            <OwnerTripsHeader board={board} />
+            <PortalSwitcher />
+            <OwnerTripsFiltersHeader board={board} />
+          </>
+        }
         floatingFooter
         footer={footer}
       >
@@ -55,7 +63,13 @@ export default function OwnerTripsScreen() {
   return (
     <>
       <ScreenList<Trip>
-        header={<OwnerTripsHeader board={board} />}
+        header={
+          <>
+            <OwnerTripsHeader board={board} />
+            <PortalSwitcher />
+            <OwnerTripsFiltersHeader board={board} />
+          </>
+        }
         floatingFooter
         footer={footer}
         data={board.rest}

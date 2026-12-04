@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { OwnerTripBookingsCard } from "@/components/owner/OwnerTripBookingsCard";
 import { OwnerBookingFilters } from "@/components/owner/OwnerBookingFilters";
+import { OwnerTripBookingsCard } from "@/components/owner/OwnerTripBookingsCard";
 import { OwnerBookingsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -15,11 +15,34 @@ export default function OwnerBookingsScreen() {
   const { t, status, kind, search, counts, groups } = board;
 
   const header = (
-    <AppHeader
-      title={t("owner.bookingsTitle")}
-      subtitle={t("owner.bookingsSubtitle")}
-      showBack={false}
-    />
+    <View>
+      <AppHeader
+        title={t("owner.bookingsTitle")}
+        subtitle={t("owner.bookingsSubtitle")}
+        showBack={false}
+      />
+      <View className="px-4 pt-1">
+        <Field
+          placeholder={t("owner.searchBooking")}
+          value={search}
+          onChangeText={board.setSearch}
+          icon="search"
+        />
+        <View className="mt-3">
+          <OwnerBookingFilters
+            status={status}
+            kind={kind}
+            counts={counts}
+            onStatusChange={board.setStatus}
+            onKindChange={board.setKind}
+            onClear={() => {
+              board.setStatus("all");
+              board.setKind("all");
+            }}
+          />
+        </View>
+      </View>
+    </View>
   );
 
   // Cards are grouped by departure, so a loaded bookings page with the trips
@@ -38,43 +61,18 @@ export default function OwnerBookingsScreen() {
       data={groups}
       keyExtractor={(group) => group.trip.id}
       itemGap={12}
-      contentContainerClassName="px-4 pb-8"
-      listHeader={
-        <View>
-          <Field
-            placeholder={t("owner.searchBooking")}
-            value={search}
-            onChangeText={board.setSearch}
-            icon="search"
-          />
-          <View className="mt-3">
-            <OwnerBookingFilters
-              status={status}
-              kind={kind}
-              counts={counts}
-              onStatusChange={board.setStatus}
-              onKindChange={board.setKind}
-              onClear={() => {
-                board.setStatus("all");
-                board.setKind("all");
-              }}
-            />
-          </View>
-        </View>
-      }
+      contentContainerClassName="px-4 pb-8 pt-3"
       empty={
-        <View className="mt-3">
-          <EmptyState
-            icon={status === "new" ? "inbox" : "confirmation-number"}
-            title={status === "new" ? t("owner.noPendingRequests") : t("owner.nothingHere")}
-            description={
-              !board.hasFilters ? t("owner.requestsEmptyBody") : t("owner.bookingsEmptyFilterBody")
-            }
-            actionLabel={board.hasFilters ? t("common.clearAll") : undefined}
-            onAction={board.hasFilters ? board.clearFilters : undefined}
-            position="top"
-          />
-        </View>
+        <EmptyState
+          icon={status === "new" ? "inbox" : "confirmation-number"}
+          title={status === "new" ? t("owner.noPendingRequests") : t("owner.nothingHere")}
+          description={
+            !board.hasFilters ? t("owner.requestsEmptyBody") : t("owner.bookingsEmptyFilterBody")
+          }
+          actionLabel={board.hasFilters ? t("common.clearAll") : undefined}
+          onAction={board.hasFilters ? board.clearFilters : undefined}
+          position="top"
+        />
       }
       renderItem={({ item }) => (
         <OwnerTripBookingsCard

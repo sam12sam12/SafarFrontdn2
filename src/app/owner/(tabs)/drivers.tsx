@@ -19,11 +19,28 @@ export default function OwnerDriversScreen() {
   const { t, visible, total, filtered, clearAll } = board;
 
   const header = (
-    <AppHeader
-      title={t("owner.driversTitle")}
-      subtitle={t("owner.driversSubtitle")}
-      showBack={false}
-    />
+    <View>
+      <AppHeader
+        title={t("owner.driversTitle")}
+        subtitle={t("owner.driversSubtitle")}
+        showBack={false}
+      />
+      <View className="px-4 pt-1">
+        <Field
+          placeholder={t("owner.searchDriver")}
+          value={board.search}
+          onChangeText={board.setSearch}
+          icon="search"
+        />
+        <View className="mt-3">
+          <FilterChips
+            options={board.filters}
+            value={board.filter}
+            onChange={board.setFilter}
+          />
+        </View>
+      </View>
+    </View>
   );
 
   if (board.driversQuery.isLoading) {
@@ -52,25 +69,7 @@ export default function OwnerDriversScreen() {
       data={visible}
       keyExtractor={(driver) => driver.id}
       itemGap={12}
-      contentContainerClassName="px-4 pb-28"
-      listHeader={
-        <View>
-          <Field
-            className="mt-3"
-            placeholder={t("owner.searchDriver")}
-            value={board.search}
-            onChangeText={board.setSearch}
-            icon="search"
-          />
-          <View className="mt-3 mb-3">
-            <FilterChips
-              options={board.filters}
-              value={board.filter}
-              onChange={board.setFilter}
-            />
-          </View>
-        </View>
-      }
+      contentContainerClassName="px-4 pb-28 pt-3"
       empty={
         <EmptyState
           icon="person-search"
@@ -84,9 +83,7 @@ export default function OwnerDriversScreen() {
       renderItem={({ item }) => (
         <DriverRow
           driver={item}
-          onPress={() =>
-            router.push({ pathname: "/owner/driver/[id]", params: { id: item.id } })
-          }
+          onPress={() => router.push({ pathname: "/owner/driver/[id]", params: { id: item.id } })}
         />
       )}
       refreshing={board.driversQuery.isRefetching}

@@ -53,23 +53,6 @@ export function EditProfileCard({ screen }: { screen: EditPassengerProfileScreen
           />
         )}
       />
-      <Controller
-        control={control}
-        name="email"
-        render={({ field, fieldState }) => (
-          <Field
-            className="mt-3"
-            label={t("editProfile.email")}
-            icon="mail-outline"
-            keyboardType="email-address"
-            value={field.value ?? ""}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-            placeholder="name@example.com"
-          />
-        )}
-      />
     </Card>
   );
 }

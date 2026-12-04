@@ -12,7 +12,6 @@ export function useCheckoutSchema() {
     .object({
       name: z.string().trim().min(1, t("payment.fullName")),
       phone: z.string().trim(),
-      tazkira: z.string().trim(),
       luggage: z.string(),
       note: z.string().trim().optional(),
       payment: z.enum(["hesabpay", "cash"]).nullable(),
@@ -32,12 +31,14 @@ export type CheckoutFormValues = z.infer<ReturnType<typeof useCheckoutSchema>>;
 
 export function getCheckoutDefaults(
   name?: string,
+  phone?: string,
   defaultPayment?: PaymentMethod | null,
 ): DefaultValues<CheckoutFormValues> {
   return {
     name: name ?? "",
-    phone: "0700 123 456",
-    tazkira: "TK-982410-KD",
+    // Never a placeholder number: empty until the account (or the passenger)
+    // actually provides one, so the placeholder text is what they see.
+    phone: phone ?? "",
     luggage: "0",
     note: "",
     payment: defaultPayment ?? null,

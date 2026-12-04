@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type AppRole = "passenger" | "driver" | "owner";
+export type AppRole = "passenger" | "driver" | "owner";
 
 type SessionState = {
   role: AppRole;

@@ -20,8 +20,8 @@ type Props = {
   luggageLabel: (luggage: string) => string;
 };
 
-/** Name, phone, tazkira, luggage and the free-text note — one card, so the
- * checkout screen never holds form JSX. */
+/** Name, phone, luggage and the free-text note — one card, so the checkout
+ * screen never holds form JSX. */
 export function CheckoutPassengerCard({ control, luggageLabel }: Props) {
   const { t } = useTranslation();
   const [luggageSheet, setLuggageSheet] = useState(false);
@@ -60,46 +60,25 @@ export function CheckoutPassengerCard({ control, luggageLabel }: Props) {
         )}
       />
 
-      <View className="flex-row gap-2.5 mt-3">
-        <View className="flex-1">
-          <Text className={LABEL}>{t("payment.phone")}</Text>
-          <Controller
-            control={control}
-            name="phone"
-            render={({ field, fieldState }) => (
-              <CheckoutInputShell icon="phone" error={fieldState.error?.message}>
-                <TextInput
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  keyboardType="phone-pad"
-                  placeholder={t("payment.phonePlaceholder")}
-                  placeholderTextColor={colors.placeholder}
-                  className="flex-1 text-base-lg font-semibold text-text"
-                />
-              </CheckoutInputShell>
-            )}
-          />
-        </View>
-        <View className="flex-1">
-          <Text className={LABEL}>{t("payment.tazkira")}</Text>
-          <Controller
-            control={control}
-            name="tazkira"
-            render={({ field, fieldState }) => (
-              <CheckoutInputShell icon="fingerprint" error={fieldState.error?.message}>
-                <TextInput
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder={t("payment.tazkiraPlaceholder")}
-                  placeholderTextColor={colors.placeholder}
-                  className="flex-1 text-base-lg font-semibold text-text"
-                />
-              </CheckoutInputShell>
-            )}
-          />
-        </View>
+      <View className="mt-3">
+        <Text className={LABEL}>{t("payment.phone")}</Text>
+        <Controller
+          control={control}
+          name="phone"
+          render={({ field, fieldState }) => (
+            <CheckoutInputShell icon="phone" error={fieldState.error?.message}>
+              <TextInput
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                keyboardType="phone-pad"
+                placeholder={t("payment.phonePlaceholder")}
+                placeholderTextColor={colors.placeholder}
+                className="flex-1 text-base-lg font-semibold text-text"
+              />
+            </CheckoutInputShell>
+          )}
+        />
       </View>
 
       <View className="mt-4">

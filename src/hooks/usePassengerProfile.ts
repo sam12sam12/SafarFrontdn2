@@ -33,7 +33,10 @@ export function usePassengerProfile() {
   const identity = isSignedIn
     ? {
         name: profileQuery.data?.name ?? "",
-        subtitle: profileQuery.data?.phone ?? "",
+        // The account's sign-in address reads better than the phone here, and
+        // it is what the owner uses to reach them. Phone stays as the fallback
+        // for a profile that has no email on file.
+        subtitle: profileQuery.data?.email || profileQuery.data?.phone || "",
         initials: profileQuery.data?.initials ?? "",
         avatarUrl: profileQuery.data?.avatarUrl,
       }

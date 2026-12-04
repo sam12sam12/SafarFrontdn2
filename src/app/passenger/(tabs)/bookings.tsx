@@ -1,3 +1,7 @@
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+
+import { BookingsGuestCard } from "@/components/screensSections/PassengerBookingsSections/BookingsGuestCard";
 import {
   BookingRowItem,
   bookingEmptyState,
@@ -13,13 +17,35 @@ import { Segmented } from "@/components/ui/Segmented";
 import { usePassengerBookings } from "@/hooks/usePassengerBookings";
 
 export default function PassengerBookingsScreen() {
+  const { t } = useTranslation();
   const screen = usePassengerBookings();
-  const { t, router, tab, setTab, tabs, bookingsQuery, refreshing, refresh } = screen;
+  const { router, tab, setTab, tabs, bookingsQuery, refreshing, refresh } = screen;
+
+  const header = <AppHeader title={t("bookings.title")} showBack={false} />;
+
+  if (screen.sessionPending) {
+    return (
+      <Screen contentClassName="pb-8">
+        {header}
+        <BookingsSkeleton />
+      </Screen>
+    );
+  }
+
+  // No session, no trips: the board stays empty and offers the way in.
+  if (!screen.isSignedIn) {
+    return (
+      <Screen contentClassName="pb-8">
+        {header}
+        <BookingsGuestCard onSignIn={screen.signIn} />
+      </Screen>
+    );
+  }
 
   if (bookingsQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8">
-        <AppHeader title={t("bookings.title")} showBack={false} />
+        {header}
         <BookingsSkeleton />
       </Screen>
     );
@@ -27,15 +53,19 @@ export default function PassengerBookingsScreen() {
 
   return (
     <ScreenList<BookingRow>
-      header={<AppHeader title={t("bookings.title")} showBack={false} />}
+      header={
+        <>
+          {header}
+          <View className="px-4 pb-1">
+            <Segmented options={tabs} value={tab} onChange={setTab} compact />
+          </View>
+        </>
+      }
       data={toBookingRows(screen)}
       keyExtractor={(row) => `${row.kind}-${row.booking.id}`}
       getItemType={(row) => row.kind}
       itemGap={12}
       contentContainerClassName="px-4 pb-8"
-      listHeader={
-        <Segmented options={tabs} value={tab} onChange={setTab} compact />
-      }
       listFooter={<AppButton label={t("home.checkAvailable")} onPress={() => router.push("/passenger")} variant="outline" size="sm" pill icon="search" iconPosition="left" className="mt-1" />}
       empty={bookingEmptyState(screen)}
       renderItem={({ item }) => <BookingRowItem row={item} screen={screen} />}

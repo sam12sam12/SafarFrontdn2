@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 
 import { DriverHeroCard, DriverScheduleCard } from "@/components/driver/DriverTripCards";
 import { DriverTripsEmpty, DriverTripsTabs } from "@/components/screensSections/DriverTripsSections/DriverTripsTabs";
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
+import { PortalSwitcher } from "@/components/ui/PortalSwitcher";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { useDriverTripsBoard } from "@/hooks/useDriverTripsBoard";
@@ -45,23 +47,28 @@ export default function DriverTripsScreen() {
 
   return (
     <ScreenList<Trip>
-      header={header}
+      header={
+        <>
+          {header}
+          <PortalSwitcher />
+          <View className="px-4 pt-2">
+            <DriverTripsTabs board={board} />
+          </View>
+        </>
+      }
       data={visible}
       keyExtractor={(trip) => trip.id}
       itemGap={12}
       contentContainerClassName="px-4 pb-8"
       listHeader={
-        <>
-          <DriverTripsTabs board={board} />
-          {/* Next departure — leads the trip cards, not the tabs */}
-          {tab === "upcoming" && nextTrip ? (
-            <DriverHeroCard
-              trip={nextTrip}
-              driver={driver}
-              onPress={() => board.openTrip(nextTrip)}
-            />
-          ) : null}
-        </>
+        /* Next departure — leads the trip cards, under the pinned tabs */
+        tab === "upcoming" && nextTrip ? (
+          <DriverHeroCard
+            trip={nextTrip}
+            driver={driver}
+            onPress={() => board.openTrip(nextTrip)}
+          />
+        ) : null
       }
       empty={<DriverTripsEmpty />}
       renderItem={({ item }) => (

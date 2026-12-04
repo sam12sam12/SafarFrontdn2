@@ -19,11 +19,17 @@ import { QUERY_KEYS } from "./queryKeys";
 
 export type { AddWalkInInput, CreateBookingInput, RateBookingInput, UpdateBookingInput };
 
-export function useBookingsQuery(scope: "passenger" | "owner") {
+/** `enabled: false` holds the request back entirely — a guest has no bookings,
+ * and the API would otherwise answer with the seeded demo account's. */
+export function useBookingsQuery(
+  scope: "passenger" | "owner",
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: QUERY_KEYS.bookings.list(scope),
     queryFn: () => getBookings(scope),
     placeholderData: (previous) => previous,
+    enabled,
   });
 }
 

@@ -32,21 +32,27 @@ export default function OwnerChatsScreen() {
   }, [conversationsQuery.data, search]);
 
   const header = (
-    <AppHeader title={t("owner.chat.title")} subtitle={t("owner.chat.subtitle")} showBack={false} />
+    <View>
+      <AppHeader
+        title={t("owner.chat.title")}
+        subtitle={t("owner.chat.subtitle")}
+        showBack={false}
+      />
+      <View className="px-4 pb-2">
+        <Field
+          icon="search"
+          placeholder={t("owner.chat.searchPlaceholder")}
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
+    </View>
   );
 
   if (conversationsQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8" header={header}>
-        <View className="px-4 mb-3">
-          <Field
-            icon="search"
-            placeholder={t("owner.chat.searchPlaceholder")}
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
-        <View className="px-4 gap-2.5">
+        <View className="px-4 gap-2.5 pt-3">
           {[0, 1, 2, 3].map((key) => (
             <Skeleton key={key} className="h-20 rounded-lg" />
           ))}
@@ -61,17 +67,7 @@ export default function OwnerChatsScreen() {
       data={filtered}
       keyExtractor={(conversation) => conversation.id}
       itemGap={10}
-      contentContainerClassName="px-4 pb-8"
-      listHeader={
-        <View className="mb-3">
-          <Field
-            icon="search"
-            placeholder={t("owner.chat.searchPlaceholder")}
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
-      }
+      contentContainerClassName="px-4 pb-8 pt-3"
       empty={
         <EmptyState
           icon="forum"

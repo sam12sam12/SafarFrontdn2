@@ -12,18 +12,16 @@ import type { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
 
 type Board = ReturnType<typeof useOwnerTripsBoard>;
 
-/** Search, the section title, the filter row and the highlighted next
- * departure — everything that scrolls above the day's list. */
-export function OwnerTripsListHeader({ board }: { board: Board }) {
-  const router = useRouter();
+/** The search field, the "Trips" title and the filter row — pinned under the
+ * brand bar, so the board's controls never scroll away with the cards. */
+export function OwnerTripsFiltersHeader({ board }: { board: Board }) {
   const { t } = useTranslation();
-  const { upcoming } = board;
 
   return (
-    <>
+    <View className="px-4">
       {board.searchOpen ? (
         <Field
-          className="mt-3"
+          className="mt-2"
           placeholder={t("owner.searchTrips")}
           value={board.search}
           onChangeText={board.setSearch}
@@ -31,22 +29,28 @@ export function OwnerTripsListHeader({ board }: { board: Board }) {
         />
       ) : null}
 
-      <Section title={t("owner.tripsTitle")}>
+      <Section title={t("owner.tripsTitle")} className="mt-2">
         <OwnerTripsFilters board={board} />
       </Section>
+    </View>
+  );
+}
 
-      {upcoming ? (
-        <View className="mt-3">
-          <OwnerNextTripCard
-            trip={upcoming}
-            driver={board.driverOf(upcoming.driverId)}
-            onPress={() =>
-              router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })
-            }
-          />
-        </View>
-      ) : null}
-    </>
+/** The highlighted next departure — content, so it scrolls with the cards. */
+export function OwnerTripsListHeader({ board }: { board: Board }) {
+  const router = useRouter();
+  const { upcoming } = board;
+
+  if (!upcoming) return null;
+
+  return (
+    <View className="mt-3">
+      <OwnerNextTripCard
+        trip={upcoming}
+        driver={board.driverOf(upcoming.driverId)}
+        onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })}
+      />
+    </View>
   );
 }
 
