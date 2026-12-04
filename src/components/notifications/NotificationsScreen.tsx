@@ -8,10 +8,9 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
-import LazyMountView from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
+import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Section as PageSection } from "@/components/ui/Section";
 import { showToast } from "@/components/ui/Toast";
 import {
   useMarkAllNotificationsReadMutation,
@@ -31,6 +30,12 @@ const TONE: Record<NotificationTone, { bg: string; color: string }> = {
   slate: { bg: "bg-disable", color: colors.secText },
 };
 
+/** Today/Earlier become real list rows, so the whole feed — headings included —
+ * is one virtualized list instead of two nested `.map()` sections. */
+type Row =
+  | { kind: "header"; id: string; title: string }
+  | { kind: "item"; id: string; item: AppNotification };
+
 export function NotificationsScreen({ role }: { role: NotificationRole }) {
   const { t, i18n } = useTranslation();
   const query = useNotificationsQuery(role);
@@ -40,12 +45,22 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
   const items = useMemo(() => query.data ?? [], [query.data]);
   const unread = items.filter((item) => !item.read).length;
 
-  const { today, earlier } = useMemo(() => {
-    return {
-      today: items.filter((item) => isToday(item.at.slice(0, 10))),
-      earlier: items.filter((item) => !isToday(item.at.slice(0, 10))),
-    };
-  }, [items]);
+  const rows = useMemo<Row[]>(() => {
+    const today = items.filter((item) => isToday(item.at.slice(0, 10)));
+    const earlier = items.filter((item) => !isToday(item.at.slice(0, 10)));
+    const out: Row[] = [];
+
+    if (today.length > 0) {
+      out.push({ kind: "header", id: "today", title: t("notifications.today") });
+      for (const item of today) out.push({ kind: "item", id: item.id, item });
+    }
+    if (earlier.length > 0) {
+      out.push({ kind: "header", id: "earlier", title: t("notifications.earlier") });
+      for (const item of earlier) out.push({ kind: "item", id: item.id, item });
+    }
+
+    return out;
+  }, [items, t]);
 
   const header = (
     <AppHeader
@@ -70,21 +85,27 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
     />
   );
 
-  return (
-    <Screen
-      contentClassName="pb-8"
-      header={header}
-      refreshing={query.isRefetching}
-      onRefresh={() => query.refetch()}
-    >
-      {query.isLoading ? (
+  if (query.isLoading) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
         <View className="px-4 pt-4 gap-3">
           {[0, 1, 2].map((key) => (
             <Skeleton key={key} className="h-20 rounded-lg" />
           ))}
         </View>
-      ) : items.length === 0 ? (
-        <View className="px-4 pt-6">
+      </Screen>
+    );
+  }
+
+  return (
+    <ScreenList<Row>
+      header={header}
+      data={rows}
+      keyExtractor={(row) => row.id}
+      getItemType={(row) => row.kind}
+      contentContainerClassName="px-4 pb-8"
+      empty={
+        <View className="pt-6">
           <EmptyState
             icon="notifications-none"
             title={t("notifications.emptyTitle")}
@@ -92,37 +113,23 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
             position="top"
           />
         </View>
-      ) : (
-        <LazyMountView className="px-4">
-          {today.length > 0 ? (
-            <Section title={t("notifications.today")} items={today} lng={i18n.language} onPress={(id) => markRead.mutate(id)} />
-          ) : null}
-          {earlier.length > 0 ? (
-            <Section title={t("notifications.earlier")} items={earlier} lng={i18n.language} onPress={(id) => markRead.mutate(id)} />
-          ) : null}
-        </LazyMountView>
-      )}
-    </Screen>
-  );
-}
-
-function Section({
-  title,
-  items,
-  lng,
-  onPress,
-}: {
-  title: string;
-  items: AppNotification[];
-  lng: string;
-  onPress: (id: string) => void;
-}) {
-  return (
-    <PageSection title={title}>
-      {items.map((item) => (
-        <NotificationRow key={item.id} item={item} lng={lng} onPress={() => onPress(item.id)} />
-      ))}
-    </PageSection>
+      }
+      renderItem={({ item }) =>
+        item.kind === "header" ? (
+          <Text className="text-xl font-bold text-text mt-6 mb-3">{item.title}</Text>
+        ) : (
+          <View className="mb-3">
+            <NotificationRow
+              item={item.item}
+              lng={i18n.language}
+              onPress={() => markRead.mutate(item.item.id)}
+            />
+          </View>
+        )
+      }
+      refreshing={query.isRefetching}
+      onRefresh={() => query.refetch()}
+    />
   );
 }
 

@@ -1,6 +1,7 @@
+import { FlashList } from "@shopify/flash-list";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { SupportConversationCard } from "@/components/passenger/support/SupportConversationCard";
 import { AppButton } from "@/components/ui/AppButton";
@@ -47,36 +48,38 @@ export function SupportConversationsPanel({ onOpenConversation, onStartNew }: Pr
         />
       </View>
 
-      <ScrollView
-        className="flex-1 mt-4"
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerClassName="px-4 pb-6 gap-2.5"
-      >
-        <Section title={t("support.previous")} className="mt-0 mb-1" />
-
+      <View className="flex-1 mt-4">
         {conversationsQuery.isLoading ? (
-          <View className="gap-2.5">
+          <View className="px-4 gap-2.5">
             {[0, 1, 2].map((key) => (
               <Skeleton key={key} className="h-20 rounded-lg" />
             ))}
           </View>
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={search.trim() ? "search-off" : "chat-bubble-outline"}
-            title={search.trim() ? t("support.noResults") : t("support.emptyTitle")}
-            description={search.trim() ? undefined : t("support.emptyBody")}
-          />
         ) : (
-          filtered.map((conversation) => (
-            <SupportConversationCard
-              key={conversation.id}
-              conversation={conversation}
-              onPress={() => onOpenConversation(conversation.id)}
-            />
-          ))
+          <FlashList
+            data={filtered}
+            keyExtractor={(conversation) => conversation.id}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            contentContainerClassName="px-4 pb-6"
+            ItemSeparatorComponent={ThreadGap}
+            ListHeaderComponent={<Section title={t("support.previous")} className="mt-0 mb-1" />}
+            ListEmptyComponent={
+              <EmptyState
+                icon={search.trim() ? "search-off" : "chat-bubble-outline"}
+                title={search.trim() ? t("support.noResults") : t("support.emptyTitle")}
+                description={search.trim() ? undefined : t("support.emptyBody")}
+              />
+            }
+            renderItem={({ item }) => (
+              <SupportConversationCard
+                conversation={item}
+                onPress={() => onOpenConversation(item.id)}
+              />
+            )}
+          />
         )}
-      </ScrollView>
+      </View>
 
       <View className="px-4 py-3 border-t border-border bg-card">
         <AppButton
@@ -88,4 +91,8 @@ export function SupportConversationsPanel({ onOpenConversation, onStartNew }: Pr
       </View>
     </View>
   );
+}
+
+function ThreadGap() {
+  return <View className="h-2.5" />;
 }

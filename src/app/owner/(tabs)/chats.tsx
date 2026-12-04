@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { SupportConversationCard } from "@/components/passenger/support/SupportConversationCard";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
+import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSupportConversationsQuery } from "@/lib/queries/supportQueries";
 
@@ -30,59 +31,69 @@ export default function OwnerChatsScreen() {
     );
   }, [conversationsQuery.data, search]);
 
-  return (
-    <Screen scroll={false}>
-      <AppHeader title={t("owner.chat.title")} subtitle={t("owner.chat.subtitle")} showBack={false} />
+  const header = (
+    <AppHeader title={t("owner.chat.title")} subtitle={t("owner.chat.subtitle")} showBack={false} />
+  );
 
-      <View className="px-4 mb-3">
-        <Field
-          icon="search"
-          placeholder={t("owner.chat.searchPlaceholder")}
-          value={search}
-          onChangeText={setSearch}
-        />
-      </View>
-
-      <ScrollView
-        className="flex-1"
-        showsVerticalScrollIndicator={false}
-        contentContainerClassName="px-4 pb-6 gap-2.5"
-      >
-        {conversationsQuery.isLoading ? (
-          <View className="gap-2.5">
-            {[0, 1, 2, 3].map((key) => (
-              <Skeleton key={key} className="h-20 rounded-lg" />
-            ))}
-          </View>
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon="forum"
-            title={search.trim() ? t("support.noResults") : t("owner.chat.empty")}
-            description={search.trim() ? undefined : t("owner.chat.emptyBody")}
+  if (conversationsQuery.isLoading) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
+        <View className="px-4 mb-3">
+          <Field
+            icon="search"
+            placeholder={t("owner.chat.searchPlaceholder")}
+            value={search}
+            onChangeText={setSearch}
           />
-        ) : (
-          filtered.map((conversation) => (
-            <View key={conversation.id}>
-              <View className="flex-row items-center justify-between px-1 mb-1">
-                <Text className="text-2xs font-bold text-secText uppercase tracking-wide">
-                  {conversation.passengerName ?? t("owner.chat.passenger")}
-                </Text>
-                {(conversation.unreadForOwner ?? 0) > 0 ? (
-                  <View className="min-w-5 h-5 px-1.5 rounded-full bg-error items-center justify-center">
-                    <Text className="text-2xs font-bold text-onPrimary">
-                      {conversation.unreadForOwner}
-                    </Text>
-                  </View>
-                ) : null}
+        </View>
+        <View className="px-4 gap-2.5">
+          {[0, 1, 2, 3].map((key) => (
+            <Skeleton key={key} className="h-20 rounded-lg" />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <ScreenList
+      header={header}
+      data={filtered}
+      keyExtractor={(conversation) => conversation.id}
+      itemGap={10}
+      contentContainerClassName="px-4 pb-8"
+      listHeader={
+        <View className="mb-3">
+          <Field
+            icon="search"
+            placeholder={t("owner.chat.searchPlaceholder")}
+            value={search}
+            onChangeText={setSearch}
+          />
+        </View>
+      }
+      empty={
+        <EmptyState
+          icon="forum"
+          title={search.trim() ? t("support.noResults") : t("owner.chat.empty")}
+          description={search.trim() ? undefined : t("owner.chat.emptyBody")}
+        />
+      }
+      renderItem={({ item }) => (
+        <View>
+          <View className="flex-row items-center justify-between px-1 mb-1">
+            <Text className="text-2xs font-bold text-secText uppercase tracking-wide">
+              {item.passengerName ?? t("owner.chat.passenger")}
+            </Text>
+            {(item.unreadForOwner ?? 0) > 0 ? (
+              <View className="min-w-5 h-5 px-1.5 rounded-full bg-error items-center justify-center">
+                <Text className="text-2xs font-bold text-onPrimary">{item.unreadForOwner}</Text>
               </View>
-              <SupportConversationCard
-                conversation={conversation}
-                href={`/owner/chat/${conversation.id}`}
-              />
-            </View>
-          ))
-        )}
-      </ScrollView>
-    </Screen>
+            ) : null}
+          </View>
+          <SupportConversationCard conversation={item} href={`/owner/chat/${item.id}`} />
+        </View>
+      )}
+    />
   );
 }

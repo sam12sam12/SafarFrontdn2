@@ -1,20 +1,19 @@
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
 import { DriverHeroCard, DriverScheduleCard } from "@/components/driver/DriverTripCards";
 import { DriverTripsEmpty, DriverTripsTabs } from "@/components/screensSections/DriverTripsSections/DriverTripsTabs";
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
-import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
+import { ScreenList } from "@/components/ui/ScreenList";
 import { useDriverTripsBoard } from "@/hooks/useDriverTripsBoard";
+import type { Trip } from "@/lib/api/types";
 
 export default function DriverTripsScreen() {
   const { t } = useTranslation();
   const board = useDriverTripsBoard();
-  const { router, driverQuery, tripsQuery, driver, isLoading, unread, tab, nextTrip, visible } =
-    board;
+  const { router, driverQuery, tripsQuery, driver, isLoading, unread, tab, nextTrip, visible } = board;
 
   const header = (
     <AppHeader
@@ -31,58 +30,45 @@ export default function DriverTripsScreen() {
     />
   );
 
-  return (
-    <Screen
-      contentClassName="pb-8"
-      header={header}
-      refreshing={tripsQuery.isRefetching || driverQuery.isRefetching}
-      onRefresh={() => {
-        tripsQuery.refetch();
-        driverQuery.refetch();
-      }}
-    >
-      {isLoading || !driver ? (
-        <DriverTripsSkeleton />
-      ) : (
-        <View className="px-4">
-          <DriverTripsTabs board={board} />
+  const refresh = () => {
+    tripsQuery.refetch();
+    driverQuery.refetch();
+  };
 
+  if (isLoading || !driver) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
+        <DriverTripsSkeleton />
+      </Screen>
+    );
+  }
+
+  return (
+    <ScreenList<Trip>
+      header={header}
+      data={visible}
+      keyExtractor={(trip) => trip.id}
+      itemGap={12}
+      contentContainerClassName="px-4 pb-8"
+      listHeader={
+        <>
+          <DriverTripsTabs board={board} />
           {/* Next departure — leads the trip cards, not the tabs */}
           {tab === "upcoming" && nextTrip ? (
-            <View className="mt-3">
-              <DriverHeroCard
-                trip={nextTrip}
-                driver={driver}
-                onPress={() => board.openTrip(nextTrip)}
-              />
-            </View>
+            <DriverHeroCard
+              trip={nextTrip}
+              driver={driver}
+              onPress={() => board.openTrip(nextTrip)}
+            />
           ) : null}
-
-          {/* the schedule list is the heavy part — the tabs and the next
-           * departure card above stay mounted so the tab answers instantly */}
-          <LazyMountView
-            className="gap-3 mt-3"
-            placeholder={
-              <View className="gap-3">
-                <DriverTripsSkeleton />
-              </View>
-            }
-          >
-            {visible.length === 0 ? (
-              <DriverTripsEmpty />
-            ) : (
-              visible.map((trip) => (
-                <DriverScheduleCard
-                  key={trip.id}
-                  trip={trip}
-                  driver={driver}
-                  onPress={() => board.openTrip(trip)}
-                />
-              ))
-            )}
-          </LazyMountView>
-        </View>
+        </>
+      }
+      empty={<DriverTripsEmpty />}
+      renderItem={({ item }) => (
+        <DriverScheduleCard trip={item} driver={driver} onPress={() => board.openTrip(item)} />
       )}
-    </Screen>
+      refreshing={tripsQuery.isRefetching || driverQuery.isRefetching}
+      onRefresh={refresh}
+    />
   );
 }

@@ -1,19 +1,22 @@
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 
-import { OwnerDriversList } from "@/components/screensSections/OwnerDriversSections/OwnerDriversList";
+import { DriverRow } from "@/components/owner/DriverRow";
 import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { Screen } from "@/components/ui/Screen";
+import { ScreenList } from "@/components/ui/ScreenList";
 import { useOwnerDriversBoard } from "@/hooks/useOwnerDriversBoard";
+import type { Driver } from "@/lib/api/types";
 
 export default function OwnerDriversScreen() {
   const router = useRouter();
   const board = useOwnerDriversBoard();
-  const { t } = board;
+  const { t, visible, total, filtered, clearAll } = board;
 
   const header = (
     <AppHeader
@@ -32,12 +35,9 @@ export default function OwnerDriversScreen() {
   }
 
   return (
-    <Screen
-      contentClassName="pb-8"
+    <ScreenList<Driver>
       header={header}
       floatingFooter
-      refreshing={board.driversQuery.isRefetching}
-      onRefresh={() => board.driversQuery.refetch()}
       footer={
         <View className="items-end px-4 py-3">
           <AppButton
@@ -49,26 +49,48 @@ export default function OwnerDriversScreen() {
           />
         </View>
       }
-    >
-      <View className="px-4">
-        <Field
-          className="mt-3"
-          placeholder={t("owner.searchDriver")}
-          value={board.search}
-          onChangeText={board.setSearch}
-          icon="search"
-        />
-
-        <View className="mt-3">
-          <FilterChips
-            options={board.filters}
-            value={board.filter}
-            onChange={board.setFilter}
+      data={visible}
+      keyExtractor={(driver) => driver.id}
+      itemGap={12}
+      contentContainerClassName="px-4 pb-28"
+      listHeader={
+        <View>
+          <Field
+            className="mt-3"
+            placeholder={t("owner.searchDriver")}
+            value={board.search}
+            onChangeText={board.setSearch}
+            icon="search"
           />
+          <View className="mt-3 mb-3">
+            <FilterChips
+              options={board.filters}
+              value={board.filter}
+              onChange={board.setFilter}
+            />
+          </View>
         </View>
-
-        <OwnerDriversList board={board} />
-      </View>
-    </Screen>
+      }
+      empty={
+        <EmptyState
+          icon="person-search"
+          title={total === 0 ? t("owner.noDriversTitle") : t("owner.noDriversFound")}
+          description={total === 0 ? t("owner.noDriversBody") : t("owner.noDriversFoundBody")}
+          actionLabel={filtered ? t("common.clearAll") : undefined}
+          onAction={filtered ? clearAll : undefined}
+          position="top"
+        />
+      }
+      renderItem={({ item }) => (
+        <DriverRow
+          driver={item}
+          onPress={() =>
+            router.push({ pathname: "/owner/driver/[id]", params: { id: item.id } })
+          }
+        />
+      )}
+      refreshing={board.driversQuery.isRefetching}
+      onRefresh={() => board.driversQuery.refetch()}
+    />
   );
 }

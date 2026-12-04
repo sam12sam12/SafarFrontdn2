@@ -2,70 +2,83 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { OwnerTripsFilters } from "@/components/screensSections/OwnerTripsSections/OwnerTripsFilters";
+import { OwnerTripCard } from "@/components/owner/OwnerTripCard";
+import {
+  OwnerTripsEmptyCard,
+  OwnerTripsListHeader,
+} from "@/components/screensSections/OwnerTripsSections/OwnerTripsListChrome";
 import { OwnerTripsHeader } from "@/components/screensSections/OwnerTripsSections/OwnerTripsHeader";
-import { OwnerTripsList } from "@/components/screensSections/OwnerTripsSections/OwnerTripsList";
 import { OwnerTripsSheets } from "@/components/screensSections/OwnerTripsSections/OwnerTripsSheets";
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
-import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
-import { Section } from "@/components/ui/Section";
+import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
+import type { Trip } from "@/lib/api/types";
 
 export default function OwnerTripsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const board = useOwnerTripsBoard();
 
-  return (
-    <Screen
-      contentClassName="pb-8"
-      header={<OwnerTripsHeader board={board} />}
-      floatingFooter
-      refreshing={board.refreshing}
-      onRefresh={board.refresh}
-      footer={
-        <View className="items-end px-4 py-3">
-          <AppButton
-            label={t("owner.scheduleTripCta")}
-            onPress={() => router.push("/owner/schedule")}
-            pill
-            icon="add"
-            iconPosition="left"
-          />
-        </View>
-      }
-    >
-      <View className="px-4">
-        {board.searchOpen ? (
-          <Field
-            className="mt-3"
-            placeholder={t("owner.searchTrips")}
-            value={board.search}
-            onChangeText={board.setSearch}
-            icon="search"
-          />
-        ) : null}
+  const footer = (
+    <View className="items-end px-4 py-3">
+      <AppButton
+        label={t("owner.scheduleTripCta")}
+        onPress={() => router.push("/owner/schedule")}
+        pill
+        icon="add"
+        iconPosition="left"
+      />
+    </View>
+  );
 
-        {board.tripsQuery.isLoading ? (
-          <>
-            <Skeleton className="h-37.5 w-full rounded-[18px] mt-3" />
-            <View className="mt-6">
-              <OwnerTripsSkeleton />
-            </View>
-          </>
-        ) : (
-          <Section title={t("owner.tripsTitle")}>
-            <OwnerTripsFilters board={board} />
-            {/* The filters stay mounted; only the cards below are deferred. */}
-            <OwnerTripsList board={board} />
-          </Section>
+  if (board.tripsQuery.isLoading) {
+    return (
+      <Screen
+        contentClassName="pb-8"
+        header={<OwnerTripsHeader board={board} />}
+        floatingFooter
+        footer={footer}
+      >
+        <View className="px-4">
+          <Skeleton className="h-37.5 w-full rounded-[18px] mt-3" />
+          <View className="mt-6">
+            <OwnerTripsSkeleton />
+          </View>
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <>
+      <ScreenList<Trip>
+        header={<OwnerTripsHeader board={board} />}
+        floatingFooter
+        footer={footer}
+        data={board.rest}
+        keyExtractor={(trip) => trip.id}
+        itemGap={12}
+        contentContainerClassName="px-4 pb-28"
+        listHeader={<OwnerTripsListHeader board={board} />}
+        empty={<OwnerTripsEmptyCard board={board} />}
+        renderItem={({ item }) => (
+          <OwnerTripCard
+            trip={item}
+            driver={board.driverOf(item.driverId)}
+            onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: item.id } })}
+            onAssign={() =>
+              router.push({ pathname: "/owner/trip/edit/[id]", params: { id: item.id } })
+            }
+          />
         )}
-      </View>
+        refreshing={board.refreshing}
+        onRefresh={board.refresh}
+      />
 
       <OwnerTripsSheets board={board} />
-    </Screen>
+    </>
   );
 }
