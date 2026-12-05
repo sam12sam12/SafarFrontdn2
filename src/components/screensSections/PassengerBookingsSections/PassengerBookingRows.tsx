@@ -5,22 +5,44 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import type { PassengerBookingsScreen } from "@/hooks/usePassengerBookings";
 import type { Booking, Driver, Trip } from "@/lib/api/types";
 
-/** One row of the bookings list. The highlighted next trip is its own row kind
- * so FlashList can recycle the three card shapes separately. */
+/** One row of the bookings list. Every lifecycle state is its own row kind so
+ * FlashList recycles the card shapes separately. */
 export type BookingRow =
-  | { kind: "next"; booking: Booking; trip: Trip; driver?: Driver }
+  | { kind: "active"; booking: Booking; trip: Trip; driver?: Driver; featured: boolean }
   | { kind: "completed"; booking: Booking; trip: Trip; driver?: Driver }
+  | { kind: "rejected"; booking: Booking; trip: Trip }
   | { kind: "cancelled"; booking: Booking; trip: Trip };
+
+const departureKey = (trip: Trip) => `${trip.date}${trip.departTime}`;
 
 export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
   const rows: BookingRow[] = [];
-  const { next, nextTrip, nextDriver, completed, cancelled, findTrip, drivers } = screen;
+  const { tab, pending, accepted, completed, rejected, cancelled, findTrip, drivers } = screen;
+  const all = tab === "all";
 
-  if (screen.nextTab && next && nextTrip) {
-    rows.push({ kind: "next", booking: next, trip: nextTrip, driver: nextDriver });
-  }
+  const active =
+    tab === "pending" ? pending : tab === "accepted" ? accepted : all ? [...pending, ...accepted] : [];
 
-  if (screen.showCompleted) {
+  const activeRows = active
+    .map((booking) => {
+      const trip = findTrip(booking.tripId);
+      return trip ? { booking, trip } : null;
+    })
+    .filter((row): row is { booking: Booking; trip: Trip } => Boolean(row))
+    .sort((a, b) => departureKey(a.trip).localeCompare(departureKey(b.trip)));
+
+  activeRows.forEach(({ booking, trip }, index) => {
+    rows.push({
+      kind: "active",
+      booking,
+      trip,
+      driver: drivers?.find((driver) => driver.id === trip.driverId),
+      // Only the earliest request/seat wears the "Next trip" ribbon.
+      featured: index === 0,
+    });
+  });
+
+  if (all || tab === "completed") {
     for (const booking of completed) {
       const trip = findTrip(booking.tripId);
       if (trip) {
@@ -34,7 +56,14 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
     }
   }
 
-  if (screen.showCancelled) {
+  if (all || tab === "rejected") {
+    for (const booking of rejected) {
+      const trip = findTrip(booking.tripId);
+      if (trip) rows.push({ kind: "rejected", booking, trip });
+    }
+  }
+
+  if (all || tab === "cancelled") {
     for (const booking of cancelled) {
       const trip = findTrip(booking.tripId);
       if (trip) rows.push({ kind: "cancelled", booking, trip });
@@ -53,12 +82,13 @@ export function BookingRowItem({
 }) {
   const { router } = screen;
 
-  if (row.kind === "next") {
+  if (row.kind === "active") {
     return (
       <NextTripCard
         booking={row.booking}
         trip={row.trip}
         driver={row.driver}
+        featured={row.featured}
         onPress={() =>
           router.push({ pathname: "/passenger/trip/[id]", params: { id: row.trip.id } })
         }
@@ -86,21 +116,42 @@ export function BookingRowItem({
     <CancelledBookingCard
       booking={row.booking}
       trip={row.trip}
+      rejected={row.kind === "rejected"}
       onBookAgain={() => router.push("/passenger")}
     />
   );
 }
 
-/** The one empty state the current tab needs, or null to hide it. */
+/** The one empty state the current option needs, or null to hide it. */
 export function bookingEmptyState(screen: PassengerBookingsScreen) {
-  const { t, router, tab, next, completed, cancelled, nextTab } = screen;
+  const { t, router, tab, pending, accepted, rejected, completed, cancelled } = screen;
 
-  if (tab === "cancelled" && cancelled.length === 0) {
+  if (tab === "pending" && pending.length === 0) {
     return (
       <EmptyState
-        icon="cancel"
-        title={t("bookings.tabCancelled")}
-        description={t("bookings.emptyCancelled")}
+        icon="schedule"
+        title={t("bookings.statusPending")}
+        description={t("bookings.emptyPending")}
+      />
+    );
+  }
+
+  if (tab === "accepted" && accepted.length === 0) {
+    return (
+      <EmptyState
+        icon="check-circle"
+        title={t("bookings.statusAccepted")}
+        description={t("bookings.emptyAccepted")}
+      />
+    );
+  }
+
+  if (tab === "rejected" && rejected.length === 0) {
+    return (
+      <EmptyState
+        icon="block"
+        title={t("bookings.statusRejected")}
+        description={t("bookings.emptyRejected")}
       />
     );
   }
@@ -115,7 +166,17 @@ export function bookingEmptyState(screen: PassengerBookingsScreen) {
     );
   }
 
-  if (nextTab && !next) {
+  if (tab === "cancelled" && cancelled.length === 0) {
+    return (
+      <EmptyState
+        icon="cancel"
+        title={t("bookings.tabCancelled")}
+        description={t("bookings.emptyCancelled")}
+      />
+    );
+  }
+
+  if (tab === "all" && pending.length + accepted.length + completed.length + rejected.length + cancelled.length === 0) {
     return (
       <EmptyState
         icon="confirmation-number"

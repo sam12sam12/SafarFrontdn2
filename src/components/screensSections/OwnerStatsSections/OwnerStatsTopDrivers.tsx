@@ -1,51 +1,59 @@
 import { Text, View } from "react-native";
 
+import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Section } from "@/components/ui/Section";
-import { showToast } from "@/components/ui/Toast";
 import type { useOwnerStatsOverview } from "@/hooks/useOwnerStatsOverview";
+import { formatNumber } from "@/lib/format";
+import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
+/** Trips and collected revenue per captain — contribution, not just activity. */
 export function OwnerStatsTopDrivers({
   overview,
 }: {
   overview: ReturnType<typeof useOwnerStatsOverview>;
 }) {
-  const { t, stats, drivers, monthName } = overview;
+  const { t, stats, drivers } = overview;
+  const topDrivers = stats?.topDrivers ?? [];
 
   return (
-    <Section
-      title={t("owner.topDrivers")}
-      action={t("owner.allDrivers")}
-      onAction={() => showToast("info", t("owner.driversTitle"), monthName)}
-    >
-      <Card>
-        {(stats?.topDrivers ?? []).map((item, index) => {
+    <Section title={t("owner.topDrivers")}>
+      <Card className="p-0 overflow-hidden">
+        {topDrivers.map((item, index) => {
           const driver = drivers?.find((entry) => entry.id === item.driverId);
           return (
-            <View key={item.driverId} className="flex-row items-center gap-2.5 py-2">
-              <Text className="w-4 text-sm font-semibold text-muted">{index + 1}</Text>
-              <View className="w-9 h-9 rounded-full bg-primarySoft items-center justify-center">
-                <Text className="text-sm font-bold text-avatarInk">{driver?.initials ?? "—"}</Text>
-              </View>
+            <View
+              key={item.driverId}
+              className={cn(
+                "flex-row items-center gap-3 px-4 py-3",
+                index > 0 && "border-t border-border",
+              )}
+            >
+              <Text className="w-4 text-sm font-bold text-muted">{index + 1}</Text>
+              <Avatar initials={driver?.initials ?? "—"} size="sm" />
               <View className="flex-1">
                 <Text className="text-base-lg font-semibold text-text" numberOfLines={1}>
                   {driver?.name ?? t("seats.driver")}
                 </Text>
-                <View className="flex-row items-center gap-1">
-                  <Icon name="star" size={10} color={colors.warning} />
+                <View className="flex-row items-center gap-1 mt-0.5">
+                  <Icon name="star" size={11} color={colors.warning} />
                   <Text className="text-2xs text-secText">
-                    {driver?.rating.toFixed(1) ?? "—"} · {driver?.plate ?? "—"}
+                    {driver?.rating.toFixed(1) ?? "—"} · {item.value} {t("owner.tripsSuffix")}
                   </Text>
                 </View>
               </View>
-              <Text className="text-sm font-semibold text-secText">
-                {item.value} {t("owner.tripsSuffix")}
-              </Text>
+              <View className="items-end">
+                <Text className="text-sm font-bold text-text">{formatNumber(item.revenue)}</Text>
+                <Text className="text-2xs text-muted">{t("common.afn")}</Text>
+              </View>
             </View>
           );
         })}
+        {topDrivers.length === 0 ? (
+          <Text className="text-sm text-muted px-4 py-5">{t("owner.noDriverData")}</Text>
+        ) : null}
       </Card>
     </Section>
   );

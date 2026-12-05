@@ -11,9 +11,9 @@ import {
 import { BookingsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenList } from "@/components/ui/ScreenList";
-import { Segmented } from "@/components/ui/Segmented";
 import { usePassengerBookings } from "@/hooks/usePassengerBookings";
 
 export default function PassengerBookingsScreen() {
@@ -56,8 +56,12 @@ export default function PassengerBookingsScreen() {
       header={
         <>
           {header}
-          <View className="px-4 pb-1">
-            <Segmented options={tabs} value={tab} onChange={setTab} compact />
+          <View className="pl-4 pb-1">
+            <FilterChips
+              options={tabs}
+              value={tab}
+              onChange={(value) => setTab(value as typeof tab)}
+            />
           </View>
         </>
       }

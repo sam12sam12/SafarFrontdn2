@@ -20,6 +20,7 @@ export function usePassengerProfile() {
   const passengersQuery = useSavedPassengersQuery();
   const { data: defaultPayment } = useDefaultPaymentMethodQuery();
   const setRole = useSessionStore((state) => state.setRole);
+  const accountRole = useSessionStore((state) => state.accountRole);
   const { signOut, signIn, isSignedIn, user } = useAuth();
 
   const theme = useThemeStore((state) => state.theme);
@@ -85,6 +86,10 @@ export function usePassengerProfile() {
     profile: profileQuery.data,
     identity,
     isSignedIn,
+    /** Owners/admins may visit every portal; a passenger or driver only sees
+     * their own app. Guests keep the demo switcher. */
+    canSwitchPortals:
+      accountRole === null || accountRole === "owner" || accountRole === "admin",
     signIn,
     isLoading: profileQuery.isLoading,
     profileQuery,

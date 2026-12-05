@@ -10,6 +10,7 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LayoutDirection, useCSSVariable } from "uniwind";
 
+import { AccountRoleGate } from "@/components/auth/AccountRoleGate";
 import { GlobalLoadingModal } from "@/components/ui/GlobalLoadingModal";
 import { NetworkProvider } from "@/contexts/network/NetworkContext";
 import { Toast } from "@/components/ui/Toast";
@@ -74,6 +75,7 @@ function AppShell() {
             contentStyle: { backgroundColor: background || "#F5F8FD" },
           }}
         />
+        <AccountRoleGate />
         <Toast />
         <GlobalLoadingModal />
       </View>

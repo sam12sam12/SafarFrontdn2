@@ -9,7 +9,17 @@ import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
 import { refreshPassengerBookings } from "@/utils/helpers/refreshers";
 
-export type Tab = "all" | "upcoming" | "completed" | "cancelled";
+/** The passenger board is filtered by the booking's own lifecycle, not by a
+ * vague "upcoming/completed" split: a request waiting on the desk, an accepted
+ * seat, a declined request, and a passenger cancellation are four different
+ * things and get four different options. */
+export type Tab =
+  | "all"
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "completed"
+  | "cancelled";
 
 export function usePassengerBookings() {
   const router = useRouter();
@@ -29,15 +39,27 @@ export function usePassengerBookings() {
   const bookings = bookingsQuery.data;
   const trips = tripsQuery.data;
 
-  const next = useMemo(
+  const active = useMemo(
     () =>
-      (bookings ?? []).find(
-        (booking) => booking.status === "confirmed" || booking.status === "new",
+      (bookings ?? []).filter(
+        (booking) => booking.status === "new" || booking.status === "confirmed",
       ),
     [bookings],
   );
+  const pending = useMemo(
+    () => active.filter((booking) => booking.status === "new"),
+    [active],
+  );
+  const accepted = useMemo(
+    () => active.filter((booking) => booking.status === "confirmed"),
+    [active],
+  );
   const completed = useMemo(
     () => (bookings ?? []).filter((booking) => booking.status === "completed"),
+    [bookings],
+  );
+  const rejected = useMemo(
+    () => (bookings ?? []).filter((booking) => booking.status === "rejected"),
     [bookings],
   );
   const cancelled = useMemo(
@@ -46,12 +68,12 @@ export function usePassengerBookings() {
   );
 
   const findTrip = (tripId: string) => trips?.find((trip) => trip.id === tripId);
-  const nextTrip = next ? findTrip(next.tripId) : undefined;
-  const nextDriver = drivers?.find((driver) => driver.id === nextTrip?.driverId);
 
   const tabs = [
     { label: t("bookings.tabAll"), value: "all" as Tab },
-    { label: t("bookings.tabUpcoming"), value: "upcoming" as Tab },
+    { label: t("bookings.statusPending"), value: "pending" as Tab },
+    { label: t("bookings.statusAccepted"), value: "accepted" as Tab },
+    { label: t("bookings.statusRejected"), value: "rejected" as Tab },
     { label: t("bookings.tabCompleted"), value: "completed" as Tab },
     { label: t("bookings.tabCancelled"), value: "cancelled" as Tab },
   ];
@@ -68,17 +90,15 @@ export function usePassengerBookings() {
     bookingsQuery,
     tripsQuery,
     drivers,
-    next,
-    nextTrip,
-    nextDriver,
-    findTrip,
+    active,
+    pending,
+    accepted,
     completed,
+    rejected,
     cancelled,
+    findTrip,
     refreshing: isRefreshing,
     refresh: onRefresh,
-    nextTab: tab === "all" || tab === "upcoming",
-    showCompleted: tab === "all" || tab === "completed",
-    showCancelled: tab === "all" || tab === "cancelled",
   };
 }
 

@@ -18,6 +18,8 @@ import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { useSeatMapQuery, useTripQuery } from "@/lib/queries/tripsQueries";
 import { refreshTripAndSeats } from "@/utils/helpers/refreshers";
 
+const MAX_SEATS_PER_BOOKING = 4;
+
 export default function SeatSelectionScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
@@ -29,8 +31,10 @@ export default function SeatSelectionScreen() {
   const { data: trip } = tripQuery;
   const { data: driver } = useDriverQuery(trip?.driverId);
 
-  const maxSeats = Math.min(Math.max(Number(params.seats ?? 1) || 1, 1), 4);
-  const seats = useSeatSelection(seatsQuery.data, maxSeats);
+  // Up to four seats per booking, independent of whatever the checkout URL
+  // later carries. The previous cap was read from `params.seats` — a param
+  // this screen never receives — so it always resolved to one.
+  const seats = useSeatSelection(seatsQuery.data, MAX_SEATS_PER_BOOKING);
 
   return (
     <Screen

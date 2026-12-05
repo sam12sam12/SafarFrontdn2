@@ -17,7 +17,8 @@ const STATUS_SPEC: Spec<BookingStatusFilter>[] = [
   { value: "all", labelKey: "owner.allStatuses", icon: "filter-list" },
   { value: "new", labelKey: "owner.tabNewShort", icon: "fiber-new" },
   { value: "confirmed", labelKey: "owner.tabConfirmed", icon: "check-circle" },
-  { value: "cancelled", labelKey: "owner.statusDeclined", icon: "cancel" },
+  { value: "rejected", labelKey: "owner.statusRejected", icon: "block" },
+  { value: "cancelled", labelKey: "owner.tabCancelled", icon: "cancel" },
 ];
 
 const KIND_SPEC: Spec<BookingKindFilter>[] = [
@@ -26,7 +27,13 @@ const KIND_SPEC: Spec<BookingKindFilter>[] = [
   { value: "vip", labelKey: "owner.bookingFilterVip", icon: "star" },
 ];
 
-type Counts = { all: number; new: number; confirmed: number; declined: number };
+type Counts = {
+  all: number;
+  new: number;
+  confirmed: number;
+  rejected: number;
+  cancelled: number;
+};
 
 type Props = {
   status: BookingStatusFilter;
@@ -58,7 +65,8 @@ export function OwnerBookingFilters({
     all: counts.all,
     new: counts.new,
     confirmed: counts.confirmed,
-    cancelled: counts.declined,
+    rejected: counts.rejected,
+    cancelled: counts.cancelled,
   };
 
   const statusOptions: SelectOption<BookingStatusFilter>[] = STATUS_SPEC.map((item) => ({

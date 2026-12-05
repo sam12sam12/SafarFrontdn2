@@ -27,6 +27,8 @@ export function OwnerBookingRow({
   const { t } = useTranslation();
   const paid = booking.paymentStatus === "paid";
   const cancelled = booking.status === "cancelled";
+  const rejected = booking.status === "rejected";
+  const inactive = cancelled || rejected;
   const requested = booking.status === "new";
   const first = booking.seats[0];
   const last = booking.seats[booking.seats.length - 1];
@@ -41,7 +43,7 @@ export function OwnerBookingRow({
         style={({ pressed }) => (pressed ? { opacity: 0.92 } : undefined)}
       >
         <View className="items-center">
-          <MiniCabin seats={booking.seats} width={44} muted={cancelled} />
+          <MiniCabin seats={booking.seats} width={44} muted={inactive} />
           <Text className="text-[10px] font-bold text-muted mt-0.5">{seatText}</Text>
         </View>
 
@@ -51,7 +53,7 @@ export function OwnerBookingRow({
           <Text
             className={cn(
               "text-base-lg font-bold",
-              cancelled ? "text-muted line-through" : "text-text",
+              inactive ? "text-muted line-through" : "text-text",
             )}
             numberOfLines={1}
           >
@@ -63,13 +65,15 @@ export function OwnerBookingRow({
           <Text
             className={cn(
               "text-2xs mt-0.5",
-              cancelled ? "text-muted" : paid ? "text-success" : "text-warning",
+              inactive ? "text-muted" : paid ? "text-success" : "text-warning",
             )}
             numberOfLines={1}
           >
-            {cancelled
-              ? t("owner.refundDue")
-              : paid
+            {rejected
+              ? t("owner.statusRejected")
+              : cancelled
+                ? t("owner.refundDue")
+                : paid
                 ? t("owner.paidHesabpay")
                 : t("owner.collectAtGate", { amount: booking.amount.toLocaleString("en-US") })}
           </Text>
@@ -80,7 +84,7 @@ export function OwnerBookingRow({
         <Text
           className={cn(
             "text-base-lg font-bold",
-            cancelled ? "text-muted line-through" : "text-text",
+            inactive ? "text-muted line-through" : "text-text",
           )}
         >
           {booking.amount.toLocaleString("en-US")}
@@ -106,8 +110,14 @@ export function OwnerBookingRow({
         ) : (
           <View className="flex-row items-center gap-1">
             <Badge
-              label={cancelled ? t("owner.tabCancelled") : t("owner.tabConfirmed")}
-              tone={cancelled ? "red" : "green"}
+              label={
+                rejected
+                  ? t("owner.statusRejected")
+                  : cancelled
+                    ? t("owner.tabCancelled")
+                    : t("owner.tabConfirmed")
+              }
+              tone={inactive ? "red" : "green"}
               compact
             />
             <Text className="text-base-lg text-muted">›</Text>

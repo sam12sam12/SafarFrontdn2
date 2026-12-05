@@ -7,6 +7,7 @@ import { ConfirmedBookingCard } from "@/components/screensSections/BookingConfir
 import { ConfirmedBackdrop, ConfirmedHero } from "@/components/screensSections/BookingConfirmedSections/ConfirmedHero";
 import { ConfirmedPaymentCard } from "@/components/screensSections/BookingConfirmedSections/ConfirmedPaymentCard";
 import { ConfirmedTipsCard } from "@/components/screensSections/BookingConfirmedSections/ConfirmedTipsCard";
+import { PendingNoticeCard } from "@/components/screensSections/BookingConfirmedSections/PendingNoticeCard";
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
 import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -32,6 +33,7 @@ export default function BookingConfirmedScreen() {
     refreshBookingConfirmed(id, booking?.tripId),
   );
 
+  const pending = booking?.status === "new";
   const fromCity = trip ? t(`common.${trip.from.toLowerCase()}`) : t("common.kandahar");
   const toCity = trip ? t(`common.${trip.to.toLowerCase()}`) : t("common.kabul");
 
@@ -44,7 +46,7 @@ export default function BookingConfirmedScreen() {
       <ConfirmedBackdrop />
 
       <AppHeader
-        title={t("confirmed.header")}
+        title={pending ? t("confirmed.pendingHeader") : t("confirmed.header")}
         showBack={false}
         right={
           <HeaderIcon
@@ -59,12 +61,13 @@ export default function BookingConfirmedScreen() {
         <TripDetailsSkeleton />
       ) : (
         <View className="px-4">
-          <ConfirmedHero fromCity={fromCity} toCity={toCity} />
+          <ConfirmedHero fromCity={fromCity} toCity={toCity} pending={pending} />
 
           {trip && booking ? (
             <View className="gap-3 mt-5">
               <ConfirmedBookingCard booking={booking} trip={trip} locale={i18n.language} />
               <TripSummaryCard trip={trip} driver={driver ?? undefined} />
+              {pending ? <PendingNoticeCard /> : null}
               <ConfirmedPaymentCard
                 booking={booking}
                 paid={booking.paymentStatus === "paid"}
@@ -72,10 +75,12 @@ export default function BookingConfirmedScreen() {
                   booking.payment === "hesabpay" ? t("confirmed.hesabpay") : t("confirmed.cash")
                 }
               />
-              <ConfirmedTipsCard
-                gate={trip.gate ?? "3"}
-                boardingCutoff={`${minusMinutes(trip.departTime, 30)} ${trip.departPeriod}`}
-              />
+              {pending ? null : (
+                <ConfirmedTipsCard
+                  gate={trip.gate ?? "3"}
+                  boardingCutoff={`${minusMinutes(trip.departTime, 30)} ${trip.departPeriod}`}
+                />
+              )}
               <ConfirmedActions tripId={trip.id} />
             </View>
           ) : null}

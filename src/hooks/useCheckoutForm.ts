@@ -10,7 +10,7 @@ import {
   useCheckoutSchema,
 } from "@/Schemas/checkoutSchema";
 import { showToast } from "@/components/ui/Toast";
-import type { Booking, PaymentMethod, Seat, Trip } from "@/lib/api/types";
+import type { Booking, Seat, Trip } from "@/lib/api/types";
 import { useCreateBookingMutation } from "@/lib/queries/bookingsQueries";
 import { useDefaultPaymentMethodQuery } from "@/lib/queries/passengersQueries";
 import { useProfileQuery } from "@/lib/queries/statsQueries";
@@ -99,9 +99,8 @@ export function useCheckoutForm({
   const submit = async () => {
     if (!trip || !pendingValues) return;
     setConfirmVisible(false);
-    const payment = pendingValues.payment as PaymentMethod;
 
-    showLoading(payment === "hesabpay" ? "Authorizing HesabPay…" : "Reserving seats…");
+    showLoading(t("payment.sendingRequest"));
     try {
       const booking = await createBooking.mutateAsync(
         toCreateBookingInput(trip.id, seatIds, pendingValues, luggageLabel(pendingValues.luggage)),

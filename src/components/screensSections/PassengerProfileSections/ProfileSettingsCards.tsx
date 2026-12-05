@@ -84,7 +84,11 @@ export function ProfileInfoCard({ screen }: { screen: PassengerProfileScreen }) 
 }
 
 export function ProfilePortalCard({ screen }: { screen: PassengerProfileScreen }) {
-  const { t, goDriver, goOwner } = screen;
+  const { t, goDriver, goOwner, canSwitchPortals } = screen;
+
+  // A passenger or driver account lives in its own app; only the agency
+  // owner and admins are allowed to move between portals.
+  if (!canSwitchPortals) return null;
 
   return (
     <>

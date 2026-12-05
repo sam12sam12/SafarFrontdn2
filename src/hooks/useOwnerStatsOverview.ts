@@ -30,7 +30,19 @@ export function useOwnerStatsOverview() {
 
   const revenue = stats?.revenue ?? 0;
   const driverPay = stats?.driverPay ?? 0;
-  const monthName = (stats?.monthLabel ?? "").split("·")[1]?.trim() ?? "";
+  const net = revenue - driverPay;
+  const netMarginPct = revenue > 0 ? Math.round((net / revenue) * 100) : 0;
+
+  const seatsSold = stats?.seatsSold ?? 0;
+  const seatsCapacity = stats?.seatsCapacity ?? 0;
+  const seatFillPct = seatsCapacity > 0 ? Math.round((seatsSold / seatsCapacity) * 100) : 0;
+
+  const weekly = stats?.weekly ?? [];
+  const weeklyTotal = weekly.reduce((total, point) => total + point.value, 0);
+  const bestDay = weekly.reduce(
+    (best, point) => (point.value > best.value ? point : best),
+    weekly[0] ?? { label: "", value: 0 },
+  );
 
   // Today's board — what the Trips tab used to headline.
   const today = useMemo(() => {
@@ -81,8 +93,14 @@ export function useOwnerStatsOverview() {
     drivers,
     revenue,
     driverPay,
-    net: revenue - driverPay,
-    monthName,
+    net,
+    netMarginPct,
+    seatsSold,
+    seatsCapacity,
+    seatFillPct,
+    weekly,
+    weeklyTotal,
+    bestDay,
     today,
     money,
     fleet,

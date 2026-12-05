@@ -14,10 +14,13 @@ type Props = {
   booking: Booking;
   trip: Trip;
   driver?: Driver;
+  /** The earliest active booking gets the "Next trip" ribbon; the rest are
+   * simply "Upcoming". */
+  featured?: boolean;
   onPress: () => void;
 };
 
-export function NextTripCard({ booking, trip, driver, onPress }: Props) {
+export function NextTripCard({ booking, trip, driver, featured = true, onPress }: Props) {
   const { t, i18n } = useTranslation();
   const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
@@ -28,6 +31,19 @@ export function NextTripCard({ booking, trip, driver, onPress }: Props) {
 
   const departsIn = daysUntil(trip.date);
   const seatPosition = booking.seats.includes("01") ? t("common.frontWindow") : t("common.window");
+  const pending = booking.status === "new";
+  const paid = booking.paymentStatus === "paid";
+  const statusLabel = pending
+    ? t("bookings.statusPending")
+    : paid
+      ? t("bookings.confirmedPaid")
+      : t("bookings.confirmedDue");
+  const statusIcon = pending ? "schedule" : paid ? "check-circle" : "payments";
+  const statusColor = pending ? "#F59E0B" : paid ? "#10B981" : "#F59E0B";
+  const seatText =
+    booking.seats.length > 1
+      ? booking.seats.join(", ")
+      : `${booking.seats[0]} · ${seatPosition}`;
 
   return (
     <Ripple
@@ -50,12 +66,12 @@ export function NextTripCard({ booking, trip, driver, onPress }: Props) {
           <View className="flex-row items-center gap-1.5 rounded-full bg-card/15 border border-card/20 px-2.5 py-1">
             <View className="w-1.5 h-1.5 rounded-full bg-success" />
             <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-onPrimary">
-              {t("bookings.nextTrip")}
+              {featured ? t("bookings.nextTrip") : t("bookings.upcoming")}
             </Text>
           </View>
           <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
-            <Icon name="check-circle" size={11} color="#10B981" />
-            <Text className="text-2xs font-bold text-text">{t("bookings.confirmedPaid")}</Text>
+            <Icon name={statusIcon} size={11} color={statusColor} />
+            <Text className="text-2xs font-bold text-text">{statusLabel}</Text>
           </View>
         </View>
 
@@ -112,7 +128,7 @@ export function NextTripCard({ booking, trip, driver, onPress }: Props) {
               {t("common.seat")}
             </Text>
             <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-              {booking.seats[0]} · {seatPosition}
+              {seatText}
             </Text>
           </View>
           <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">

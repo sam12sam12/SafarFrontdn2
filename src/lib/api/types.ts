@@ -14,7 +14,7 @@ export type TripStatus =
   | "completed";
 
 export type DriverStatus = "on-road" | "trip-today" | "free" | "rest";
-export type BookingStatus = "new" | "confirmed" | "cancelled" | "completed";
+export type BookingStatus = "new" | "confirmed" | "rejected" | "cancelled" | "completed";
 
 type DriverReview = {
   author: string;
@@ -143,6 +143,8 @@ export type OwnerStats = {
   trips: number;
   seatsSold: number;
   seatsCapacity: number;
+  bookings: number;
+  avgBookingValue: number;
   carsFullPct: number;
   cancelled: number;
   cancelledPct: number;
@@ -150,7 +152,7 @@ export type OwnerStats = {
   byService: { label: string; value: number; pct: number }[];
   byPayment: { label: string; value: number; pct: number }[];
   byDirection: { label: string; value: number; pct: number }[];
-  topDrivers: { driverId: string; value: number }[];
+  topDrivers: { driverId: string; value: number; revenue: number }[];
 };
 
 export type DriverStats = {
@@ -183,6 +185,8 @@ export type SavedPassenger = {
 };
 
 export type PassengerProfile = {
+  /** The account's portal role, decided by the backend. */
+  role: "passenger" | "driver" | "owner" | "admin";
   name: string;
   initials: string;
   /** Uploaded avatar URL, or null when the account has none. */

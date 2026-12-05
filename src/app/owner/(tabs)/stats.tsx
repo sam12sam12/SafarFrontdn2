@@ -1,16 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { OwnerStatsBreakdown } from "@/components/screensSections/OwnerStatsSections/OwnerStatsBreakdown";
-import { OwnerStatsLiveBoard } from "@/components/screensSections/OwnerStatsSections/OwnerStatsLiveBoard";
+import { OwnerStatsMix } from "@/components/screensSections/OwnerStatsSections/OwnerStatsMix";
+import { OwnerStatsOperations } from "@/components/screensSections/OwnerStatsSections/OwnerStatsOperations";
 import { OwnerStatsSummary } from "@/components/screensSections/OwnerStatsSections/OwnerStatsSummary";
 import { OwnerStatsTopDrivers } from "@/components/screensSections/OwnerStatsSections/OwnerStatsTopDrivers";
+import { OwnerStatsTrend } from "@/components/screensSections/OwnerStatsSections/OwnerStatsTrend";
+import { StatsPeriodPicker } from "@/components/screensSections/OwnerStatsSections/StatsPeriodPicker";
 import { OwnerStatsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
-import { HeaderIcon } from "@/components/ui/HeaderIcon";
-import LazyMountView from "@/components/ui/LazyMountView";
+import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
-import { showToast } from "@/components/ui/Toast";
 import { useOwnerStatsOverview } from "@/hooks/useOwnerStatsOverview";
 
 export default function OwnerStatsScreen() {
@@ -22,13 +22,7 @@ export default function OwnerStatsScreen() {
       title={t("owner.statsTitle")}
       subtitle={t("owner.statsSubtitle")}
       showBack={false}
-      right={
-        <HeaderIcon
-          icon="file-download"
-          accessibilityLabel={t("owner.download")}
-          onPress={() => showToast("info", t("owner.download"), t("owner.mockDisclaimer"))}
-        />
-      }
+      right={<StatsPeriodPicker range={overview.range} onChange={overview.setRange} />}
     />
   );
 
@@ -49,12 +43,10 @@ export default function OwnerStatsScreen() {
     >
       <View className="px-4">
         <OwnerStatsSummary overview={overview} />
-
-        {/* The range switch and the hero stay up; the rest of the report
-            mounts once the tab has settled. */}
         <LazyMountView>
-          <OwnerStatsLiveBoard overview={overview} />
-          <OwnerStatsBreakdown overview={overview} />
+          <OwnerStatsTrend overview={overview} />
+          <OwnerStatsOperations overview={overview} />
+          <OwnerStatsMix overview={overview} />
           <OwnerStatsTopDrivers overview={overview} />
         </LazyMountView>
       </View>

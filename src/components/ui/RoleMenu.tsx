@@ -41,7 +41,13 @@ export function RoleMenu({ variant = "chip", className }: Props) {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const role = useSessionStore((state) => state.role);
+  const accountRole = useSessionStore((state) => state.accountRole);
   const setRole = useSessionStore((state) => state.setRole);
+
+  // Signed-in passengers and drivers get no switcher at all; owners and
+  // admins get all three portals; the guest demo keeps the full menu.
+  const canSwitch =
+    accountRole === null || accountRole === "owner" || accountRole === "admin";
 
   const current = ROLES.find((entry) => entry.value === role) ?? ROLES[0];
 
@@ -52,6 +58,8 @@ export function RoleMenu({ variant = "chip", className }: Props) {
     queryClient.clear();
     router.replace(ROUTES[next]);
   };
+
+  if (!canSwitch) return null;
 
   return (
     <View className={cn(variant === "chip" && "relative", className)}>

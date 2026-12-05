@@ -67,25 +67,18 @@ export function OwnerDriversSkeleton() {
 export function OwnerStatsSkeleton() {
   return (
     <View className="px-4 gap-3">
-      <Skeleton className="h-9 w-full rounded-full" />
-      <Skeleton className="h-[160px] w-full rounded-xl" />
+      <Skeleton className="h-[170px] w-full rounded-xl" />
       <View className="flex-row gap-2.5">
-        <Skeleton className="h-20 flex-1 rounded-lg" />
-        <Skeleton className="h-20 flex-1 rounded-lg" />
+        <Skeleton className="h-24 flex-1 rounded-lg" />
+        <Skeleton className="h-24 flex-1 rounded-lg" />
       </View>
       <View className="flex-row gap-2.5">
-        <Skeleton className="h-20 flex-1 rounded-lg" />
-        <Skeleton className="h-20 flex-1 rounded-lg" />
+        <Skeleton className="h-24 flex-1 rounded-lg" />
+        <Skeleton className="h-24 flex-1 rounded-lg" />
       </View>
-      <Card className="gap-3">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-[120px] w-full" />
-      </Card>
-      <Card className="gap-3">
-        <Skeleton className="h-4 w-32" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
-      </Card>
+      <Skeleton className="h-56 w-full rounded-lg" />
+      <Skeleton className="h-52 w-full rounded-lg" />
+      <Skeleton className="h-64 w-full rounded-lg" />
     </View>
   );
 }

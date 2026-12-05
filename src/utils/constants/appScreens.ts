@@ -23,6 +23,7 @@ export const NONE_OPTIONS: StackScreenOptions = { animation: "none" };
  * layout registers these with `SLIDE_UP_OPTIONS` so every form opens the same
  * way from anywhere in the app. */
 export const OWNER_FORM_SCREENS = [
+  "admins",
   "add-driver",
   "driver/edit/[id]",
   "trip/edit/[id]",

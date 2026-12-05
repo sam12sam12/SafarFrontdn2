@@ -13,6 +13,8 @@ import { RouteStrip } from "../ui/RouteStrip";
 type Props = {
   booking: Booking;
   trip: Trip;
+  /** The desk declined the request, rather than the passenger calling it off. */
+  rejected?: boolean;
   onBookAgain: () => void;
 };
 
@@ -20,7 +22,7 @@ type Props = {
  * A journey the passenger called off — kept in history with its refund state so
  * the corridor is one tap away from being booked again.
  */
-export function CancelledBookingCard({ booking, trip, onBookAgain }: Props) {
+export function CancelledBookingCard({ booking, trip, rejected = false, onBookAgain }: Props) {
   const { t, i18n } = useTranslation();
   const refunded = booking.paymentStatus === "paid";
   const cancelledAt = (booking.cancelledAt ?? booking.createdAt).slice(0, 10);
@@ -30,16 +32,25 @@ export function CancelledBookingCard({ booking, trip, onBookAgain }: Props) {
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2.5">
           <View className="w-9 h-9 rounded-full bg-errorSoft items-center justify-center">
-            <Icon name="cancel" size={18} color={colors.error} />
+            <Icon name={rejected ? "block" : "cancel"} size={18} color={colors.error} />
           </View>
           <View>
             <Text className="text-base-lg font-bold text-text">{booking.code}</Text>
             <Text className="text-xs text-secText mt-0.5">
-              {t("bookings.cancelledOn", { date: formatDateWithYear(cancelledAt, i18n.language) })}
+              {rejected
+                ? t("bookings.rejectedBody")
+                : t("bookings.cancelledOn", {
+                    date: formatDateWithYear(cancelledAt, i18n.language),
+                  })}
             </Text>
           </View>
         </View>
-        <Badge label={t("bookings.tabCancelled")} tone="red" icon="cancel" compact />
+        <Badge
+          label={rejected ? t("bookings.statusRejected") : t("bookings.tabCancelled")}
+          tone="red"
+          icon={rejected ? "block" : "cancel"}
+          compact
+        />
       </View>
 
       <RouteStrip
@@ -62,11 +73,13 @@ export function CancelledBookingCard({ booking, trip, onBookAgain }: Props) {
             color={refunded ? colors.success : colors.secText}
           />
           <Text className="text-xs font-semibold text-secText" numberOfLines={2}>
-            {refunded
-              ? t("bookings.refunded", {
-                  amount: `${booking.amount.toLocaleString("en-US")} ${t("common.afn")}`,
-                })
-              : t("bookings.noCharge")}
+            {rejected
+              ? t("bookings.rejectedNote")
+              : refunded
+                ? t("bookings.refunded", {
+                    amount: `${booking.amount.toLocaleString("en-US")} ${t("common.afn")}`,
+                  })
+                : t("bookings.noCharge")}
           </Text>
         </View>
         <AppButton

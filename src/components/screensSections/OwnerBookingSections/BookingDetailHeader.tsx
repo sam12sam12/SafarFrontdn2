@@ -26,9 +26,19 @@ export function BookingDetailHeader({
               ? t("owner.newTag")
               : status === "confirmed"
                 ? t("owner.tabConfirmed")
-                : t("owner.tabCancelled")
+                : status === "rejected"
+                  ? t("owner.statusRejected")
+                  : t("owner.tabCancelled")
           }
-          tone={status === "new" ? "amber" : status === "confirmed" ? "green" : "red"}
+          tone={
+            status === "new"
+              ? "amber"
+              : status === "confirmed"
+                ? "green"
+                : status === "rejected"
+                  ? "red"
+                  : "red"
+          }
           compact
         />
       }

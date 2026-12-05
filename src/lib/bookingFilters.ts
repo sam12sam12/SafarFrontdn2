@@ -1,6 +1,11 @@
 import type { Booking, Trip } from "@/lib/api/types";
 
-export type BookingStatusFilter = "all" | "new" | "confirmed" | "cancelled";
+export type BookingStatusFilter =
+  | "all"
+  | "new"
+  | "confirmed"
+  | "rejected"
+  | "cancelled";
 export type BookingKindFilter = "all" | "shared" | "vip";
 
 type OwnerBookingFilterState = {
@@ -17,7 +22,8 @@ export function bookingStatusCounts(bookings: Booking[]) {
     all: bookings.length,
     new: bookings.filter((booking) => booking.status === "new").length,
     confirmed: bookings.filter((booking) => booking.status === "confirmed").length,
-    declined: bookings.filter((booking) => booking.status === "cancelled").length,
+    rejected: bookings.filter((booking) => booking.status === "rejected").length,
+    cancelled: bookings.filter((booking) => booking.status === "cancelled").length,
   };
 }
 
@@ -34,7 +40,7 @@ function matchesSearch(booking: Booking, needle: string) {
 }
 
 /**
- * The board's single filtering pass: status (new / confirmed / declined),
+ * The board's single filtering pass: status (pending / confirmed / rejected / cancelled),
  * kind (shared / VIP, read off the booking's trip) and the search box, then
  * grouped by departure and ordered by the next car out.
  */

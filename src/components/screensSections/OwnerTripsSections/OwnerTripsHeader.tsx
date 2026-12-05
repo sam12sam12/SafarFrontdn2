@@ -27,6 +27,11 @@ export function OwnerTripsHeader({ board }: { board: ReturnType<typeof useOwnerT
       </View>
       <View className="flex-row items-center gap-1">
         <HeaderIcon
+          icon="admin-panel-settings"
+          accessibilityLabel={t("owner.adminsTitle")}
+          onPress={() => router.push("/owner/admins")}
+        />
+        <HeaderIcon
           icon="search"
           accessibilityLabel={t("owner.searchTrips")}
           onPress={() => setSearchOpen(!searchOpen)}

@@ -1,32 +1,27 @@
 import { View } from "react-native";
 
 import { GradientHero, HeroTile } from "@/components/owner/GradientHero";
-import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { StatTile } from "@/components/ui/StatTile";
 import type { useOwnerStatsOverview } from "@/hooks/useOwnerStatsOverview";
 import { formatNumber } from "@/lib/format";
-import type { StatsRange } from "@/lib/queries/statsQueries";
 
+import { STATS_RANGE_LABEL } from "./statsRange";
+
+/** The period's financial result first, then the four demand numbers that
+ * explain it. No repeated fleet/board tiles — those belong further down. */
 export function OwnerStatsSummary({ overview }: { overview: ReturnType<typeof useOwnerStatsOverview> }) {
-  const { t, range, setRange, stats, revenue, driverPay, net } = overview;
-
-  const ranges: SegmentOption<StatsRange>[] = [
-    { label: t("owner.rangeWeek"), value: "week" },
-    { label: t("owner.rangeMonth"), value: "month" },
-    { label: t("owner.rangeYear"), value: "year" },
-  ];
+  const { t, range, stats, revenue, driverPay, net, netMarginPct, seatFillPct } = overview;
+  const bookings = stats?.bookings ?? 0;
+  const cancelled = stats?.cancelled ?? 0;
 
   return (
     <>
-      <Segmented options={ranges} value={range} onChange={(value) => setRange(value as StatsRange)} />
-
-      {/* Revenue hero — the period's money at a glance */}
       <GradientHero
-        className="mt-3"
         icon="payments"
-        eyebrow={stats?.monthLabel ?? ""}
+        eyebrow={t("owner.revenuePeriod", { period: t(STATS_RANGE_LABEL[range]) })}
         amount={formatNumber(revenue)}
         unit={t("common.afn")}
+        subline={t("owner.netMarginHint", { pct: netMarginPct })}
       >
         <View className="flex-row gap-2 mt-4">
           <HeroTile
@@ -41,27 +36,28 @@ export function OwnerStatsSummary({ overview }: { overview: ReturnType<typeof us
         <StatTile
           label={t("owner.statTrips")}
           value={stats?.trips ?? 0}
-          hint={t("owner.perCar", { value: ((stats?.trips ?? 0) / 10).toFixed(1) })}
+          hint={t("owner.seatsOffered", { count: overview.seatsCapacity })}
           className="flex-1"
         />
         <StatTile
           label={t("owner.statSeatsSold")}
-          value={stats?.seatsSold ?? 0}
-          hint={t("owner.ofSeats", { count: stats?.seatsCapacity ?? 0 })}
+          value={overview.seatsSold}
+          hint={t("owner.seatFillHint", { pct: seatFillPct })}
           className="flex-1"
         />
       </View>
       <View className="flex-row gap-2.5 mt-2.5">
         <StatTile
-          label={t("owner.carsFull")}
-          value={`${stats?.carsFullPct ?? 0}%`}
-          hint={t("owner.averageSeatFill")}
+          label={t("owner.statAvgBooking")}
+          value={formatNumber(stats?.avgBookingValue ?? 0)}
+          unit={t("common.afn")}
+          hint={t("owner.bookingsHint", { count: Math.max(bookings - cancelled, 0) })}
           className="flex-1"
         />
         <StatTile
           label={t("owner.cancelled")}
-          value={stats?.cancelled ?? 0}
-          hint={t("owner.cancelledHint", { pct: stats?.cancelledPct ?? 0 })}
+          value={cancelled}
+          hint={t("owner.cancelledOf", { pct: stats?.cancelledPct ?? 0, count: bookings })}
           className="flex-1"
         />
       </View>
