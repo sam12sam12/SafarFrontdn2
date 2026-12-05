@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useRouter, useSegments } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BackHandler } from "react-native";
@@ -18,14 +18,25 @@ export function useUnsavedChangesGuard(isDirty: boolean) {
   const { t } = useTranslation();
   const router = useRouter();
   const role = useSessionStore((state) => state.role);
+  const segments = useSegments();
   const [confirmVisible, setConfirmVisible] = useState(false);
 
   // A cold deep link straight into a form has nothing in history:
   // `router.back()` is a silent no-op there, so fall back to the portal root.
   const goBackSafely = useCallback(() => {
-    if (router.canGoBack()) router.back();
-    else router.replace(HOME[role]);
-  }, [router, role]);
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    // Deep link: stay in the portal the form belongs to rather than jumping
+    // to whatever portal the store happens to name.
+    const portal = segments[0];
+    if (portal === "owner" || portal === "driver" || portal === "passenger") {
+      router.replace(HOME[portal]);
+      return;
+    }
+    router.replace(HOME[role]);
+  }, [router, role, segments]);
 
   const guardBack = useCallback(() => {
     if (isDirty) setConfirmVisible(true);
