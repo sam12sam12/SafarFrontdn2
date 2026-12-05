@@ -1067,5 +1067,11 @@
     "signInFailed": "Sign-in failed",
     "missingToken": "Google did not return an ID token.",
     "signOut": "Sign out"
+  },
+  "network": {
+    "offlineTitle": "You're offline",
+    "offlineMessage": "Check your internet connection and try again",
+    "retry": "Retry",
+    "dismiss": "Dismiss"
   }
 }

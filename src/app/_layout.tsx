@@ -11,6 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LayoutDirection, useCSSVariable } from "uniwind";
 
 import { GlobalLoadingModal } from "@/components/ui/GlobalLoadingModal";
+import { NetworkProvider } from "@/contexts/network/NetworkContext";
 import { Toast } from "@/components/ui/Toast";
 import { queryClient } from "@/lib/queries/queryClient";
 import { useLanguageStore } from "@/Stores/useLanguageStore";
@@ -36,7 +37,9 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <SafeAreaProvider>
-            <AppShell />
+            <NetworkProvider>
+              <AppShell />
+            </NetworkProvider>
           </SafeAreaProvider>
         </KeyboardProvider>
       </GestureHandlerRootView>
