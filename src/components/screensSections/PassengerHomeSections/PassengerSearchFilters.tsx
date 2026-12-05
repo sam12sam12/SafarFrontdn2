@@ -12,7 +12,8 @@ export function PassengerSearchFilters({ search }: { search: PassengerSearch }) 
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerClassName="gap-2 pr-4 items-center"
+      className="-mx-4"
+      contentContainerClassName="gap-2 px-4 items-center"
     >
       {anyFilterActive ? <ClearFiltersChip onPress={clearAllFilters} /> : null}
       <FilterTriggerChip

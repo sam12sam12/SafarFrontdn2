@@ -65,6 +65,16 @@ export function ScreenList<T>({
   const insets = useSafeAreaInsets();
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
 
+  // The content container's horizontal gutter must not box the scrolling
+  // header: bleed it out by the same amount, then re-apply the gutter inside
+  // so the header's backgrounds/reach can touch the screen edges while its
+  // content stays aligned with the rows. Without this the gutter is dead
+  // space on both sides of anything that scrolls horizontally in the header.
+  const headerBleed = useMemo(() => {
+    const match = contentContainerClassName?.match(/(?:^|\s)px-(\d+(?:\.\d+)?)(?:\s|$)/);
+    return match ? Number(match[1]) * 4 : 0;
+  }, [contentContainerClassName]);
+
   // a stable spacer component so FlashList does not remount rows on re-render
   const Separator = useMemo(() => {
     function ItemGap() {
@@ -87,7 +97,20 @@ export function ScreenList<T>({
         getItemType={getItemType}
         extraData={extraData}
         ItemSeparatorComponent={itemGap > 0 ? Separator : undefined}
-        ListHeaderComponent={listHeader}
+        ListHeaderComponent={
+          listHeader && headerBleed > 0 ? (
+            <View
+              style={{
+                marginHorizontal: -headerBleed,
+                paddingHorizontal: headerBleed,
+              }}
+            >
+              {listHeader}
+            </View>
+          ) : (
+            listHeader
+          )
+        }
         ListFooterComponent={listFooter}
         ListEmptyComponent={empty}
         onEndReached={onEndReached}
