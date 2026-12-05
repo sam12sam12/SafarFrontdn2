@@ -53,6 +53,10 @@ export function useAddDriver() {
       showToast("error", t("owner.phoneRequired"), t("owner.phoneRequiredBody"));
     } else if (errors.email) {
       showToast("error", t("owner.email"), t("owner.emailInvalid"));
+    } else if (errors.vehicleModel) {
+      showToast("error", t("owner.vehicle"), t("owner.vehicleModelRequired"));
+    } else if (errors.plate) {
+      showToast("error", t("owner.plate"), t("owner.plateRequired"));
     }
   };
 
@@ -67,7 +71,8 @@ export function useAddDriver() {
         t("owner.driverAdded"),
         t("owner.driverInviteSent", { email: input.email }),
       );
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace("/owner/drivers");
     } catch (error) {
       dismissLoading();
       // A duplicate email or a number the API refuses explains itself; the

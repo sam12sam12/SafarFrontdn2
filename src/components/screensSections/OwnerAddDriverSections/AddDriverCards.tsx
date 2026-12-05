@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { Controller } from "react-hook-form";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
 import { Field } from "@/components/ui/Field";
@@ -104,6 +104,40 @@ export function AddDriverFieldsCard({ screen }: { screen: AddDriverScreen }) {
           />
         )}
       />
+
+      <View className="flex-row gap-2">
+        <Controller
+          control={control}
+          name="vehicleModel"
+          render={({ field, fieldState }) => (
+            <Field
+              className="flex-1"
+              label={t("owner.vehicle")}
+              placeholder={t("owner.vehicleModelPlaceholder")}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="plate"
+          render={({ field, fieldState }) => (
+            <Field
+              className="flex-1"
+              label={t("owner.plate")}
+              placeholder={t("owner.platePlaceholder")}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+              autoCapitalize="characters"
+            />
+          )}
+        />
+      </View>
     </Card>
   );
 }

@@ -22,13 +22,16 @@ export default function OwnerTabsLayout() {
     0,
   );
 
-  const [primary, card, mainBack, secondaryText, onPrimary] = useCSSVariable([
-    "--color-primary",
-    "--color-card",
-    "--color-mainBack",
-    "--color-secText",
-    "--color-onPrimary",
-  ]) as string[];
+  const [primary, card, mainBack, secondaryText, onPrimary, primarySoft, primaryBorder] =
+    useCSSVariable([
+      "--color-primary",
+      "--color-card",
+      "--color-mainBack",
+      "--color-secText",
+      "--color-onPrimary",
+      "--color-primarySoft",
+      "--color-primaryBorder",
+    ]) as string[];
 
   const contentStyle = { backgroundColor: mainBack };
 
@@ -39,7 +42,14 @@ export default function OwnerTabsLayout() {
       iconColor={{ default: secondaryText, selected: primary }}
       badgeBackgroundColor={primary}
       badgeTextColor={onPrimary}
-      labelStyle={{ fontSize: 11, fontWeight: "600" }}
+      labelStyle={{
+        default: { fontSize: 11, fontWeight: "600", color: secondaryText },
+        selected: { fontSize: 11, fontWeight: "600", color: primary },
+      }}
+      // Material's default selected pill is the theme's purple secondary
+      // container; tint it with the brand wash instead.
+      indicatorColor={primarySoft}
+      rippleColor={primaryBorder}
       disableTransparentOnScrollEdge
     >
       <NativeTabs.Trigger name="index" contentStyle={contentStyle}>

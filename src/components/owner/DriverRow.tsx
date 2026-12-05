@@ -14,6 +14,8 @@ type Props = {
   driver: Driver;
   /** Opens the full driver profile — the card itself is the link. */
   onPress: () => void;
+  /** Straight into the roster editor, without opening the profile first. */
+  onEdit: () => void;
 };
 
 const STATUS: Record<
@@ -32,8 +34,9 @@ const STATUS: Record<
 };
 
 /** Fleet roster card: who the driver is, where they are stationed, what they
- * drive — and the two things an owner actually reaches for: call, message. */
-export function DriverRow({ driver, onPress }: Props) {
+ * drive — and the three things an owner actually reaches for: call, message,
+ * edit. */
+export function DriverRow({ driver, onPress, onEdit }: Props) {
   const { t } = useTranslation();
   const status = STATUS[driver.status];
   const car = driver.vehicleModel.replace(/\s+\d{4}$/, "");
@@ -112,6 +115,15 @@ export function DriverRow({ driver, onPress }: Props) {
           size="sm"
           className="flex-1"
           onPress={() => showToast("success", t("owner.smsSent"), driver.phone)}
+        />
+        <AppButton
+          label={t("owner.edit")}
+          icon="edit"
+          iconPosition="left"
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onPress={onEdit}
         />
       </View>
     </Card>

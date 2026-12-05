@@ -72,7 +72,9 @@ export function useScheduleTrip() {
         t("owner.tripPublished"),
         `${cityName(formValues.from)} → ${cityName(formValues.to)} · ${formatTripDate(formValues.date, i18n.language)} ${formValues.departTime} ${formValues.departPeriod}`,
       );
-      router.back();
+      // Deep-linking straight to the form leaves no history to pop.
+      if (router.canGoBack()) router.back();
+      else router.replace("/owner");
     } catch {
       dismissLoading();
       showToast("error", t("owner.couldNotPublish"), t("owner.tryAgain"));

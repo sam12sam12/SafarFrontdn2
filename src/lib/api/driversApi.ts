@@ -20,6 +20,8 @@ export type AddDriverInput = {
   phone: string;
   /** Carries the driver role: the driver app signs in with this address. */
   email: string;
+  vehicleModel: string;
+  plate: string;
   base: City;
   photoUri?: string;
 };
@@ -32,6 +34,8 @@ export async function addDriver(input: AddDriverInput): Promise<Driver> {
     name: input.name,
     phone: input.phone,
     email: input.email,
+    vehicleModel: input.vehicleModel,
+    plate: input.plate,
     base: input.base,
     ...(isHosted ? { photoUrl: input.photoUri } : {}),
   });
