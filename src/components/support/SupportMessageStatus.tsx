@@ -32,7 +32,7 @@ export function SupportMessageStatusIcon({ status, onBrand }: Props) {
           ? colors.onPrimary
           : status === "seen"
             ? colors.primary
-            : colors.muted;
+            : colors.secText;
 
   return (
     <View className="ml-1">

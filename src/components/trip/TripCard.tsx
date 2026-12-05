@@ -21,10 +21,8 @@ type Props = {
   variant?: TripCardVariant;
   seatsAvailable?: number;
   onPress: () => void;
-  /** footer pill — select seats / manifest / manage (assign when needed) */
+  /** footer pill — select seats / manifest / manage */
   onAction?: () => void;
-  /** owner: trip still has no car */
-  onAssign?: () => void;
   className?: string;
 };
 
@@ -35,7 +33,6 @@ export function TripCard({
   seatsAvailable,
   onPress,
   onAction,
-  onAssign,
   className,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -46,7 +43,6 @@ export function TripCard({
   const vehicleModel = (driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "");
   const plate = driver?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
-  const needsDriver = variant === "owner" && trip.status === "needs-driver";
   const bookingOpen = trip.status === "scheduled" && freeSeats > 0;
 
   // localized weekday + day + month, with Today / Tomorrow short-circuited
@@ -86,9 +82,7 @@ export function TripCard({
 
   const actionLabel =
     variant === "owner"
-      ? needsDriver
-        ? t("owner.assignDriverCta")
-        : t("trip.manage")
+      ? t("trip.manage")
       : variant === "driver"
         ? t("trip.viewTrip")
         : bookingOpen
@@ -116,9 +110,7 @@ export function TripCard({
               <Text className="text-md font-bold text-text" numberOfLines={1}>
                 {driver?.name ?? t("owner.noDriverAssigned")}
               </Text>
-              {driver && !needsDriver ? (
-                <Icon name="verified" size={14} color={colors.primary} />
-              ) : null}
+              {driver ? <Icon name="verified" size={14} color={colors.primary} /> : null}
             </View>
             {driver ? (
               <View className="flex-row items-center gap-1 mt-0.5">
@@ -189,7 +181,7 @@ export function TripCard({
 
           <AppButton
             label={actionLabel}
-            onPress={needsDriver ? (onAssign ?? primaryAction) : primaryAction}
+            onPress={primaryAction}
             disabled={actionDisabled}
             size="sm"
             pill

@@ -24,7 +24,6 @@ const STATUS_LABEL_KEY: Record<Exclude<StatusFilter, "all">, string> = {
   boarding: "owner.filterBoarding",
   scheduled: "owner.filterScheduled",
   full: "owner.filterFull",
-  "needs-driver": "owner.filterNeedsDriver",
 };
 
 /**
@@ -47,7 +46,7 @@ export function useOwnerTripsBoard() {
   const [search, setSearch] = useState("");
 
   const tripsQuery = useTripsQuery({
-    status: ["scheduled", "boarding", "on-road", "full", "needs-driver", "draft"],
+    status: ["scheduled", "boarding", "on-road", "full", "draft"],
   });
   const driversQuery = useDriversQuery();
   const { isRefreshing, onRefresh } = useRefreshQueries(refreshOwnerTripsBoard());

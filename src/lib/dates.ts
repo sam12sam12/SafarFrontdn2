@@ -244,6 +244,19 @@ export function formatRelativeDay(dateISO: string, lng?: string) {
   return formatTripDate(dateISO, lng);
 }
 
+/** WhatsApp-style inbox timestamp: clock time today, "Yesterday", the weekday
+ * within the past week, and the day + month for anything older. */
+export function formatChatTimestamp(isoDateTime: string, lng?: string) {
+  const then = parseDateTime(isoDateTime);
+  const today = parseDate(DEMO_TODAY);
+  if (then.isSame(today, "day")) return localizeDigits(then.format("HH:mm"), lng);
+  if (then.isSame(today.subtract(1, "day"), "day")) {
+    return i18n.t("common.yesterday", lng ? { lng } : undefined);
+  }
+  if (then.isAfter(today.subtract(7, "day"))) return formatWeekday(toISODate(then), lng);
+  return formatDayMonth(toISODate(then), lng);
+}
+
 /** Relative timestamp in the active language: "12 minutes ago", "پریروز". */
 export function formatRelativeDateTime(isoDateTime: string, lng?: string) {
   // Real wall-clock "now", not the 18:00 seed anchor: a support message sent

@@ -148,7 +148,7 @@ export type OwnerStats = {
   carsFullPct: number;
   cancelled: number;
   cancelledPct: number;
-  weekly: { label: string; value: number }[];
+  weekly: { label: string; value: number; date?: string }[];
   byService: { label: string; value: number; pct: number }[];
   byPayment: { label: string; value: number; pct: number }[];
   byDirection: { label: string; value: number; pct: number }[];

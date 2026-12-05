@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { Section } from "@/components/ui/Section";
 import type { useOwnerStatsOverview } from "@/hooks/useOwnerStatsOverview";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/utils/cn";
 
 function Metric({
@@ -13,7 +14,7 @@ function Metric({
   tone,
 }: {
   label: string;
-  value: number;
+  value: string | number;
   hint?: string;
   unit?: string;
   tone?: "default" | "warning";
@@ -72,7 +73,7 @@ export function OwnerStatsOperations({
           <View className="w-px bg-border my-3" />
           <Metric
             label={t("owner.cashToCollect")}
-            value={money.toCollect}
+            value={formatNumber(money.toCollect)}
             unit={t("common.afn")}
             hint={t("owner.cashHint")}
             tone={money.toCollect > 0 ? "warning" : "default"}

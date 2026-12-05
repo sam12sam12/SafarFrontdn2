@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
-import { SupportConversationCard } from "@/components/passenger/support/SupportConversationCard";
+import { OwnerChatRow } from "@/components/owner/OwnerChatRow";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field } from "@/components/ui/Field";
@@ -11,9 +11,8 @@ import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSupportConversationsQuery } from "@/lib/queries/supportQueries";
 
-/** Everything passengers have asked, newest first, with the unread count per
- * thread. A tap opens the conversation; replying there sends the message back
- * into the passenger's own support chat. */
+/** The passenger inbox, WhatsApp-style: one full-width row per person with the
+ * last message, its time and the unread count. Tapping opens the thread. */
 export default function OwnerChatsScreen() {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -33,13 +32,14 @@ export default function OwnerChatsScreen() {
   }, [conversationsQuery.data, search]);
 
   const header = (
-    <View>
+    <View className="bg-card border-b border-secBorder pb-2.5">
       <AppHeader
         title={t("owner.chat.title")}
         subtitle={t("owner.chat.subtitle")}
         showBack={false}
+        className="mb-2.5 border-b-0 pb-0"
       />
-      <View className="px-4 pb-2">
+      <View className="px-4">
         <Field
           icon="search"
           placeholder={t("owner.chat.searchPlaceholder")}
@@ -52,23 +52,30 @@ export default function OwnerChatsScreen() {
 
   if (conversationsQuery.isLoading) {
     return (
-      <Screen contentClassName="pb-8" header={header}>
-        <View className="px-4 gap-2.5 pt-3">
-          {[0, 1, 2, 3].map((key) => (
-            <Skeleton key={key} className="h-20 rounded-lg" />
-          ))}
-        </View>
+      <Screen background="bg-card" contentClassName="pb-8" header={header}>
+        {[0, 1, 2, 3].map((key) => (
+          <View
+            key={key}
+            className="flex-row items-center gap-3 bg-card px-4 py-2.5 border-b border-secBorder"
+          >
+            <Skeleton className="w-12 h-12 rounded-full" />
+            <View className="flex-1 gap-1.5">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+            </View>
+          </View>
+        ))}
       </Screen>
     );
   }
 
   return (
     <ScreenList
+      background="bg-card"
       header={header}
       data={filtered}
       keyExtractor={(conversation) => conversation.id}
-      itemGap={10}
-      contentContainerClassName="px-4 pb-8 pt-3"
+      contentContainerClassName="pb-8"
       empty={
         <EmptyState
           icon="forum"
@@ -76,25 +83,7 @@ export default function OwnerChatsScreen() {
           description={search.trim() ? undefined : t("owner.chat.emptyBody")}
         />
       }
-      renderItem={({ item }) => (
-        <View>
-          <View className="flex-row items-center justify-between px-1 mb-1">
-            <Text className="text-2xs font-bold text-secText uppercase tracking-wide">
-              {item.passengerName ?? t("owner.chat.passenger")}
-            </Text>
-            {(item.unreadForOwner ?? 0) > 0 ? (
-              <View className="min-w-5 h-5 px-1.5 rounded-full bg-error items-center justify-center">
-                <Text className="text-2xs font-bold text-onPrimary">{item.unreadForOwner}</Text>
-              </View>
-            ) : null}
-          </View>
-          <SupportConversationCard
-            conversation={item}
-            viewer="assistant"
-            href={`/owner/chat/${item.id}`}
-          />
-        </View>
-      )}
+      renderItem={({ item }) => <OwnerChatRow conversation={item} />}
     />
   );
 }

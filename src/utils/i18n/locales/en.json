@@ -1013,6 +1013,7 @@
       "empty": "No messages yet",
       "emptyBody": "Passenger questions will appear here.",
       "passenger": "Passenger",
+      "you": "You",
       "replyingAsDesk": "Replying as the operations desk"
     },
     "statusRejected": "Rejected",

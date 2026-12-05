@@ -28,10 +28,9 @@ function messageTime(iso: string) {
 }
 
 /** One chat bubble: text, photo grid, or voice note per `kind`. Own messages
- * sit right-aligned in the brand colour with a timestamp and receipt ticks;
- * the other side sits left-aligned on a card. A server-deleted message renders
- * the muted placeholder instead of its content, and an edited one carries a
- * small "edited" tag — neither is a local flag. */
+ * sit right-aligned on the brand tint with the time and receipt ticks; the
+ * other side sits left-aligned on a white card. 1:1 chats carry no per-message
+ * avatar or sender label. */
 export function SupportMessageBubble({ message, isMine = false, status, dateLabel }: Props) {
   const { t } = useTranslation();
   const isDeleted = Boolean(message.deletedAt);
@@ -59,15 +58,14 @@ export function SupportMessageBubble({ message, isMine = false, status, dateLabe
       {isDeleted ? (
         <View className="flex-row items-center gap-1.5">
           <Icon name="block" size={14} color={colors.secText} />
-          <Text className={cn("text-base-lg italic", isMine ? "text-onPrimary/80" : "text-secText")}>
+          <Text className="text-base-lg italic text-secText">
             {t("support.deletedMessagePlaceholder")}
           </Text>
         </View>
       ) : message.text ? (
         <Text
           className={cn(
-            "text-base-lg leading-5",
-            isMine ? "text-onPrimary" : "text-text",
+            "text-base-lg leading-5 text-text",
             isVoice && "mt-1.5",
             isImage && "mt-1.5",
           )}
@@ -77,14 +75,12 @@ export function SupportMessageBubble({ message, isMine = false, status, dateLabe
       ) : null}
 
       {time ? (
-        <View className="flex-row items-center justify-end mt-1">
+        <View className="flex-row items-center justify-end gap-1 mt-0.5">
           {message.editedAt && !isDeleted ? (
-            <Text className={cn("text-2xs italic mr-1", isMine ? "text-onPrimary/70" : "text-muted")}>
-              {t("support.editedLabel")}
-            </Text>
+            <Text className="text-2xs italic text-secText">{t("support.editedLabel")}</Text>
           ) : null}
-          <Text className={cn("text-2xs", isMine ? "text-onPrimary/70" : "text-muted")}>{time}</Text>
-          {isMine && status ? <SupportMessageStatusIcon status={status} onBrand /> : null}
+          <Text className="text-2xs text-secText">{time}</Text>
+          {isMine && status ? <SupportMessageStatusIcon status={status} /> : null}
         </View>
       ) : null}
     </>
@@ -94,40 +90,25 @@ export function SupportMessageBubble({ message, isMine = false, status, dateLabe
     <View>
       {dateLabel ? (
         <View className="items-center my-2">
-          <View className="bg-elevated border border-border rounded-full px-3 py-1">
+          <View className="bg-disable rounded-md px-3 py-1">
             <Text className="text-2xs font-semibold text-secText">{dateLabel}</Text>
           </View>
         </View>
       ) : null}
 
-      {isMine ? (
-        <View className="flex-row justify-end mb-3">
-          <View
-            className={cn(
-              "max-w-[82%] rounded-2xl rounded-tr-sm bg-primarySolid px-3.5 py-2.5",
-              isImage && "w-[72%] p-0 pb-2",
-            )}
-          >
-            {content}
-          </View>
+      <View className={cn("flex-row mb-1.5", isMine ? "justify-end" : "justify-start")}>
+        <View
+          className={cn(
+            "max-w-[82%] rounded-lg px-3 py-2",
+            isMine
+              ? "rounded-tr-none bg-primarySoft border border-primaryBorder"
+              : "rounded-tl-none bg-card border border-border shadow-sm shadow-shadowColor",
+            isImage && "w-[72%] p-0 pb-2",
+          )}
+        >
+          {content}
         </View>
-      ) : (
-        <View className="flex-row items-end gap-2 mb-3">
-          <View className="w-8 h-8 rounded-full bg-primarySoft items-center justify-center">
-            <Icon name="support-agent" size={16} color={colors.primary} />
-          </View>
-          <View
-            className={cn(
-              "max-w-[82%] rounded-2xl rounded-bl-sm bg-card border border-border px-3.5 py-2.5",
-              "shadow-sm shadow-shadowColor",
-              isImage && "w-[72%] p-0 pb-2",
-            )}
-          >
-            <Text className="text-2xs font-semibold text-primary mb-1">{t("support.agent")}</Text>
-            {content}
-          </View>
-        </View>
-      )}
+      </View>
     </View>
   );
 }

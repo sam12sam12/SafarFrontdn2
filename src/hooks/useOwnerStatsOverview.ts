@@ -41,7 +41,7 @@ export function useOwnerStatsOverview() {
   const weeklyTotal = weekly.reduce((total, point) => total + point.value, 0);
   const bestDay = weekly.reduce(
     (best, point) => (point.value > best.value ? point : best),
-    weekly[0] ?? { label: "", value: 0 },
+    weekly[0] ?? { label: "", date: "", value: 0 },
   );
 
   // Today's board — what the Trips tab used to headline.

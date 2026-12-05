@@ -1,36 +1,54 @@
-import { Tabs } from "expo-router/js-tabs";
+import { NativeTabs } from "expo-router/native-tabs";
 import { useTranslation } from "react-i18next";
+import { useCSSVariable } from "uniwind";
 
-import { AppTabBar, type TabItem } from "@/components/ui/AppTabBar";
-import { colors } from "@/utils/theme";
-
+/** The driver app on the platform tab bar. The web build keeps the designed
+ * bar in `_layout.web.tsx`, since there is no system tab bar on the web. */
 export default function DriverTabsLayout() {
   const { t } = useTranslation();
+  const [primary, card, mainBack, secondaryText, onPrimary] = useCSSVariable([
+    "--color-primary",
+    "--color-card",
+    "--color-mainBack",
+    "--color-secText",
+    "--color-onPrimary",
+  ]) as string[];
 
-  const tabs: TabItem[] = [
-    {
-      name: "index",
-      label: t("driver.nav.trips"),
-      icon: "directions-car",
-      activeIcon: "directions-car",
-    },
-    { name: "stats", label: t("driver.nav.stats"), icon: "bar-chart", activeIcon: "bar-chart" },
-    {
-      name: "profile",
-      label: t("driver.nav.profile"),
-      icon: "person-outline",
-      activeIcon: "person",
-    },
-  ];
+  const contentStyle = { backgroundColor: mainBack };
 
   return (
-    <Tabs
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.mainBack } }}
-      tabBar={(props) => <AppTabBar {...props} items={tabs} />}
+    <NativeTabs
+      backgroundColor={card}
+      tintColor={primary}
+      iconColor={{ default: secondaryText, selected: primary }}
+      badgeBackgroundColor={primary}
+      badgeTextColor={onPrimary}
+      labelStyle={{ fontSize: 11, fontWeight: "600" }}
+      disableTransparentOnScrollEdge
     >
-      <Tabs.Screen name="index" options={{ title: t("driver.nav.trips") }} />
-      <Tabs.Screen name="stats" options={{ title: t("driver.nav.stats") }} />
-      <Tabs.Screen name="profile" options={{ title: t("driver.nav.profile") }} />
-    </Tabs>
+      <NativeTabs.Trigger name="index" contentStyle={contentStyle}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "car", selected: "car.fill" }}
+          md={{ default: "directions_car", selected: "directions_car_filled" }}
+        />
+        <NativeTabs.Trigger.Label>{t("driver.nav.trips")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="stats" contentStyle={contentStyle}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "chart.bar", selected: "chart.bar.fill" }}
+          md="bar_chart"
+        />
+        <NativeTabs.Trigger.Label>{t("driver.nav.stats")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="profile" contentStyle={contentStyle}>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "person.crop.circle", selected: "person.crop.circle.fill" }}
+          md="person"
+        />
+        <NativeTabs.Trigger.Label>{t("driver.nav.profile")}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

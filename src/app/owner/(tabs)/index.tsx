@@ -80,9 +80,6 @@ export default function OwnerTripsScreen() {
             trip={item}
             driver={board.driverOf(item.driverId)}
             onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: item.id } })}
-            onAssign={() =>
-              router.push({ pathname: "/owner/trip/edit/[id]", params: { id: item.id } })
-            }
           />
         )}
         refreshing={board.refreshing}

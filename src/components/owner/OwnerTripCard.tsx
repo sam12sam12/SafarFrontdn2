@@ -6,11 +6,10 @@ type Props = {
   trip: Trip;
   driver?: Driver;
   onPress: () => void;
-  onAssign?: () => void;
 };
 
 /** Dashboard trip row — no seat picker, driver and money instead. */
-export function OwnerTripCard({ trip, driver, onPress, onAssign }: Props) {
+export function OwnerTripCard({ trip, driver, onPress }: Props) {
   return (
     <TripCard
       trip={trip}
@@ -18,7 +17,6 @@ export function OwnerTripCard({ trip, driver, onPress, onAssign }: Props) {
       variant="owner"
       onPress={onPress}
       onAction={onPress}
-      onAssign={onAssign}
     />
   );
 }

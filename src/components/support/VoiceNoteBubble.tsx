@@ -1,11 +1,11 @@
 import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useMemo } from "react";
 import { Text, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { cn } from "@/utils/cn";
-import { colors } from "@/utils/theme";
 
 type Props = {
   uri: string;
@@ -35,8 +35,10 @@ export function VoiceNoteBubble({ uri, durationSeconds, isUser }: Props) {
   const playing = status.playing;
   const elapsed = status.currentTime ?? 0;
   const total = status.duration || durationSeconds || 0;
-  const accent = isUser ? colors.onPrimary : colors.primary;
-  const track = isUser ? "rgba(255,255,255,0.35)" : "#E2E8F0";
+  // The bubble is brand-tinted, so the player uses the primary ink rather than
+  // a separate green accent.
+  const [accent, tint] = useCSSVariable(["--color-primary", "--color-primarySoft"]) as string[];
+  const track = isUser ? tint : "#E2E8F0";
   const progress = total > 0 ? Math.min(1, elapsed / total) : 0;
 
   const toggle = () => {

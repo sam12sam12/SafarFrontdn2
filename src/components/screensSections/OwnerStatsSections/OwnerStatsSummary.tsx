@@ -26,9 +26,12 @@ export function OwnerStatsSummary({ overview }: { overview: ReturnType<typeof us
         <View className="flex-row gap-2 mt-4">
           <HeroTile
             label={t("owner.driverPay")}
-            value={`${formatNumber(driverPay)} ${t("common.afn")}`}
+            value={`${formatNumber(Math.round(driverPay))} ${t("common.afn")}`}
           />
-          <HeroTile label={t("owner.netRetained")} value={`${formatNumber(net)} ${t("common.afn")}`} />
+          <HeroTile
+            label={t("owner.netRetained")}
+            value={`${formatNumber(Math.round(net))} ${t("common.afn")}`}
+          />
         </View>
       </GradientHero>
 
