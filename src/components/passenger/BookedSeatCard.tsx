@@ -11,7 +11,7 @@ type Props = {
   className?: string;
 };
 
-export function BookedSeatCard({ seat, name, frontWindow = true, className }: Props) {
+export function BookedSeatCard({ seat, name, frontWindow = false, className }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -22,17 +22,15 @@ export function BookedSeatCard({ seat, name, frontWindow = true, className }: Pr
         </View>
         <View className="flex-1">
           <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted">
-            {t("trip.bookedSeat")}
+            {t("trip.selectedSeat")}
           </Text>
           <Text className="text-base font-bold text-text mt-0.5">
-            {frontWindow
-              ? t("trip.seatFrontWindow", { seat })
-              : t("trip.seatWindow", { seat })}
+            {frontWindow ? t("trip.seatFrontWindow", { seat }) : t("trip.seatNumber", { seat })}
           </Text>
         </View>
         <View className="items-end">
           <Text className="text-sm font-bold text-text text-right">{name}</Text>
-          <Text className="text-2xs text-secText mt-0.5">{t("trip.ticketConfirmed")}</Text>
+          <Text className="text-2xs text-secText mt-0.5">{t("trip.notBookedYet")}</Text>
         </View>
       </View>
     </Card>

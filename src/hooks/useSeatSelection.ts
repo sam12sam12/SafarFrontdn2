@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { showToast } from "@/components/ui/Toast";
@@ -8,21 +8,22 @@ import type { Seat } from "@/lib/api/types";
  * sensible default (seat 02 if free, otherwise the first free seat). */
 export function useSeatSelection(seats: Seat[] | undefined, maxSeats: number) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<string[]>([]);
-  const initialized = useRef(false);
-
-  useEffect(() => {
-    if (!seats || initialized.current) return;
+  const preferredId = useMemo(() => {
     const preferred =
-      seats.find((seat) => seat.id === "02" && seat.status === "available") ??
-      seats.find((seat) => seat.status === "available");
-    if (preferred) setSelected([preferred.id]);
-    initialized.current = true;
+      seats?.find((seat) => seat.id === "02" && seat.status === "available") ??
+      seats?.find((seat) => seat.status === "available");
+    return preferred?.id ?? null;
   }, [seats]);
+
+  // `null` means the passenger has not chosen yet, so the first sensible seat
+  // is used. The moment they toggle, their own list (even an empty one) wins.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const selected = picked ?? (preferredId ? [preferredId] : []);
 
   const toggle = (seat: Seat) => {
     if (seat.status !== "available") return;
-    setSelected((current) => {
+    setPicked((currentPicked) => {
+      const current = currentPicked ?? (preferredId ? [preferredId] : []);
       if (current.includes(seat.id)) return current.filter((id) => id !== seat.id);
       if (maxSeats === 1) return [seat.id];
       if (current.length >= maxSeats) {
@@ -41,7 +42,7 @@ export function useSeatSelection(seats: Seat[] | undefined, maxSeats: number) {
     });
   };
 
-  const seatList = seats ?? [];
+  const seatList = useMemo(() => seats ?? [], [seats]);
   const selectedSeats = seatList.filter((seat) => selected.includes(seat.id));
   const total = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
 

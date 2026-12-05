@@ -8,14 +8,16 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { Field } from "@/components/ui/Field";
 import { Screen } from "@/components/ui/Screen";
 import { useRateTrip } from "@/hooks/useRateTrip";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function RateTripScreen() {
   const screen = useRateTrip();
   const { t, control, loading } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   return (
     <Screen scroll={false} contentClassName="pb-8">
-      <AppHeader title={t("rate.title")} />
+      <AppHeader title={t("rate.title")} onBack={guard.guardBack} />
 
       {loading ? (
         <TripDetailsSkeleton />
@@ -53,6 +55,8 @@ export default function RateTripScreen() {
           />
         </KeyboardAwareScrollView>
       )}
+
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

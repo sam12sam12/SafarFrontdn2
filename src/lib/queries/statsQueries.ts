@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  deleteAccount,
   getDriverStats,
   getOwnerStats,
   getProfile,
@@ -34,6 +35,18 @@ export function useProfileQuery(enabled = true) {
     // Identity and own-details are required data: never let the cache drop
     // them between screens, or a failed refetch can render an empty account.
     gcTime: 60 * 60_000,
+  });
+}
+
+export function useDeleteAccountMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteAccount,
+    onSuccess: () => {
+      // Nothing from the deleted account may survive in memory.
+      queryClient.clear();
+    },
   });
 }
 

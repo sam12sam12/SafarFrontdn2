@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -27,9 +28,11 @@ export function SignInHero() {
       <View className="flex-1 p-4 justify-between">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <View className="w-8 h-8 rounded-lg bg-card/15 border border-card/25 items-center justify-center">
-              <Icon name="route" size={17} color={colors.onPrimary} />
-            </View>
+            <Image
+              source={require("@/assets/images/icon.png")}
+              style={{ width: 32, height: 32, borderRadius: 8 }}
+              contentFit="cover"
+            />
             <Text className="text-base-lg font-bold text-onPrimary">Express Highway</Text>
           </View>
 

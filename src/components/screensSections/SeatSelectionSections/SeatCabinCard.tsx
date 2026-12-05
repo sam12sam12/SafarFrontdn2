@@ -5,7 +5,7 @@ import { CarCabin } from "@/components/passenger/CarCabin";
 import { CabinSeat } from "@/components/screensSections/SeatSelectionSections/CabinSeat";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
-import type { Driver, Seat } from "@/lib/api/types";
+import type { Driver, Seat, Trip } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 
 function LegendItem({ color, label }: { color: string; label: string }) {
@@ -19,14 +19,19 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 
 type Props = {
   driver?: Driver;
+  trip?: Trip;
   selected: string[];
   seatById: (id: string) => Seat | undefined;
   onToggle: (seat: Seat) => void;
 };
 
 /** The car cabin with seat 01's legroom premium in front and 02–04 behind. */
-export function SeatCabinCard({ driver, selected, seatById, onToggle }: Props) {
+export function SeatCabinCard({ driver, trip, selected, seatById, onToggle }: Props) {
   const { t } = useTranslation();
+  const frontSeat = seatById("01");
+  // The premium comes from the seat the API priced, never a hardcoded +150.
+  const frontPremium =
+    frontSeat && trip ? Math.max(frontSeat.price - trip.price, 0) : 0;
 
   return (
     <Card className="p-4">
@@ -52,7 +57,7 @@ export function SeatCabinCard({ driver, selected, seatById, onToggle }: Props) {
           >
             <Icon name="grid-view" size={20} color="#B6C2D2" />
             <Text className="text-xs font-semibold text-secText mt-2" numberOfLines={1}>
-              {driver?.name.replace(/^Ustad\s+/, "") ?? "Nabi"}
+              {driver?.name.replace(/^Ustad\s+/, "") ?? "—"}
             </Text>
             <Text className="text-2xs text-muted mt-0.5">{t("seats.chauffeur")}</Text>
           </View>
@@ -64,7 +69,9 @@ export function SeatCabinCard({ driver, selected, seatById, onToggle }: Props) {
                 const seat = seatById("01");
                 if (seat) onToggle(seat);
               }}
-              extraLabel="+150 AFN"
+              extraLabel={
+                frontPremium > 0 ? `+${frontPremium.toLocaleString("en-US")} AFN` : undefined
+              }
               cursor
             />
           </View>
@@ -94,7 +101,8 @@ export function SeatCabinCard({ driver, selected, seatById, onToggle }: Props) {
         <LegendItem color="#0B1220" label={t("seats.available")} />
         <LegendItem color="#1D4ED8" label={t("seats.selected")} />
         <LegendItem color="#CBD5E1" label={t("seats.reserved")} />
-        <LegendItem color="#0B1220" label={t("seats.driver")} />
+        {/* The driver block is grey, not the same near-black as an open seat. */}
+        <LegendItem color="#94A3B8" label={t("seats.driver")} />
       </View>
     </Card>
   );

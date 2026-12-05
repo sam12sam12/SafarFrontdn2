@@ -1,9 +1,10 @@
+import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type WhenValue, timeValueToMinutes } from "@/components/ui/WhenFilterSheet";
 import { useRefreshQueries } from "@/hooks/useRefreshQueries";
-import type { ServiceType } from "@/lib/api/types";
+import type { City, ServiceType } from "@/lib/api/types";
 import { formatRelativeDay, isPastDay, isSameDay, isToday } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
@@ -19,15 +20,26 @@ function tripDepartMinutes(time: string, period: string) {
   return h * 60 + m;
 }
 
-/** The home search: five filters over the published departures, all applied
- * client-side against the one trips query every tab already shares. */
+/** The home search. Route, service and date are filtered by the API (so a
+ * larger schedule does not get downloaded and filtered in memory); seats,
+ * departure time and sorting stay client-side because they depend on the
+ * response. */
 export function usePassengerSearch() {
   const { t, i18n } = useTranslation();
+  const params = useLocalSearchParams<{ from?: string; to?: string; date?: string }>();
 
-  const [route, setRoute] = useState<RouteFilter>("all");
+  // The home screen remounts when a "book again" link changes these params,
+  // so they seed the filters directly rather than being copied in an effect.
+  const [route, setRoute] = useState<RouteFilter>(
+    params.from === "Kandahar" && params.to === "Kabul"
+      ? "to-kabul"
+      : params.from === "Kabul" && params.to === "Kandahar"
+        ? "to-kandahar"
+        : "all",
+  );
   const [service, setService] = useState<ServiceFilter>("all");
   const [seats, setSeats] = useState(1);
-  const [when, setWhen] = useState<WhenValue>({ date: null, time: null });
+  const [when, setWhen] = useState<WhenValue>({ date: params.date ?? null, time: null });
   const [sort, setSort] = useState<SortValue>("earliest");
 
   const [routeSheet, setRouteSheet] = useState(false);
@@ -36,7 +48,17 @@ export function usePassengerSearch() {
   const [whenSheet, setWhenSheet] = useState(false);
   const [sortSheet, setSortSheet] = useState(false);
 
-  const tripsQuery = useTripsQuery();
+  const from: City | undefined =
+    route === "to-kabul" ? "Kandahar" : route === "to-kandahar" ? "Kabul" : undefined;
+  const to: City | undefined =
+    route === "to-kabul" ? "Kabul" : route === "to-kandahar" ? "Kandahar" : undefined;
+
+  const tripsQuery = useTripsQuery({
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+    ...(service !== "all" ? { service } : {}),
+    ...(when.date ? { date: when.date } : {}),
+  });
   const driversQuery = useDriversQuery();
   const { isRefreshing, onRefresh } = useRefreshQueries(refreshPassengerHome());
   const trips = tripsQuery.data;
@@ -47,7 +69,7 @@ export function usePassengerSearch() {
     const items = (trips ?? []).filter((trip) => {
       if (trip.status === "draft" || trip.status === "needs-driver" || trip.status === "completed")
         return false;
-      if (isPastDay(trip.date)) return false; // only now / future, never past
+      if (isPastDay(trip.date)) return false;
       // A departure earlier today has already left; it is not bookable even
       // though its date still reads "today".
       const now = new Date();
@@ -93,6 +115,14 @@ export function usePassengerSearch() {
     setSort("earliest");
   };
 
+  const tryTomorrow = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+    const day = String(tomorrow.getDate()).padStart(2, "0");
+    setWhen({ date: `${tomorrow.getFullYear()}-${month}-${day}`, time: null });
+  };
+
   const routeLabel =
     route === "all"
       ? t("home.routeTitle")
@@ -120,6 +150,7 @@ export function usePassengerSearch() {
     drivers,
     anyFilterActive,
     clearAllFilters,
+    tryTomorrow,
     labels: { routeLabel, serviceLabel, sortLabel, whenLabel },
     filters: {
       route,

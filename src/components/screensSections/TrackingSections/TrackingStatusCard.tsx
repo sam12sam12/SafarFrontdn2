@@ -17,16 +17,16 @@ export function TrackingStatusCard({ detail }: { detail: TrackingDetail }) {
       <View className="flex-row items-start justify-between">
         <View>
           <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
-            {t("tracking.estimatedArrival")}
+            {t("tracking.scheduledArrival")}
           </Text>
           <View className="flex-row items-baseline gap-1.5 mt-1">
             <Text className="text-3xl font-bold text-primary">
               {trip.arriveTime} {trip.arrivePeriod}
             </Text>
-            <Text className="text-sm text-secText">{t("trip.timeLeft", { time: "2h 15m" })}</Text>
           </View>
         </View>
-        <Badge label={t("tracking.onTheRoad")} tone="green" icon="gps-fixed" />
+        {/* No GPS feed exists: this is a schedule estimate, and says so. */}
+        <Badge label={t("tracking.estimated")} tone="slate" icon="schedule" />
       </View>
 
       <ProgressTrack value={progress} showDot className="mt-4" height="base" />
@@ -53,13 +53,15 @@ export function TrackingStatusCard({ detail }: { detail: TrackingDetail }) {
         </View>
       </View>
 
-      <View className="flex-row items-center gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-3 py-2.5">
+      <View className="flex-row items-start gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-3 py-2.5">
         <Icon name="location-on" size={16} color={colors.primary} />
-        <Text className="text-sm text-secText flex-1">
-          {trip.locationLabel ??
-            t("tracking.approxLocation", { city: t(`common.${trip.to.toLowerCase()}`) })}
-        </Text>
-        <Text className="text-sm font-bold text-text">85 km/h</Text>
+        <View className="flex-1">
+          <Text className="text-sm text-secText">
+            {trip.locationLabel ??
+              t("tracking.approxLocation", { city: t(`common.${trip.to.toLowerCase()}`) })}
+          </Text>
+          <Text className="text-2xs text-muted mt-0.5">{t("tracking.scheduleBasis")}</Text>
+        </View>
       </View>
     </Card>
   );

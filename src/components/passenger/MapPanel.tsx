@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
@@ -7,14 +8,26 @@ import { colors } from "@/utils/theme";
 
 type Props = {
   progress: number;
-  speed?: string;
   location?: string;
+  fromText: string;
+  toText: string;
+  fromPoint: string;
+  toPoint: string;
   className?: string;
 };
 
-/** A stylised corridor map drawn with vectors — the demo has no tile
- * provider, and a real map would be a native-only dependency. */
-export function MapPanel({ progress, speed = "85 km/h", location, className }: Props) {
+/** A stylised corridor map drawn with vectors — it is explicitly an estimate,
+ * not a GPS position, because no live vehicle feed exists yet. */
+export function MapPanel({
+  progress,
+  location,
+  fromText,
+  toText,
+  fromPoint,
+  toPoint,
+  className,
+}: Props) {
+  const { t } = useTranslation();
   return (
     <View className={cn("rounded-lg overflow-hidden bg-primarySoft relative", className)}>
       <Svg width="100%" height={190} viewBox="0 0 340 190">
@@ -66,22 +79,26 @@ export function MapPanel({ progress, speed = "85 km/h", location, className }: P
       </Svg>
 
       <View className="absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1.5">
-        <View className="w-1.5 h-1.5 rounded-full bg-success" />
-        <Text className="text-sm font-semibold text-text">Live · {speed}</Text>
+        <View className="w-1.5 h-1.5 rounded-full bg-warning" />
+        <Text className="text-sm font-semibold text-text">{t("tracking.estimatedRoute")}</Text>
       </View>
 
       <View className="absolute right-3 top-3 rounded-full bg-card/95 px-2.5 py-1.5">
-        <Text className="text-sm font-semibold text-primary">Hwy 1</Text>
+        <Text className="text-sm font-semibold text-primary">{t("tracking.corridor")}</Text>
       </View>
 
       <View className="absolute left-2 bottom-3">
-        <Text className="text-sm font-bold text-text">Kandahar</Text>
-        <Text className="text-2xs text-secText">Aino Mina</Text>
+        <Text className="text-sm font-bold text-text">{fromText}</Text>
+        <Text className="text-2xs text-secText" numberOfLines={1}>
+          {fromPoint}
+        </Text>
       </View>
 
       <View className="absolute right-2 bottom-3 items-end">
-        <Text className="text-sm font-bold text-text">Kabul</Text>
-        <Text className="text-2xs text-secText">Company Chowk</Text>
+        <Text className="text-sm font-bold text-text">{toText}</Text>
+        <Text className="text-2xs text-secText" numberOfLines={1}>
+          {toPoint}
+        </Text>
       </View>
 
       <View

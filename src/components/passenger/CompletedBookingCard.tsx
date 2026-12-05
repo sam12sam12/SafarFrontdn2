@@ -27,24 +27,26 @@ export function CompletedBookingCard({ booking, trip, driver, onRate, onReceipt 
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2.5">
           <Avatar
-            initials={driver?.initials ?? "AW"}
+            initials={driver?.initials ?? "?"}
             photo={driver?.photo}
             size="md"
             verified={Boolean(driver)}
           />
           <View>
             <Text className="text-base-lg font-bold text-text" numberOfLines={1}>
-              {driver?.name ?? "Ustad Ahmad Wali"}
+              {driver?.name ?? t("common.highwayCaptain")}
             </Text>
-            <View className="flex-row items-center gap-1 mt-0.5">
-              <Icon name="star" size={12} color="#F59E0B" />
-              <Text className="text-sm font-semibold text-text">
-                {(driver?.rating ?? 4.9).toFixed(1)}
-              </Text>
-              <Text className="text-sm text-secText">
-                ({t("trip.tripsCount", { count: driver?.totalTrips ?? 184 })})
-              </Text>
-            </View>
+            {driver?.rating ? (
+              <View className="flex-row items-center gap-1 mt-0.5">
+                <Icon name="star" size={12} color="#F59E0B" />
+                <Text className="text-sm font-semibold text-text">
+                  {driver.rating.toFixed(1)}
+                </Text>
+                <Text className="text-sm text-secText">
+                  ({t("trip.tripsCount", { count: driver.totalTrips })})
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
         <Badge label={t("bookings.tabCompleted")} tone="green" icon="check-circle" compact />
@@ -69,7 +71,7 @@ export function CompletedBookingCard({ booking, trip, driver, onRate, onReceipt 
           </View>
           <View>
             <Text className="text-base font-semibold text-text">
-              {(driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "")}
+              {(driver?.vehicleModel ?? t("common.highwayCaptain")).replace(/\s+\d{4}$/, "")}
             </Text>
             <Text className="text-xs text-secText">
               {t("trip.plate", { plate: trip.vehiclePlate })}

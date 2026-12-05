@@ -21,14 +21,11 @@ const FACTS: { value: string; labelKey: string }[] = [
 export function SplashHero() {
   const { t } = useTranslation();
   const [washFrom, washTo] = useCSSVariable(["--color-washFrom", "--color-washTo"]) as string[];
-
   return (
     <View>
       <View className="flex-row items-center justify-between pt-3">
         <View className="flex-row items-center gap-2.5">
-          <View className="w-10 h-10 rounded-2xl bg-primarySolid items-center justify-center shadow-button shadow-buttonShadow">
-            <Icon name="route" size={21} color={colors.onPrimary} />
-          </View>
+          <Image source={require("@/assets/images/icon.png")} style={{ width: 40, height: 40, borderRadius: 12 }} contentFit="cover" />
           <View>
             <Text className="text-lg font-bold text-text leading-5">Express Highway</Text>
             <Text className="text-2xs font-bold uppercase tracking-[1.1px] text-secText mt-1">

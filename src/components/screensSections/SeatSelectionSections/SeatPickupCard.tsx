@@ -3,6 +3,8 @@ import { Text, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import type { Trip } from "@/lib/api/types";
+import { colors } from "@/utils/theme";
 
 function Stop({
   dotClassName,
@@ -39,30 +41,30 @@ function Stop({
   );
 }
 
-/** Where the car leaves from and where it drops off. */
-export function SeatPickupCard() {
+/** The actual departure and drop-off for this trip, not generic copy. */
+export function SeatPickupCard({ trip }: { trip: Trip }) {
   const { t } = useTranslation();
 
   return (
     <Card>
       <View className="flex-row items-center justify-between">
         <Text className="text-xl font-bold text-text">{t("seats.pickup")}</Text>
-        <Icon name="place" size={20} color="#0B1220" />
+        <Icon name="place" size={20} color={colors.text} />
       </View>
 
       <View className="mt-3.5">
         <Stop
           dotColor="#06B6D4"
           label={t("seats.boardingStop")}
-          point={t("seats.boardingPoint")}
-          time={t("seats.boardingTime")}
+          point={trip.boardingPoint}
+          time={`${trip.departTime} ${trip.departPeriod}`}
           connector
         />
         <Stop
           dotClassName="w-2.5 h-2.5 rounded-full bg-primarySolid"
           label={t("seats.arrivalTerminal")}
-          point={t("seats.arrivalPoint")}
-          time={t("seats.arrivalTime")}
+          point={trip.dropOffPoint}
+          time={`${trip.arriveTime} ${trip.arrivePeriod}`}
         />
       </View>
     </Card>

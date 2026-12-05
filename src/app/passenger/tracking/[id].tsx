@@ -10,6 +10,7 @@ import {
 import { TrackingStatusCard } from "@/components/screensSections/TrackingSections/TrackingStatusCard";
 import { TrackingSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 
@@ -25,6 +26,22 @@ export default function TrackingScreen() {
     refreshTracking(detail.trip?.id, detail.trip?.driverId),
   );
   const { trip, progress, loading } = detail;
+
+  if (detail.tripQuery.isError) {
+    return (
+      <Screen contentClassName="pb-8">
+        <AppHeader title={t("tracking.title")} />
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => detail.tripQuery.refetch()}
+          position="top"
+        />
+      </Screen>
+    );
+  }
 
   if (loading || !trip) {
     return (
@@ -47,12 +64,19 @@ export default function TrackingScreen() {
         {/* the corridor map is the expensive part — status and driver cards
          * below mount immediately with it */}
         <LazyMountView placeholder={<Skeleton className="h-47.5 w-full rounded-lg" />}>
-          <MapPanel progress={progress} location={trip.locationLabel} />
+          <MapPanel
+            progress={progress}
+            location={trip.locationLabel}
+            fromText={t(`common.${trip.from.toLowerCase()}`)}
+            toText={t(`common.${trip.to.toLowerCase()}`)}
+            fromPoint={trip.boardingPoint}
+            toPoint={trip.dropOffPoint}
+          />
         </LazyMountView>
         <TrackingStatusCard detail={detail} />
         <TrackingDriverCard detail={detail} />
         <TrackingMilestonesCard detail={detail} />
-        <TrackingActions tripId={trip.id} />
+        <TrackingActions trip={trip} />
       </View>
     </Screen>
   );

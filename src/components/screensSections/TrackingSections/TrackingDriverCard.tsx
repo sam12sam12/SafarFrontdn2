@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { IconButton } from "@/components/ui/IconButton";
 import { Rating } from "@/components/ui/Rating";
 import { showToast } from "@/components/ui/Toast";
+import { callPhone, sendSms } from "@/lib/actions";
 import type { TrackingDetail } from "@/hooks/useTrackingDetail";
 
 export function TrackingDriverCard({ detail }: { detail: TrackingDetail }) {
@@ -17,7 +18,7 @@ export function TrackingDriverCard({ detail }: { detail: TrackingDetail }) {
     <Card>
       <View className="flex-row items-center gap-3">
         <Avatar
-          initials={driver?.initials ?? "AW"}
+          initials={driver?.initials ?? "?"}
           photo={driver?.photo}
           size="md"
           verified={Boolean(driver)}
@@ -27,9 +28,9 @@ export function TrackingDriverCard({ detail }: { detail: TrackingDetail }) {
             {driver?.name ?? t("common.highwayCaptain")}
           </Text>
           <View className="flex-row items-center gap-2 mt-0.5">
-            <Rating value={driver?.rating ?? 4.9} size={12} />
+            {driver?.rating ? <Rating value={driver.rating} size={12} /> : null}
             <Text className="text-sm text-secText">
-              · {driver?.vehicleModel ?? "Toyota Fielder"}
+              · {driver?.vehicleModel ?? t("common.vehiclePending")}
             </Text>
           </View>
           <Text className="text-sm text-secText mt-0.5">Plate {trip.vehiclePlate}</Text>
@@ -39,21 +40,19 @@ export function TrackingDriverCard({ detail }: { detail: TrackingDetail }) {
             icon="phone"
             accessibilityLabel={t("common.callDriver")}
             variant="soft"
-            onPress={() =>
-              showToast(
-                "info",
-                t("tracking.callingCaptain"),
-                driver?.phone ?? t("tracking.callingCaptainSub"),
-              )
-            }
+            onPress={async () => {
+              if (await callPhone(driver?.phone)) return;
+              showToast("info", t("common.callDriver"), t("ticket.noDriverPhone"));
+            }}
           />
           <IconButton
             icon="sms"
             accessibilityLabel={t("driverDetails.message")}
             variant="white"
-            onPress={() =>
-              showToast("info", t("tracking.messageSent"), t("tracking.messageSentSub"))
-            }
+            onPress={async () => {
+              if (await sendSms(driver?.phone, t("ticket.smsBody", { code: trip.code }))) return;
+              showToast("info", t("driverDetails.message"), t("ticket.noDriverPhone"));
+            }}
           />
         </View>
       </View>

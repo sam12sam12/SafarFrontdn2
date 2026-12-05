@@ -107,6 +107,13 @@ export type Trip = {
   gate?: string;
 };
 
+export type BookingPassenger = {
+  seat: string;
+  name: string;
+  phone?: string;
+  price: number;
+};
+
 export type Booking = {
   id: string;
   code: string;
@@ -115,12 +122,17 @@ export type Booking = {
   initials: string;
   phone: string;
   seats: string[];
+  /** One row per live seat: ticket, manifest and conductor's list. */
+  passengers: BookingPassenger[];
   people: number;
   luggage?: string;
   pickup?: string;
   amount: number;
   payment: PaymentMethod;
   paymentStatus: "paid" | "unpaid";
+  /** Ops refund state — never inferred from payment status. */
+  refundStatus: "none" | "pending" | "refunded";
+  refundedAt?: string;
   status: BookingStatus;
   /** ISO datetime the booking was created — rendered relative per language. */
   createdAt: string;

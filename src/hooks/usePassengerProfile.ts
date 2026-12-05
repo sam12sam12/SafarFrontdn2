@@ -4,11 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { showToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  useDefaultPaymentMethodQuery,
-  useSavedPassengersQuery,
-} from "@/lib/queries/passengersQueries";
-import { useProfileQuery } from "@/lib/queries/statsQueries";
+import { useSavedPassengersQuery } from "@/lib/queries/passengersQueries";
+import { useDeleteAccountMutation, useProfileQuery } from "@/lib/queries/statsQueries";
 import { useLanguageStore } from "@/Stores/useLanguageStore";
 import { useSessionStore } from "@/Stores/useSessionStore";
 import { useThemeStore } from "@/Stores/useThemeStore";
@@ -18,7 +15,6 @@ export function usePassengerProfile() {
   const { t } = useTranslation();
   const profileQuery = useProfileQuery();
   const passengersQuery = useSavedPassengersQuery();
-  const { data: defaultPayment } = useDefaultPaymentMethodQuery();
   const setRole = useSessionStore((state) => state.setRole);
   const accountRole = useSessionStore((state) => state.accountRole);
   const { signOut, signIn, isSignedIn, user } = useAuth();
@@ -27,6 +23,8 @@ export function usePassengerProfile() {
   const language = useLanguageStore((state) => state.language);
   const [themePicker, setThemePicker] = useState(false);
   const [languagePicker, setLanguagePicker] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteMutation = useDeleteAccountMutation();
 
   // Who the identity card shows. A real session wins; without one the visitor
   // is a guest, never the seeded demo account the API falls back to.
@@ -59,8 +57,9 @@ export function usePassengerProfile() {
 
   const themeLabel = theme === "light" ? t("profile.themeLight") : t("profile.themeDark");
   const languageLabel = language === "en" ? "English" : language === "ps" ? "پښتو" : "دری";
-  const paymentLabel =
-    defaultPayment === "cash" ? t("paymentMethods.cash") : t("paymentMethods.hesabpay");
+  // Online payment is not live yet, so the only real method is cash at
+  // boarding. An old HesabPay preference must not imply a working gateway.
+  const paymentLabel = t("paymentMethods.cashShort");
 
   const goDriver = () => {
     setRole("driver");
@@ -78,6 +77,23 @@ export function usePassengerProfile() {
     await signOut();
     showToast("success", t("profile.logoutDone"), t("profile.logoutDoneSub"));
     router.replace("/");
+  };
+
+  const deleteAccount = () => {
+    deleteMutation.mutate(undefined, {
+      onSuccess: async () => {
+        try {
+          await signOut();
+        } catch {
+          // The server session is already gone; local sign-out is enough.
+        }
+        setDeleteOpen(false);
+        showToast("success", t("profile.deleteDone"), t("profile.deleteDoneSub"));
+        router.replace("/");
+      },
+      onError: () =>
+        showToast("error", t("profile.deleteFailed"), t("profile.deleteFailedSub")),
+    });
   };
 
   return {
@@ -104,6 +120,10 @@ export function usePassengerProfile() {
     goDriver,
     goOwner,
     logout,
+    deleteOpen,
+    setDeleteOpen,
+    deleteAccount,
+    isDeleting: deleteMutation.isPending,
   };
 }
 

@@ -9,6 +9,7 @@ import { SeatSelectionFooter } from "@/components/screensSections/SeatSelectionS
 import { SeatTravelType } from "@/components/screensSections/SeatSelectionSections/SeatTravelType";
 import { SeatSelectionSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useSeatSelection } from "@/hooks/useSeatSelection";
@@ -30,10 +31,7 @@ export default function SeatSelectionScreen() {
   const { isRefreshing, onRefresh } = useRefreshQueries(refreshTripAndSeats(params.id));
   const { data: trip } = tripQuery;
   const { data: driver } = useDriverQuery(trip?.driverId);
-
-  // Up to four seats per booking, independent of whatever the checkout URL
-  // later carries. The previous cap was read from `params.seats` — a param
-  // this screen never receives — so it always resolved to one.
+  // Four per booking, not the screen's (never sent) `seats` param.
   const seats = useSeatSelection(seatsQuery.data, MAX_SEATS_PER_BOOKING);
 
   return (
@@ -59,7 +57,16 @@ export default function SeatSelectionScreen() {
     >
       <AppHeader title={t("seats.title")} />
 
-      {tripQuery.isLoading || seatsQuery.isLoading || !trip ? (
+      {tripQuery.isError || seatsQuery.isError ? (
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => { tripQuery.refetch(); seatsQuery.refetch(); }}
+          position="top"
+        />
+      ) : tripQuery.isLoading || seatsQuery.isLoading || !trip ? (
         <SeatSelectionSkeleton />
       ) : (
         <View className="px-4 gap-3">
@@ -79,11 +86,12 @@ export default function SeatSelectionScreen() {
           />
           <SeatCabinCard
             driver={driver ?? undefined}
+            trip={trip}
             selected={seats.selected}
             seatById={seats.seatById}
             onToggle={seats.toggle}
           />
-          <SeatPickupCard />
+          <SeatPickupCard trip={trip} />
           <SeatTravelType firstSeat={seats.selected[0]} />
         </View>
       )}

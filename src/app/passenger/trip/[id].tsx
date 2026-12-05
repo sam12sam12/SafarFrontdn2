@@ -5,6 +5,7 @@ import { TripFooter } from "@/components/screensSections/PassengerTripSections/T
 import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useTripDetail } from "@/hooks/useTripDetail";
 
@@ -37,7 +38,16 @@ export default function TripDetailsScreen() {
     >
       <AppHeader title={t("trip.title")} />
 
-      {tripQuery.isLoading || !trip ? (
+      {tripQuery.isError ? (
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => tripQuery.refetch()}
+          position="top"
+        />
+      ) : tripQuery.isLoading || !trip ? (
         <TripDetailsSkeleton />
       ) : (
         <TripDetailBody detail={detail} />

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
@@ -7,6 +7,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/queries/notificationsQueries";
 import type { AppNotification, NotificationRole, NotificationTone } from "@/lib/api/types";
 import { formatRelativeDateTime, isToday } from "@/lib/dates";
+import { routeNotification } from "@/lib/push/routeNotification";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 
@@ -47,10 +49,31 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
 
   const items = useMemo(() => query.data ?? [], [query.data]);
   const unread = items.filter((item) => !item.read).length;
+  const [filter, setFilter] = useState<"all" | "booking" | "trip" | "support" | "system">("all");
+
+  const filters = [
+    { label: t("notifications.filterAll"), value: "all" as const },
+    { label: t("notifications.filterBookings"), value: "booking" as const },
+    { label: t("notifications.filterTrips"), value: "trip" as const },
+    { label: t("notifications.filterSupport"), value: "support" as const },
+    { label: t("notifications.filterSystem"), value: "system" as const },
+  ];
+
+  const filtered = useMemo(
+    () =>
+      filter === "all"
+        ? items
+        : items.filter((item) =>
+            filter === "system"
+              ? !/^(booking|trip|support)/.test(item.type)
+              : item.type.startsWith(filter),
+          ),
+    [items, filter],
+  );
 
   const rows = useMemo<Row[]>(() => {
-    const today = items.filter((item) => isToday(item.at.slice(0, 10)));
-    const earlier = items.filter((item) => !isToday(item.at.slice(0, 10)));
+    const today = filtered.filter((item) => isToday(item.at.slice(0, 10)));
+    const earlier = filtered.filter((item) => !isToday(item.at.slice(0, 10)));
     const out: Row[] = [];
 
     if (today.length > 0) {
@@ -63,36 +86,45 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
     }
 
     return out;
-  }, [items, t]);
+  }, [filtered, t]);
 
   const header = (
-    <AppHeader
-      title={t("notifications.title")}
-      subtitle={unread > 0 ? t("notifications.unread", { count: unread }) : undefined}
-      right={
-        <View className="flex-row items-center gap-1">
-          {unread > 0 ? (
-            <AppButton
-              label={t("notifications.markAllRead")}
-              onPress={() => {
-                markAll.mutate();
-                showToast("success", t("notifications.allReadToast"), t("notifications.allReadToastBody"));
-              }}
-              variant="ghost"
-              size="xs"
-              pill
-              icon="done-all"
-              iconPosition="left"
+    <>
+      <AppHeader
+        title={t("notifications.title")}
+        subtitle={unread > 0 ? t("notifications.unread", { count: unread }) : undefined}
+        right={
+          <View className="flex-row items-center gap-1">
+            {unread > 0 ? (
+              <AppButton
+                label={t("notifications.markAllRead")}
+                onPress={() => {
+                  markAll.mutate();
+                  showToast("success", t("notifications.allReadToast"), t("notifications.allReadToastBody"));
+                }}
+                variant="ghost"
+                size="xs"
+                pill
+                icon="done-all"
+                iconPosition="left"
+              />
+            ) : null}
+            <HeaderIcon
+              icon="settings"
+              accessibilityLabel={t("notifications.settingsTitle")}
+              onPress={() => router.push("/notification-settings")}
             />
-          ) : null}
-          <HeaderIcon
-            icon="settings"
-            accessibilityLabel={t("notifications.settingsTitle")}
-            onPress={() => router.push("/notification-settings")}
-          />
-        </View>
-      }
-    />
+          </View>
+        }
+      />
+      <View className="pl-4 mb-3">
+        <FilterChips
+          options={filters}
+          value={filter}
+          onChange={(value) => setFilter(value as typeof filter)}
+        />
+      </View>
+    </>
   );
 
   if (query.isLoading) {
@@ -132,7 +164,13 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
             <NotificationRow
               item={item.item}
               lng={i18n.language}
-              onPress={() => markRead.mutate(item.item.id)}
+              onPress={() => {
+                markRead.mutate(item.item.id);
+                routeNotification(router, {
+                  ...item.item.data,
+                  type: item.item.type,
+                });
+              }}
             />
           </View>
         )

@@ -10,6 +10,7 @@ import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Screen } from "@/components/ui/Screen";
 import { useCheckoutForm } from "@/hooks/useCheckoutForm";
 import { useRefreshQueries } from "@/hooks/useRefreshQueries";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { requireAuth } from "@/lib/auth/requireAuth";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { useSeatMapQuery, useTripQuery } from "@/lib/queries/tripsQueries";
@@ -34,6 +35,7 @@ export default function PaymentsScreen() {
     onBooked: (booking) =>
       router.replace({ pathname: "/passenger/confirmed/[id]", params: { id: booking.id } }),
   });
+  const guard = useUnsavedChangesGuard(form.hasChanges);
 
   return (
     <Screen
@@ -42,14 +44,13 @@ export default function PaymentsScreen() {
         trip ? (
           <CheckoutFooter
             total={form.total}
-            usd={form.usd}
             isBooking={form.isBooking}
             onConfirm={requireAuth(() => form.handleSubmit(form.requestConfirm, form.onInvalid)())}
           />
         ) : null
       }
     >
-      <AppHeader title={t("payment.title")} />
+      <AppHeader title={t("payment.title")} onBack={guard.guardBack} />
 
       {tripQuery.isLoading || seatsQuery.isLoading || !trip ? (
         <PaymentSkeleton />
@@ -69,12 +70,15 @@ export default function PaymentsScreen() {
         title={t("payment.confirmTitle")}
         description={t("payment.confirmMessage", {
           count: form.selectedSeats.length,
+          seats: form.seatIds.join(", "),
           amount: form.total.toLocaleString("en-US"),
         })}
         confirmLabel={t("payment.confirm")}
         onConfirm={form.submit}
         onCancel={() => form.setConfirmVisible(false)}
       />
+
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

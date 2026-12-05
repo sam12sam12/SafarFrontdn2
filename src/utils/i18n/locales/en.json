@@ -53,7 +53,8 @@
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
     "stepOf": "Step {{current}} of {{total}}",
-    "back": "Back"
+    "back": "Back",
+    "vehiclePending": "Vehicle to be confirmed"
   },
   "tabs": {
     "home": "Home",
@@ -86,7 +87,12 @@
     "payoutBody": "When a trip payout is settled.",
     "systemTitle": "Announcements",
     "systemBody": "Important account and service notices.",
-    "saveError": "Couldn't save that. Try again."
+    "saveError": "Couldn't save that. Try again.",
+    "filterAll": "All",
+    "filterBookings": "Bookings",
+    "filterTrips": "Trips",
+    "filterSupport": "Support",
+    "filterSystem": "System"
   },
   "home": {
     "bannerTitle": "Ride in Total\nComfort",
@@ -117,7 +123,7 @@
     "vipFamily": "VIP Family",
     "shared": "Shared",
     "seatCount": "SEAT COUNT",
-    "checkAvailable": "Check Available Wagons",
+    "checkAvailable": "Find another departure",
     "footer": "GPS Tracked · Verified Background-Checked Chauffeurs",
     "routeToKabul": "Kandahar → Kabul",
     "routeToKandahar": "Kabul → Kandahar"
@@ -190,7 +196,10 @@
     "allSeatsBooked": "All seats booked",
     "boardAt": "Board at {{point}}",
     "seatsEmpty_one": "{{count}} seat empty",
-    "seatsEmpty_other": "{{count}} seats empty"
+    "seatsEmpty_other": "{{count}} seats empty",
+    "seatNumber": "Seat {{seat}}",
+    "selectedSeat": "SELECTED SEAT",
+    "notBookedYet": "Not booked yet"
   },
   "bookings": {
     "guestTitle": "No trips yet",
@@ -206,7 +215,7 @@
     "departsLabel": "Departs",
     "inDays_one": "In {{count}} day",
     "inDays_other": "In {{count}} days",
-    "bookingId": "Trip ID",
+    "bookingId": "Booking ID",
     "totalPaid": "Total paid",
     "gate": "Gate {{gate}}",
     "freeCancellation": "Free cancellation",
@@ -229,11 +238,11 @@
     "emptyCancelled": "Trips you call off are kept here with their refund status, so booking the same corridor again takes one tap.",
     "cancelBooking": "Cancel trip",
     "cancelTitle": "Cancel this trip?",
-    "cancelBody": "{{code}} will be cancelled and the seat released. Paid fares are refunded to your wallet.",
+    "cancelBody": "{{code}} will be cancelled and the seat released. Any fare already paid is refunded by the desk according to the cancellation policy.",
     "cancelConfirm": "Yes, cancel trip",
     "cancelKeep": "Keep my trip",
     "cancelledToast": "Trip cancelled",
-    "cancelledToastSub": "The seat is released and your refund is on its way.",
+    "cancelledToastSub": "The seat is released. If you paid, the refund is now pending with the desk.",
     "rateTrip": "Rate trip",
     "rated": "Rated {{rating}}★",
     "upcoming": "Upcoming",
@@ -245,7 +254,14 @@
     "emptyAccepted": "Accepted bookings appear here with your seat and boarding details.",
     "emptyRejected": "Requests the desk declines are kept here.",
     "rejectedBody": "Operations desk declined this request.",
-    "rejectedNote": "No charge was made; the seats were released."
+    "rejectedNote": "No charge was made; the seats were released.",
+    "seatLabel": "Seat {{seat}}",
+    "totalFare": "Total fare",
+    "refundPending": "Refund of {{amount}} pending with the desk",
+    "cancelPolicyBody": "{{code}} will be cancelled and the seat released. If you have paid, the desk will refund it according to the cancellation policy — this app will not claim the money has already been returned.",
+    "cancelFailed": "Could not cancel",
+    "cancelFailedSub": "Please try again or contact support.",
+    "departurePassed": "Departure passed"
   },
   "search": {
     "title": "Search Trips",
@@ -256,7 +272,10 @@
     "guaranteeTitle": "Highway 1 Passenger Guarantee",
     "guaranteeSub": "Strictly vetted drivers, verified Toyota Fielder fleet.",
     "emptyTitle": "No departures on this corridor",
-    "emptyMessage": "Try a different service mode or the opposite direction."
+    "emptyMessage": "Try a different service mode or the opposite direction.",
+    "tryTomorrow": "Try tomorrow",
+    "clearFilters": "Clear filters",
+    "filtersApplied": "Filters active"
   },
   "seats": {
     "title": "Seat Selection",
@@ -301,13 +320,13 @@
     "hesabpay": "HesabPay / Da Afghanistan Bank Card",
     "hesabpaySub": "Instant online clearing via domestic Afghan digital switch.",
     "cash": "Cash at Terminal (Gate 3 Turnstile)",
-    "cashSub": "Reserved hold guaranteed up to 2 hours before departure (04:30 AM cutoff).",
+    "cashSub": "Pay the fare at the terminal when you board.",
     "totalAmount": "Total Amount",
     "equivalent": "Equivalent to ~${{usd}} USD",
     "pay": "Authorize & Pay {{amount}} AFN",
     "confirm": "Send Booking Request",
     "confirmTitle": "Send booking request?",
-    "confirmMessage": "{{count}} seat(s) will be requested for {{amount}} AFN. The operations desk confirms before your seats are final.",
+    "confirmMessage": "{{count}} seat(s) — {{seats}} — will be requested for {{amount}} AFN. The operations desk confirms before your seats are final; the fare is paid at boarding.",
     "selectMethod": "Choose a payment method",
     "selectMethodSub": "Select HesabPay or cash at the terminal to continue.",
     "namePlaceholder": "Ahmad Jan Popalzai",
@@ -321,7 +340,32 @@
     "luggageBags_other": "{{count}} bags",
     "note": "Note for the driver (optional)",
     "notePlaceholder": "e.g. 2 large bags — please keep a window seat free",
-    "sendingRequest": "Sending your request…"
+    "sendingRequest": "Sending your request…",
+    "seatPassengers": "Travellers by seat",
+    "seatPassengersSub": "Each seat needs its own passenger for the manifest.",
+    "seatsCount": "{{count}} seats",
+    "seatLabel": "Seat {{seat}}",
+    "useSavedPassenger": "Saved passenger",
+    "payAtBoarding": "Pay at boarding",
+    "payAtBoardingSub": "The fare is collected by the desk at the terminal when you board.",
+    "dueAtBoarding": "due at boarding",
+    "onlineUnavailable": "Online payment is not live yet. Nothing is charged to your account at this step.",
+    "fareBreakdown": "Fare breakdown",
+    "payAtBoardingShort": "Pay at boarding",
+    "seatFareLegroom": "Seat {{seat}} · extra legroom",
+    "seatFare": "Seat {{seat}}",
+    "fareNote": "The desk confirms the final amount. There are no hidden add-ons.",
+    "policyAccept": "I accept the cancellation, refund and travel terms.",
+    "readPolicy": "Read the terms",
+    "acceptPolicyError": "Accept the terms to continue.",
+    "policyTitle": "Travel terms",
+    "seatPassengerTitle": "Passenger name",
+    "seatPassengerMissing": "Enter the passenger name for seat {{seat}}.",
+    "cashAtBoarding": "Cash at boarding",
+    "seatsCount_one": "{{count}} seat",
+    "seatsCount_other": "{{count}} seats",
+    "cancelledBadge": "Cancelled",
+    "cancelledNoCharge": "This booking was cancelled, so there is nothing to pay at boarding."
   },
   "confirmed": {
     "header": "Confirmation",
@@ -346,11 +390,13 @@
     "pendingHeader": "Request",
     "pendingBadge": "AWAITING CONFIRMATION",
     "pendingTitle": "Request Sent!",
-    "pendingSubtitle": "We sent your request for {{from}} ⇄ {{to}} to the operations desk. Your seats are held until they confirm.",
+    "pendingSubtitle": "We sent your request for {{from}} → {{to}} to the operations desk. Your seats are held until they confirm.",
     "pendingHint": "Waiting for the operations desk to accept.",
     "acceptedHint": "Accepted by the operations desk.",
     "pendingNoticeTitle": "Waiting for confirmation",
-    "pendingNoticeBody": "Your seats are held while the desk reviews the request. This page updates as soon as it's accepted or declined."
+    "pendingNoticeBody": "Your seats are held while the desk reviews the request. This page updates as soon as it's accepted or declined.",
+    "hesabpayLegacy": "HesabPay (legacy record)",
+    "driverPending": "The driver is confirmed by the desk before departure."
   },
   "driverDetails": {
     "title": "Driver Details",
@@ -378,7 +424,13 @@
     "statTrips": "Trips",
     "statReviews": "Reviews",
     "messageSub": "Your message goes straight to the captain's app.",
-    "noReviews": "No reviews yet — this captain's first rating comes from a completed trip."
+    "noReviews": "No reviews yet — this captain's first rating comes from a completed trip.",
+    "permit": "Operating permit",
+    "permitDetail": "Valid to {{date}}",
+    "licence": "Driving licence",
+    "licenceDetail": "Valid to {{date}}",
+    "notOnFile": "Not on file",
+    "onFile": "On file"
   },
   "tracking": {
     "title": "Live Highway Tracking",
@@ -392,7 +444,12 @@
     "messageSentSub": "The captain will reply shortly.",
     "shareSuccess": "Link copied",
     "shareSuccessSub": "Family can follow this trip live.",
-    "approxLocation": "On Highway 1 · towards {{city}}"
+    "approxLocation": "On Highway 1 · towards {{city}}",
+    "scheduledArrival": "Scheduled arrival",
+    "estimated": "Estimated",
+    "scheduleBasis": "Based on the timetable, not a live GPS position.",
+    "estimatedRoute": "Estimated route",
+    "corridor": "Highway 1"
   },
   "support": {
     "title": "Customer Support",
@@ -527,7 +584,8 @@
     "corporateFeed": "LinkedIn & Media",
     "channelToast": "Official feed opened.",
     "network": "Afghan Intercity Express Network",
-    "version": "Insured corridor transit · v1.0.0"
+    "version": "Insured corridor transit · v1.0.0",
+    "contactSupport": "Contact support in the app"
   },
   "profile": {
     "title": "Profile",
@@ -572,7 +630,20 @@
     "logoutDoneSub": "You can sign back in any time.",
     "themeChanged": "Theme updated",
     "languageChanged": "Language updated",
-    "portalSwitchHint": "Switch portal"
+    "portalSwitchHint": "Switch portal",
+    "deleteTitle": "Delete this account?",
+    "deleteBody": "Your profile, sign-in and saved passengers are removed. Payment records are kept anonymised. This cannot be undone.",
+    "deleteConfirm": "Delete account",
+    "deleteCancel": "Keep my account",
+    "deleteDone": "Account deleted",
+    "deleteDoneSub": "You can create a new account later.",
+    "deleteFailed": "Could not delete the account",
+    "deleteFailedSub": "Please try again or contact support.",
+    "inviteMessage": "Travel with Express Highway — book a seat between Kandahar and Kabul.",
+    "inviteCopied": "Invite copied",
+    "inviteCopiedSub": "The invite text is on your clipboard.",
+    "shareFailed": "Could not share",
+    "shareFailedSub": "Please try again."
   },
   "driver": {
     "activeOnDuty": "Active on Duty",
@@ -1126,8 +1197,11 @@
     "hesabpay": "HesabPay",
     "hesabpaySub": "Instant clearing from your domestic Afghan digital wallet.",
     "cash": "Cash at terminal",
-    "cashSub": "Pay at the gate; your seat is held until the cutoff.",
-    "note": "Your default method is preselected at checkout."
+    "cashSub": "Pay the fare in cash at the terminal when you board.",
+    "note": "Cash at boarding is the only method available today.",
+    "cashShort": "Pay at boarding",
+    "noOnline": "Online payment is not available yet",
+    "policyHint": "Ask the desk for a receipt when you pay at boarding. Refund timing follows the travel terms."
   },
   "rate": {
     "title": "Rate your trip",
@@ -1150,7 +1224,10 @@
     "title": "Receipt",
     "footer": "This receipt is generated from your trip record.",
     "share": "Share receipt",
-    "shareSub": "A copy goes to your saved contacts."
+    "shareSub": "A copy goes to your saved contacts.",
+    "shareTitle": "Receipt {{code}}",
+    "shareMessage": "Receipt {{code}}\n{{route}} · {{date}}\nAmount: {{amount}}",
+    "footerUnpaid": "This receipt records a booking whose fare is still due at boarding; it is not proof of payment."
   },
   "auth": {
     "welcomeLine1": "Kandahar ⇄ Kabul,",
@@ -1178,5 +1255,62 @@
     "offlineMessage": "Check your internet connection and try again",
     "retry": "Retry",
     "dismiss": "Dismiss"
+  },
+  "ticket": {
+    "title": "Your ticket",
+    "boardingPass": "Boarding pass",
+    "offline": "Offline copy",
+    "showAtBoarding": "Show this code when boarding",
+    "date": "Date",
+    "boarding": "Boarding",
+    "gate": "Gate",
+    "passengers": "Passengers",
+    "seat": "Seat {{seat}}",
+    "payment": "Payment",
+    "refundDone": "{{amount}} has been refunded.",
+    "refundPending": "Refund of {{amount}} is pending with the operations desk.",
+    "payAtBoardingNote": "The fare is collected at the terminal when boarding. No online payment was taken.",
+    "share": "Share ticket",
+    "addCalendar": "Add to calendar",
+    "support": "Support",
+    "viewTrip": "View trip",
+    "policies": "Cancellation & refund terms",
+    "view": "View ticket",
+    "loadFailedTitle": "Ticket could not load",
+    "loadFailedBody": "Check your connection or reopen the saved offline copy.",
+    "shareTitle": "Ticket {{code}}",
+    "shareMessage": "Ticket {{code}}\n{{from}} → {{to}}\n{{date}} · {{time}}\nSeats: {{seats}}",
+    "copied": "Copied",
+    "copiedSub": "The ticket text is on your clipboard.",
+    "shareFailed": "Could not share",
+    "shareFailedSub": "Please try again.",
+    "calendarTitle": "{{from}} to {{to}}",
+    "calendarDetails": "Ticket {{code}} · seats {{seats}}",
+    "calendarFailed": "Could not open the calendar",
+    "calendarFailedSub": "Please try the calendar link again.",
+    "noDriverPhone": "The driver phone number is not available yet.",
+    "smsBody": "Hello, I am messaging about ticket {{code}}.",
+    "notValidTitle": "Ticket no longer valid",
+    "notValidBody": "This booking is {{status}}. It cannot be used for boarding."
+  },
+  "policies": {
+    "title": "Travel terms",
+    "subtitle": "Cancellation, refunds, payment and privacy",
+    "intro": "This is a short, plain-language summary of the terms that apply to your booking. For a specific case, contact support in the app.",
+    "cancelTitle": "Cancellation",
+    "cancelBody": "1. Cancel free of charge up to 3 hours before departure. 2. After that, or for a no-show, the fare is not refundable. 3. If the agency cancels the departure, any fare paid is refunded in full.",
+    "refundTitle": "Refunds",
+    "refundBody": "1. A refund is completed only after the operations desk records it. 2. Money returns by the original method (cash at the terminal). 3. Your ticket shows “refund pending” until the desk completes it.",
+    "payTitle": "Payment",
+    "payBody": "1. Only cash at boarding is available today. 2. Your booking is final once the desk accepts it. 3. Online payment is not live, and this app never deducts money from your account.",
+    "privacyTitle": "Privacy",
+    "privacyBody": "1. Your name, email, phone and trip details are used to operate your trip and support you. 2. Your data is not sold. 3. Deleting your account removes your identity and personal data; financial records are kept anonymised.",
+    "termsTitle": "Travel conditions",
+    "termsBody": "1. Be at the terminal 30 minutes before departure. 2. ID may be checked. 3. One seat per passenger. 4. Extra luggage may carry a charge. 5. The agency may change the vehicle or seat allocation when operationally necessary.",
+    "footer": "This summary is not legal advice."
+  },
+  "errors": {
+    "crashTitle": "Something went wrong",
+    "crashBody": "This screen could not be drawn. Your bookings and tickets are safe; try again."
   }
 }

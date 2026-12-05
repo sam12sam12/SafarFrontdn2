@@ -11,6 +11,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LayoutDirection, useCSSVariable } from "uniwind";
 
 import { AccountRoleGate } from "@/components/auth/AccountRoleGate";
+import { AppErrorBoundary } from "@/components/system/AppErrorBoundary";
 import { GlobalLoadingModal } from "@/components/ui/GlobalLoadingModal";
 import { NetworkProvider } from "@/contexts/network/NetworkContext";
 import { Toast } from "@/components/ui/Toast";
@@ -40,7 +41,9 @@ export default function RootLayout() {
         <KeyboardProvider>
           <SafeAreaProvider>
             <NetworkProvider>
-              <AppShell />
+              <AppErrorBoundary>
+                <AppShell />
+              </AppErrorBoundary>
             </NetworkProvider>
           </SafeAreaProvider>
         </KeyboardProvider>

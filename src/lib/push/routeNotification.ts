@@ -33,10 +33,12 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
   }
 
   if (type.startsWith("booking")) {
-    // The desk opens the request itself; the passenger opens their bookings,
-    // where the status they were told about is visible in context.
+    // The desk opens the request itself; the passenger opens the ticket they
+    // were notified about, not a generic list.
     if (role === "owner" && bookingId) {
       router.push({ pathname: "/owner/booking/[id]", params: { id: bookingId } });
+    } else if (bookingId) {
+      router.push({ pathname: "/passenger/booking/[id]", params: { id: bookingId } });
     } else {
       router.push("/passenger/bookings");
     }
@@ -50,6 +52,8 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
       router.push({ pathname: "/owner/trip/[id]", params: { id: tripId } });
     } else if (role === "driver") {
       router.push("/driver");
+    } else if (tripId) {
+      router.push({ pathname: "/passenger/trip/[id]", params: { id: tripId } });
     } else {
       router.push("/passenger/bookings");
     }

@@ -4,6 +4,7 @@ import { NextTripCard } from "@/components/passenger/NextTripCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { PassengerBookingsScreen } from "@/hooks/usePassengerBookings";
 import type { Booking, Driver, Trip } from "@/lib/api/types";
+import { tripStart } from "@/lib/dates";
 
 /** One row of the bookings list. Every lifecycle state is its own row kind so
  * FlashList recycles the card shapes separately. */
@@ -23,22 +24,43 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
   const active =
     tab === "pending" ? pending : tab === "accepted" ? accepted : all ? [...pending, ...accepted] : [];
 
+  const now = Date.now();
+  const isUpcoming = (trip: Trip) =>
+    tripStart(trip.date, trip.departTime, trip.departPeriod).valueOf() > now;
+
+  // The one highlighted trip is the soonest future departure across every
+  // active request, not merely the first card in the current tab.
+  const nextBookingId = [...pending, ...accepted]
+    .map((booking) => ({ booking, trip: findTrip(booking.tripId) }))
+    .filter(
+      (row): row is { booking: Booking; trip: Trip } =>
+        row.trip !== undefined && isUpcoming(row.trip),
+    )
+    .sort((a, b) => departureKey(a.trip).localeCompare(departureKey(b.trip)))[0]?.booking.id;
+
   const activeRows = active
     .map((booking) => {
       const trip = findTrip(booking.tripId);
       return trip ? { booking, trip } : null;
     })
     .filter((row): row is { booking: Booking; trip: Trip } => Boolean(row))
-    .sort((a, b) => departureKey(a.trip).localeCompare(departureKey(b.trip)));
+    .sort((a, b) => {
+      const aUpcoming = isUpcoming(a.trip);
+      const bUpcoming = isUpcoming(b.trip);
+      if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+      const order = departureKey(a.trip).localeCompare(departureKey(b.trip));
+      // Future departures read earliest-first; stale requests sink to the end.
+      return aUpcoming ? order : -order;
+    });
 
-  activeRows.forEach(({ booking, trip }, index) => {
+  activeRows.forEach(({ booking, trip }) => {
     rows.push({
       kind: "active",
       booking,
       trip,
       driver: drivers?.find((driver) => driver.id === trip.driverId),
-      // Only the earliest request/seat wears the "Next trip" ribbon.
-      featured: index === 0,
+      // Exactly one future departure wears the "Next trip" ribbon.
+      featured: booking.id === nextBookingId,
     });
   });
 
@@ -90,7 +112,7 @@ export function BookingRowItem({
         driver={row.driver}
         featured={row.featured}
         onPress={() =>
-          router.push({ pathname: "/passenger/trip/[id]", params: { id: row.trip.id } })
+          router.push({ pathname: "/passenger/booking/[id]", params: { id: row.booking.id } })
         }
       />
     );
@@ -117,7 +139,12 @@ export function BookingRowItem({
       booking={row.booking}
       trip={row.trip}
       rejected={row.kind === "rejected"}
-      onBookAgain={() => router.push("/passenger")}
+      onBookAgain={() =>
+        router.push({
+          pathname: "/passenger",
+          params: { from: row.trip.from, to: row.trip.to, date: row.trip.date },
+        })
+      }
     />
   );
 }

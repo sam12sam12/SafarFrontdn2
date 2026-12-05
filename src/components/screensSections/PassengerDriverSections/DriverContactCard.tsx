@@ -3,7 +3,10 @@ import { Text, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { Ripple } from "@/components/ui/Ripple";
 import { Section } from "@/components/ui/Section";
+import { showToast } from "@/components/ui/Toast";
+import { callPhone } from "@/lib/actions";
 import type { Driver } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 
@@ -19,6 +22,10 @@ export function DriverContactCard({ driver }: { driver: Driver }) {
           color={colors.primary}
           label={t("driverDetails.phone")}
           value={driver.phone}
+          onPress={async () => {
+            if (await callPhone(driver.phone)) return;
+            showToast("info", t("common.callDriver"), t("ticket.noDriverPhone"));
+          }}
         />
         <Divider />
         <InfoRow
@@ -47,15 +54,21 @@ function InfoRow({
   color,
   label,
   value,
+  onPress,
 }: {
   icon: IconName;
   tone: string;
   color: string;
   label: string;
   value: string;
+  onPress?: () => void;
 }) {
   return (
-    <View className="flex-row items-center gap-3 py-3.5">
+    <Ripple
+      onPress={onPress}
+      accessibilityLabel={onPress ? `${label}: ${value}` : undefined}
+      className="flex-row items-center gap-3 py-3.5"
+    >
       <View className={`w-9 h-9 rounded-full items-center justify-center ${tone}`}>
         <Icon name={icon} size={17} color={color} />
       </View>
@@ -63,7 +76,7 @@ function InfoRow({
       <Text className="text-base-lg font-semibold text-text text-right" numberOfLines={1}>
         {value}
       </Text>
-    </View>
+    </Ripple>
   );
 }
 

@@ -35,6 +35,7 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
 
       {myBooking ? (
         <TripTicketActions
+          trip={trip}
           driverPhone={driver?.phone}
           canCancel={detail.status === "scheduled"}
           onCancel={() => detail.setCancelOpen(true)}

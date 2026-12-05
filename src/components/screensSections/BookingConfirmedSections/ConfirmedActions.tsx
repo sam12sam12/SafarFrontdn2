@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 
-export function ConfirmedActions({ tripId }: { tripId: string }) {
+export function ConfirmedActions({ bookingId }: { bookingId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -12,10 +12,10 @@ export function ConfirmedActions({ tripId }: { tripId: string }) {
     <View className="flex-row gap-2.5 mt-2">
       <AppButton
         className="flex-1"
-        label={t("trip.viewTrip")}
-        icon="map"
+        label={t("ticket.view")}
+        icon="qr-code-2"
         onPress={() =>
-          router.replace({ pathname: "/passenger/trip/[id]", params: { id: tripId } })
+          router.replace({ pathname: "/passenger/booking/[id]", params: { id: bookingId } })
         }
       />
       <AppButton

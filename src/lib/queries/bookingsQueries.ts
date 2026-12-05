@@ -11,6 +11,7 @@ import {
   rateBooking,
   updateBooking,
   type AddWalkInInput,
+  type BookingPassengerInput,
   type CreateBookingInput,
   type RateBookingInput,
   type UpdateBookingInput,
@@ -18,7 +19,13 @@ import {
 import { findCachedBooking } from "./cachedRows";
 import { QUERY_KEYS } from "./queryKeys";
 
-export type { AddWalkInInput, CreateBookingInput, RateBookingInput, UpdateBookingInput };
+export type {
+  AddWalkInInput,
+  BookingPassengerInput,
+  CreateBookingInput,
+  RateBookingInput,
+  UpdateBookingInput,
+};
 
 /** `enabled: false` holds the request back entirely — a guest has no bookings,
  * and the API would otherwise answer with the seeded demo account's. */

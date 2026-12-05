@@ -1,10 +1,10 @@
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
+import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
-import { showToast } from "@/components/ui/Toast";
 import { colors } from "@/utils/theme";
 
 export function AboutComplianceCard() {
@@ -39,6 +39,7 @@ export function AboutComplianceCard() {
 
 export function AboutConnectCard() {
   const { t } = useTranslation();
+  const router = useRouter();
 
   const channels = [
     { icon: "chat" as IconName, title: t("support.whatsapp"), detail: t("support.whatsappDetail") },
@@ -65,12 +66,12 @@ export function AboutConnectCard() {
 
       <Text className="text-base text-secText leading-6 mt-3">{t("about.connectBody")}</Text>
 
+      {/* Handles are informational until the agency supplies real profile
+          URLs; the in-app support desk is the one working channel. */}
       <View className="flex-row flex-wrap gap-2 mt-3">
         {channels.map((channel) => (
-          <Ripple
+          <View
             key={channel.title}
-            onPress={() => showToast("info", channel.title, t("about.channelToast"))}
-            accessibilityLabel={channel.title}
             className="flex-row items-center gap-2 rounded-full bg-elevated border border-border px-3 py-2"
           >
             <Icon name={channel.icon} size={15} color={colors.primary} />
@@ -78,9 +79,19 @@ export function AboutConnectCard() {
               <Text className="text-sm font-semibold text-text">{channel.title}</Text>
               <Text className="text-2xs text-muted">{channel.detail}</Text>
             </View>
-          </Ripple>
+          </View>
         ))}
       </View>
+
+      <AppButton
+        className="mt-3"
+        label={t("about.contactSupport")}
+        variant="secondary"
+        size="sm"
+        icon="support-agent"
+        iconPosition="left"
+        onPress={() => router.push("/passenger/support")}
+      />
     </Card>
   );
 }

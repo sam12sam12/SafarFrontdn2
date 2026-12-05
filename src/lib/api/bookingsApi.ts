@@ -9,12 +9,21 @@ export async function getBooking(bookingId: string): Promise<Booking> {
   return getData<Booking>(`/bookings/${bookingId}`);
 }
 
+export type BookingPassengerInput = {
+  seatId: string;
+  name: string;
+  phone: string;
+};
+
 export type CreateBookingInput = {
   tripId: string;
   seats: string[];
   name: string;
   phone: string;
+  /** Cash only until a payment gateway is live. */
   payment: PaymentMethod;
+  /** Optional per-seat identity; when supplied it must cover every seat. */
+  passengers?: BookingPassengerInput[];
   luggage?: string;
   note?: string;
 };

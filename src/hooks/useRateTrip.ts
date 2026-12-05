@@ -32,7 +32,7 @@ export function useRateTrip() {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm<RateTripFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getRateTripDefaults(booking),
@@ -67,6 +67,7 @@ export function useRateTrip() {
     loading: bookingQuery.isLoading || !booking,
     isPending: rateBooking.isPending,
     isSubmitting,
+    hasChanges: isDirty && !rateBooking.isPending,
     submit: handleSubmit(onSubmit, showValidationToast),
   };
 }

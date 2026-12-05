@@ -68,20 +68,14 @@ export default function BookingConfirmedScreen() {
               <ConfirmedBookingCard booking={booking} trip={trip} locale={i18n.language} />
               <TripSummaryCard trip={trip} driver={driver ?? undefined} />
               {pending ? <PendingNoticeCard /> : null}
-              <ConfirmedPaymentCard
-                booking={booking}
-                paid={booking.paymentStatus === "paid"}
-                method={
-                  booking.payment === "hesabpay" ? t("confirmed.hesabpay") : t("confirmed.cash")
-                }
-              />
+              <ConfirmedPaymentCard booking={booking} />
               {pending ? null : (
                 <ConfirmedTipsCard
                   gate={trip.gate ?? "3"}
                   boardingCutoff={`${minusMinutes(trip.departTime, 30)} ${trip.departPeriod}`}
                 />
               )}
-              <ConfirmedActions tripId={trip.id} />
+              <ConfirmedActions bookingId={booking.id} />
             </View>
           ) : null}
         </View>

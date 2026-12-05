@@ -43,6 +43,13 @@ export function shiftSeedDate(dateISO: string): string {
   return dayjs.utc(dateISO, ISO_DATE, true).add(SEED_SHIFT_DAYS, "day").format(ISO_DATE);
 }
 
+/** Local start time of a trip, for comparing against the device clock. */
+export function tripStart(dateISO: string, time: string, period: string): Dayjs {
+  const [rawHour, minute = "0"] = time.split(":");
+  const hour = (Number(rawHour) % 12) + (period.toUpperCase() === "PM" ? 12 : 0);
+  return dayjs(`${dateISO}T${String(hour).padStart(2, "0")}:${minute.padStart(2, "0")}:00`);
+}
+
 /** Same shift for a seeded ISO datetime (`createdAt`, `at`, `updatedAt`…),
  * preserving the trailing "Z" (or lack of it) and the time-of-day. */
 export function shiftSeedDateTime(isoDateTime: string): string {

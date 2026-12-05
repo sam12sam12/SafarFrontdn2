@@ -8,12 +8,13 @@ import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Screen } from "@/components/ui/Screen";
-import { showToast } from "@/components/ui/Toast";
+import { shareMessage } from "@/lib/actions";
 import { useBookingQuery } from "@/lib/queries/bookingsQueries";
+import { formatTripDate } from "@/lib/dates";
 import { useTripQuery } from "@/lib/queries/tripsQueries";
 
 export default function ReceiptScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookingQuery = useBookingQuery(id);
   const { data: booking } = bookingQuery;
@@ -39,7 +40,23 @@ export default function ReceiptScreen() {
             variant="secondary"
             icon="share"
             iconPosition="left"
-            onPress={() => showToast("success", t("receipt.share"), t("receipt.shareSub"))}
+            onPress={() =>
+              shareMessage({
+                title: t("receipt.shareTitle", { code: booking.code }),
+                message: t("receipt.shareMessage", {
+                  code: booking.code,
+                  amount: `${booking.amount.toLocaleString("en-US")} ${t("common.afn")}`,
+                  route: trip
+                    ? `${t(`common.${trip.from.toLowerCase()}`)} → ${t(`common.${trip.to.toLowerCase()}`)}`
+                    : "—",
+                  date: trip ? formatTripDate(trip.date, i18n.language) : "—",
+                }),
+                copiedTitle: t("ticket.copied"),
+                copiedBody: t("ticket.copiedSub"),
+                failedTitle: t("ticket.shareFailed"),
+                failedBody: t("ticket.shareFailedSub"),
+              })
+            }
           />
         </View>
       )}

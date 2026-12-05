@@ -36,7 +36,7 @@ export default function DriverDetailsScreen() {
         <View className="px-4">
           <DriverCaptainCard driver={driver} reviewCount={reviewCount} />
           <DriverContactCard driver={driver} />
-          <DriverComplianceCard motValid={driver.motValid} />
+          <DriverComplianceCard driver={driver} />
           <DriverReviewsCard reviews={reviews} driverName={driver.name} />
 
           <View className="flex-row items-center justify-center gap-1.5 mt-5">

@@ -23,19 +23,23 @@ export function TripSummaryCard({ trip, driver, className }: Props) {
   return (
     <Card className={className}>
       <View className="flex-row items-center gap-3">
-        <Avatar initials={driver?.initials ?? "AW"} photo={driver?.photo} size="md" />
+        <Avatar initials={driver?.initials ?? "?"} photo={driver?.photo} size="md" verified={Boolean(driver)} />
         <View className="flex-1">
           <View className="flex-row items-center gap-1.5">
             <Text className="text-md font-bold text-text" numberOfLines={1}>
-              {driver?.name ?? "Ustad Ahmad Wali"}
+              {driver?.name ?? t("common.highwayCaptain")}
             </Text>
-            <Icon name="verified" size={14} color={colors.primary} />
+            {driver ? <Icon name="verified" size={14} color={colors.primary} /> : null}
           </View>
-          <Rating
-            value={driver?.rating ?? 4.9}
-            count={`(${driver?.totalTrips ?? 184} trips)`}
-            className="mt-1"
-          />
+          {driver?.rating ? (
+            <Rating
+              value={driver.rating}
+              count={`(${t("trip.tripsCount", { count: driver.totalTrips })})`}
+              className="mt-1"
+            />
+          ) : (
+            <Text className="text-sm text-secText mt-1">{t("confirmed.driverPending")}</Text>
+          )}
         </View>
       </View>
 
@@ -57,8 +61,12 @@ export function TripSummaryCard({ trip, driver, className }: Props) {
             <Icon name="directions-car" size={18} color={colors.primary} />
           </View>
           <View>
-            <Text className="text-base font-bold text-text">Toyota Fielder</Text>
-            <Text className="text-sm text-secText">Plate: {trip.vehiclePlate}</Text>
+            <Text className="text-base font-bold text-text">
+              {driver?.vehicleModel ?? t("common.vehiclePending")}
+            </Text>
+            <Text className="text-sm text-secText">
+              {t("trip.plate", { plate: trip.vehiclePlate })}
+            </Text>
           </View>
         </View>
         <View className="flex-row items-center gap-1.5">

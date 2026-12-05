@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
-import { showToast } from "@/components/ui/Toast";
+import { shareMessage } from "@/lib/actions";
+import type { Trip } from "@/lib/api/types";
+import { formatTripDate } from "@/lib/dates";
 
-export function TrackingActions({ tripId }: { tripId: string }) {
-  const { t } = useTranslation();
+export function TrackingActions({ trip }: { trip: Trip }) {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
 
   return (
@@ -18,14 +20,28 @@ export function TrackingActions({ tripId }: { tripId: string }) {
         iconPosition="left"
         className="flex-1"
         onPress={() =>
-          showToast("success", t("tracking.shareSuccess"), t("tracking.shareSuccessSub"))
+          shareMessage({
+            title: t("ticket.shareTitle", { code: trip.code }),
+            message: t("ticket.shareMessage", {
+              code: trip.code,
+              from: t(`common.${trip.from.toLowerCase()}`),
+              to: t(`common.${trip.to.toLowerCase()}`),
+              date: formatTripDate(trip.date, i18n.language),
+              time: `${trip.departTime} ${trip.departPeriod}`,
+              seats: "—",
+            }),
+            copiedTitle: t("ticket.copied"),
+            copiedBody: t("ticket.copiedSub"),
+            failedTitle: t("ticket.shareFailed"),
+            failedBody: t("ticket.shareFailedSub"),
+          })
         }
       />
       <AppButton
         label={t("common.tripDetails")}
         icon="chevron-right"
         className="flex-1"
-        onPress={() => router.push({ pathname: "/passenger/trip/[id]", params: { id: tripId } })}
+        onPress={() => router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })}
       />
     </View>
   );

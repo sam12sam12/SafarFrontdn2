@@ -4,7 +4,10 @@ import { BookedSeatCard } from "@/components/passenger/BookedSeatCard";
 import ThemedRefreshControl from "@/components/ui/ThemedRefreshControl";
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
 import { CheckoutPassengerCard } from "@/components/screensSections/CheckoutSections/CheckoutPassengerCard";
-import { CheckoutPaymentMethods } from "@/components/screensSections/CheckoutSections/CheckoutPaymentMethods";
+import { CheckoutPaymentNotice } from "@/components/screensSections/CheckoutSections/CheckoutPaymentNotice";
+import { CheckoutPolicyCard } from "@/components/screensSections/CheckoutSections/CheckoutPolicyCard";
+import { CheckoutPriceCard } from "@/components/screensSections/CheckoutSections/CheckoutPriceCard";
+import { CheckoutSeatPassengers } from "@/components/screensSections/CheckoutSections/CheckoutSeatPassengers";
 import type { useCheckoutForm } from "@/hooks/useCheckoutForm";
 import type { Driver, Trip } from "@/lib/api/types";
 
@@ -38,9 +41,16 @@ export function CheckoutBody({
       }
     >
       <CheckoutPassengerCard control={form.control} luggageLabel={form.luggageLabel} />
-      <CheckoutPaymentMethods control={form.control} error={form.errors.payment?.message} />
+      <CheckoutSeatPassengers form={form} />
+      <CheckoutPriceCard seats={form.selectedSeats} />
+      <CheckoutPaymentNotice total={form.total} />
+      <CheckoutPolicyCard control={form.control} error={form.errors.accepted?.message} />
       <TripSummaryCard trip={trip} driver={driver} />
-      <BookedSeatCard seat={form.selectedSeats[0]?.id ?? seatFallback} name={form.passengerName || "—"} />
+      <BookedSeatCard
+        seat={form.selectedSeats[0]?.id ?? seatFallback}
+        name={form.passengerName || "—"}
+        frontWindow={(form.selectedSeats[0]?.id ?? seatFallback) === "01"}
+      />
     </KeyboardAwareScrollView>
   );
 }

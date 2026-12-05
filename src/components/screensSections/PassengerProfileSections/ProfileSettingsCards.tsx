@@ -1,6 +1,6 @@
-import { showToast } from "@/components/ui/Toast";
 import { Card } from "@/components/ui/Card";
 import type { PassengerProfileScreen } from "@/hooks/usePassengerProfile";
+import { shareMessage } from "@/lib/actions";
 import { Divider, SectionLabel, SettingsRow } from "./SettingsRow";
 
 export function ProfileGeneralCard({ screen }: { screen: PassengerProfileScreen }) {
@@ -72,11 +72,28 @@ export function ProfileInfoCard({ screen }: { screen: PassengerProfileScreen }) 
         />
         <Divider />
         <SettingsRow
+          icon="gavel"
+          tone="slate"
+          title={t("policies.title")}
+          subtitle={t("policies.subtitle")}
+          onPress={() => router.push("/passenger/policies")}
+        />
+        <Divider />
+        <SettingsRow
           icon="share"
           tone="amber"
           title={t("profile.shareFriends")}
           subtitle={t("profile.shareFriendsSub")}
-          onPress={() => showToast("success", t("profile.shareFriends"), "Invite link copied.")}
+          onPress={() =>
+            shareMessage({
+              title: t("profile.shareFriends"),
+              message: t("profile.inviteMessage"),
+              copiedTitle: t("profile.inviteCopied"),
+              copiedBody: t("profile.inviteCopiedSub"),
+              failedTitle: t("profile.shareFailed"),
+              failedBody: t("profile.shareFailedSub"),
+            })
+          }
         />
       </Card>
     </>
