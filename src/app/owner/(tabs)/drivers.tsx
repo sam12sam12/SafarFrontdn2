@@ -84,9 +84,6 @@ export default function OwnerDriversScreen() {
         <DriverRow
           driver={item}
           onPress={() => router.push({ pathname: "/owner/driver/[id]", params: { id: item.id } })}
-          onEdit={() =>
-            router.push({ pathname: "/owner/driver/edit/[id]", params: { id: item.id } })
-          }
         />
       )}
       refreshing={board.driversQuery.isRefetching}

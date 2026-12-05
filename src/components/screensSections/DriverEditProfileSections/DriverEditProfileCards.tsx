@@ -94,42 +94,4 @@ export function DriverEditSignInCard({ screen }: { screen: DriverEditProfileScre
   );
 }
 
-export function DriverEditVehicleCard({ screen }: { screen: DriverEditProfileScreen }) {
-  const { t, control } = screen;
 
-  return (
-    <Card className="gap-3">
-      <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
-        {t("driver.vehicle")}
-      </Text>
-
-      <Controller
-        control={control}
-        name="vehicleModel"
-        render={({ field }) => (
-          <Field
-            label={t("owner.vehicleModel")}
-            value={field.value ?? ""}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            placeholder="Toyota Fielder 2018"
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name="plate"
-        render={({ field }) => (
-          <Field
-            label={t("owner.vehiclePlate")}
-            value={field.value ?? ""}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            placeholder="KDR-45210"
-          />
-        )}
-      />
-    </Card>
-  );
-}

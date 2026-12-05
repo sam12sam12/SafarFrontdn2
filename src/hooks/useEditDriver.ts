@@ -11,6 +11,7 @@ import {
   useEditDriverSchema,
 } from "@/Schemas/editDriverSchema";
 import { showToast } from "@/components/ui/Toast";
+import { useHasChanges } from "@/hooks/useHasChanges";
 import { useDriverQuery, useUpdateDriverMutation } from "@/lib/queries/driversQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
 
@@ -27,13 +28,14 @@ export function useEditDriver() {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, defaultValues },
   } = useForm<EditDriverFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getEditDriverDefaults(driver),
   });
 
   const values = useWatch({ control });
+  const hasChanges = useHasChanges(values, defaultValues);
   const baseHint =
     values.base === "Kabul"
       ? t("owner.homeBaseKabulHint")
@@ -82,6 +84,7 @@ export function useEditDriver() {
     isLoading: driverQuery.isLoading,
     control,
     baseHint,
+    hasChanges,
     isSubmitting,
     isPending: updateDriver.isPending,
     submit: handleSubmit(onSubmit, onInvalid),

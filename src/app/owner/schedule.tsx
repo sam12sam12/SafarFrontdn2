@@ -5,14 +5,16 @@ import { ScheduleTripHeader } from "@/components/screensSections/OwnerScheduleSe
 import { AppButton } from "@/components/ui/AppButton";
 import { Screen } from "@/components/ui/Screen";
 import { LAST_STEP, useScheduleTrip } from "@/hooks/useScheduleTrip";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function ScheduleTripScreen() {
   const screen = useScheduleTrip();
   const { t, step, setStep, control, setValue } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   return (
     <Screen scroll={false}>
-      <ScheduleTripHeader screen={screen} />
+      <ScheduleTripHeader screen={screen} onExit={guard.guardBack} />
 
       <ScheduleTripForm control={control} setValue={setValue} activeStep={step} />
 
@@ -46,6 +48,7 @@ export default function ScheduleTripScreen() {
           />
         )}
       </View>
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

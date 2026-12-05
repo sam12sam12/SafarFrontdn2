@@ -15,6 +15,7 @@ import { GlobalLoadingModal } from "@/components/ui/GlobalLoadingModal";
 import { NetworkProvider } from "@/contexts/network/NetworkContext";
 import { Toast } from "@/components/ui/Toast";
 import { queryClient } from "@/lib/queries/queryClient";
+import { usePushNotifications } from "@/lib/push/usePushNotifications";
 import { useLanguageStore } from "@/Stores/useLanguageStore";
 import { useThemeStore } from "@/Stores/useThemeStore";
 
@@ -55,6 +56,10 @@ function AppShell() {
   // change); web has no native RTL so it falls back to the language value.
   const isRTL = Platform.OS === "web" ? language === "ps" || language === "fa" : I18nManager.isRTL;
   const [background] = useCSSVariable(["--color-mainBack"]) as string[];
+
+  // Native push registration + tap routing live at the root: they must survive
+  // every screen change and work from a cold start on the notification itself.
+  usePushNotifications();
 
   useEffect(() => {
     if (typeof document !== "undefined") {

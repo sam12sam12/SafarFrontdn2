@@ -10,10 +10,12 @@ import { AddDriverHeader } from "@/components/screensSections/OwnerAddDriverSect
 import { AppButton } from "@/components/ui/AppButton";
 import { Screen } from "@/components/ui/Screen";
 import { useAddDriver } from "@/hooks/useAddDriver";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function AddDriverScreen() {
   const screen = useAddDriver();
-  const { t, router } = screen;
+  const { t } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   return (
     <Screen
@@ -24,7 +26,7 @@ export default function AddDriverScreen() {
             label={t("owner.cancel")}
             variant="secondary"
             className="flex-1"
-            onPress={() => router.back()}
+            onPress={guard.guardBack}
           />
           <AppButton
             label={t("owner.addDriverSubmit")}
@@ -35,7 +37,7 @@ export default function AddDriverScreen() {
         </View>
       }
     >
-      <AddDriverHeader screen={screen} />
+      <AddDriverHeader screen={screen} onBack={guard.guardBack} />
 
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
@@ -47,6 +49,7 @@ export default function AddDriverScreen() {
         <AddDriverFieldsCard screen={screen} />
         <AddDriverStationCard screen={screen} />
       </KeyboardAwareScrollView>
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

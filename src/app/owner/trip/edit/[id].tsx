@@ -7,6 +7,7 @@ import { OwnerManageTripSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useEditTrip } from "@/hooks/useEditTrip";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 /**
  * Editing an existing departure runs through the same three-step shape as
@@ -18,10 +19,11 @@ export default function EditTripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const edit = useEditTrip(id);
+  const guard = useUnsavedChangesGuard(edit.dirty);
 
   return (
     <Screen scroll={false}>
-      <EditTripHeader edit={edit} />
+      <EditTripHeader edit={edit} onExit={guard.guardBack} />
 
       {edit.tripQuery.isLoading ? (
         <OwnerManageTripSkeleton />
@@ -48,6 +50,7 @@ export default function EditTripScreen() {
       )}
 
       <EditTripDialogs edit={edit} tripId={id} />
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

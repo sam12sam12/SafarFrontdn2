@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 
-import { AppButton } from "@/components/ui/AppButton";
+import { DriverRowMenu } from "@/components/owner/DriverRowMenu";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import type { useOwnerDriverProfile } from "@/hooks/useOwnerDriverProfile";
@@ -26,18 +26,7 @@ export function OwnerDriverHeader({
         <Icon name="arrow-back" size={19} color={colors.text} />
       </Ripple>
       <Text className="text-xl font-bold text-text flex-1">{t("seats.driver")}</Text>
-      <AppButton
-        label={t("owner.edit")}
-        onPress={() =>
-          driver &&
-          router.push({ pathname: "/owner/driver/edit/[id]", params: { id: driver.id } })
-        }
-        variant="outline"
-        size="xs"
-        pill
-        icon="edit"
-        iconPosition="left"
-      />
+      {driver ? <DriverRowMenu driver={driver} onDeleted={() => router.back()} /> : null}
     </View>
   );
 }

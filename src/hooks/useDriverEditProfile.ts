@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { type FieldErrors, useForm } from "react-hook-form";
+import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,6 +11,7 @@ import {
   useEditDriverSchema,
 } from "@/Schemas/editDriverSchema";
 import { showToast } from "@/components/ui/Toast";
+import { useHasChanges } from "@/hooks/useHasChanges";
 import { DRIVER_ID } from "@/lib/driverSession";
 import { useDriverQuery, useUpdateDriverMutation } from "@/lib/queries/driversQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
@@ -27,11 +28,14 @@ export function useDriverEditProfile() {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, defaultValues },
   } = useForm<EditDriverFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getEditDriverDefaults(driver),
   });
+
+  const values = useWatch({ control });
+  const hasChanges = useHasChanges(values, defaultValues);
 
   // Seed once when the record first lands; later refetches must not wipe
   // what the driver has typed.
@@ -75,6 +79,7 @@ export function useDriverEditProfile() {
     driverQuery,
     isLoading,
     control,
+    hasChanges,
     isSubmitting,
     isPending: updateDriver.isPending,
     submit: handleSubmit(onSubmit, onInvalid),

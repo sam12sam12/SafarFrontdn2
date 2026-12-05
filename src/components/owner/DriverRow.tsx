@@ -9,13 +9,12 @@ import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon, type IconName } from "../ui/Icon";
+import { DriverRowMenu } from "./DriverRowMenu";
 
 type Props = {
   driver: Driver;
   /** Opens the full driver profile — the card itself is the link. */
   onPress: () => void;
-  /** Straight into the roster editor, without opening the profile first. */
-  onEdit: () => void;
 };
 
 const STATUS: Record<
@@ -36,9 +35,12 @@ const STATUS: Record<
 /** Fleet roster card: who the driver is, where they are stationed, what they
  * drive — and the three things an owner actually reaches for: call, message,
  * edit. */
-export function DriverRow({ driver, onPress, onEdit }: Props) {
+export function DriverRow({ driver, onPress }: Props) {
   const { t } = useTranslation();
   const status = STATUS[driver.status];
+  // Drivers added without a car carry the roster placeholder; the tile is
+  // then dropped instead of printing two em dashes.
+  const hasCar = driver.plate !== "—" && driver.vehicleModel !== "—";
   const car = driver.vehicleModel.replace(/\s+\d{4}$/, "");
 
   return (
@@ -72,6 +74,7 @@ export function DriverRow({ driver, onPress, onEdit }: Props) {
             </View>
           </View>
           <Badge label={t(status.key)} tone={status.tone} compact />
+          <DriverRowMenu driver={driver} />
         </View>
 
         <View className="flex-row gap-2.5 mt-3">
@@ -80,11 +83,13 @@ export function DriverRow({ driver, onPress, onEdit }: Props) {
             label={t("owner.homeStation")}
             value={driver.homeTerminal}
           />
-          <MetaTile
-            icon="directions-car"
-            label={t("owner.vehicleSection")}
-            value={`${car} · ${driver.plate}`}
-          />
+          {hasCar ? (
+            <MetaTile
+              icon="directions-car"
+              label={t("owner.vehicleSection")}
+              value={`${car} · ${driver.plate}`}
+            />
+          ) : null}
         </View>
 
         {driver.permitEndsInDays ? (
@@ -115,15 +120,6 @@ export function DriverRow({ driver, onPress, onEdit }: Props) {
           size="sm"
           className="flex-1"
           onPress={() => showToast("success", t("owner.smsSent"), driver.phone)}
-        />
-        <AppButton
-          label={t("owner.edit")}
-          icon="edit"
-          iconPosition="left"
-          variant="outline"
-          size="sm"
-          className="flex-1"
-          onPress={onEdit}
         />
       </View>
     </Card>

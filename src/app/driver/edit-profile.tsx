@@ -4,7 +4,6 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import {
   DriverEditDetailsCard,
   DriverEditSignInCard,
-  DriverEditVehicleCard,
 } from "@/components/screensSections/DriverEditProfileSections/DriverEditProfileCards";
 import { DriverProfileSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
@@ -12,10 +11,12 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useDriverEditProfile } from "@/hooks/useDriverEditProfile";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function DriverEditProfileScreen() {
   const screen = useDriverEditProfile();
-  const { t, router, driver, driverQuery, isLoading } = screen;
+  const { t, driver, driverQuery, isLoading } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   return (
     <Screen
@@ -26,7 +27,7 @@ export default function DriverEditProfileScreen() {
             label={t("owner.cancel")}
             variant="secondary"
             className="flex-1"
-            onPress={() => router.back()}
+            onPress={guard.guardBack}
           />
           <AppButton
             label={t("owner.saveChanges")}
@@ -37,7 +38,11 @@ export default function DriverEditProfileScreen() {
         </View>
       }
     >
-      <AppHeader title={t("driver.editProfile")} subtitle={t("driver.editProfileSub")} />
+      <AppHeader
+        title={t("driver.editProfile")}
+        subtitle={t("driver.editProfileSub")}
+        onBack={guard.guardBack}
+      />
 
       {isLoading || !driver ? (
         driverQuery.isError ? (
@@ -61,9 +66,9 @@ export default function DriverEditProfileScreen() {
         >
           <DriverEditDetailsCard screen={screen} driver={driver} />
           <DriverEditSignInCard screen={screen} />
-          <DriverEditVehicleCard screen={screen} />
         </KeyboardAwareScrollView>
       )}
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

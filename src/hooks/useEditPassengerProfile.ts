@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,6 +11,7 @@ import {
   useEditProfileSchema,
 } from "@/Schemas/editProfileSchema";
 import { showToast } from "@/components/ui/Toast";
+import { useHasChanges } from "@/hooks/useHasChanges";
 import { useProfileQuery, useUpdateProfileMutation } from "@/lib/queries/statsQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
 
@@ -26,11 +27,14 @@ export function useEditPassengerProfile() {
     control,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, defaultValues },
   } = useForm<EditProfileFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getEditProfileDefaults(profile),
   });
+
+  const values = useWatch({ control });
+  const hasChanges = useHasChanges(values, defaultValues);
 
   // Seed exactly once, when the real profile first arrives. Re-seeding on
   // every new `profile` object would let any background refetch (focus,
@@ -65,6 +69,7 @@ export function useEditPassengerProfile() {
     isLoading,
     profileQuery,
     control,
+    hasChanges,
     isSubmitting,
     isPending: updateProfile.isPending,
     submit: handleSubmit(onSubmit, showValidationToast),

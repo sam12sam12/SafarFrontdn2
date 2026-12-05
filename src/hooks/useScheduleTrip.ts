@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { type FieldErrors, useForm } from "react-hook-form";
+import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,6 +11,7 @@ import {
   useScheduleTripSchema,
 } from "@/Schemas/scheduleTripSchema";
 import { showToast } from "@/components/ui/Toast";
+import { useHasChanges } from "@/hooks/useHasChanges";
 import type { City } from "@/lib/api/types";
 import { formatTripDate } from "@/lib/dates";
 import { useScheduleTripMutation } from "@/lib/queries/tripsQueries";
@@ -25,10 +26,19 @@ export function useScheduleTrip() {
   const schema = useScheduleTripSchema();
   const [step, setStep] = useState(1);
 
-  const { control, handleSubmit, setValue, trigger } = useForm<ScheduleTripFormValues>({
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    trigger,
+    formState: { defaultValues },
+  } = useForm<ScheduleTripFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getScheduleTripDefaults(t),
   });
+
+  const values = useWatch({ control });
+  const hasChanges = useHasChanges(values, defaultValues);
 
   const cityName = (city: City) => t(`common.${city.toLowerCase()}`);
 
@@ -89,6 +99,7 @@ export function useScheduleTrip() {
     setValue,
     goBack,
     goNext,
+    hasChanges,
     isPending: schedule.isPending,
     submit: handleSubmit(onSubmit, onInvalid),
   };

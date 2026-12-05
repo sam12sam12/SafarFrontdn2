@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   addDriver,
+  deleteDriver,
   getDriver,
   getDrivers,
   updateDriver,
@@ -46,6 +47,19 @@ export function useUpdateDriverMutation() {
     mutationFn: (input: UpdateDriverInput) => updateDriver(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drivers.all });
+    },
+  });
+}
+
+export function useDeleteDriverMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (driverId: string) => deleteDriver(driverId),
+    onSuccess: (_result, driverId) => {
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.drivers.detail(driverId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drivers.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stats.owner("month") });
     },
   });
 }

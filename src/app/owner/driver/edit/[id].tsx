@@ -5,7 +5,6 @@ import { EditDriverDetailsCard } from "@/components/screensSections/OwnerDriverE
 import {
   EditDriverAvailabilityCard,
   EditDriverStationCard,
-  EditDriverVehicleCard,
 } from "@/components/screensSections/OwnerDriverEditSections/EditDriverVehicleCards";
 import { OwnerDriverProfileSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
@@ -13,10 +12,12 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useEditDriver } from "@/hooks/useEditDriver";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function OwnerEditDriverScreen() {
   const screen = useEditDriver();
   const { t, router, driver, driverQuery, isLoading } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   if (isLoading) {
     return (
@@ -55,7 +56,7 @@ export default function OwnerEditDriverScreen() {
             label={t("owner.cancel")}
             variant="secondary"
             className="flex-1"
-            onPress={() => router.back()}
+            onPress={guard.guardBack}
           />
           <AppButton
             label={t("owner.saveChanges")}
@@ -66,7 +67,11 @@ export default function OwnerEditDriverScreen() {
         </View>
       }
     >
-      <AppHeader title={t("owner.editDriverTitle")} subtitle={driver.name} />
+      <AppHeader
+        title={t("owner.editDriverTitle")}
+        subtitle={driver.name}
+        onBack={guard.guardBack}
+      />
 
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
@@ -76,9 +81,9 @@ export default function OwnerEditDriverScreen() {
       >
         <EditDriverDetailsCard screen={screen} />
         <EditDriverStationCard screen={screen} />
-        <EditDriverVehicleCard screen={screen} />
         <EditDriverAvailabilityCard screen={screen} />
       </KeyboardAwareScrollView>
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

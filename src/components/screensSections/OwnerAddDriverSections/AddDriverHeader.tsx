@@ -5,13 +5,20 @@ import { Ripple } from "@/components/ui/Ripple";
 import type { AddDriverScreen } from "@/hooks/useAddDriver";
 import { colors } from "@/utils/theme";
 
-export function AddDriverHeader({ screen }: { screen: AddDriverScreen }) {
+export function AddDriverHeader({
+  screen,
+  onBack,
+}: {
+  screen: AddDriverScreen;
+  /** Unsaved-changes-guarded close; falls back to a plain pop. */
+  onBack?: () => void;
+}) {
   const { t, router } = screen;
 
   return (
     <View className="flex-row items-center gap-3 px-4 pt-3 pb-3">
       <Ripple
-        onPress={() => router.back()}
+        onPress={onBack ?? (() => router.back())}
         accessibilityLabel={t("common.close")}
         className="w-10 h-10 rounded-full bg-card border border-border items-center justify-center"
       >

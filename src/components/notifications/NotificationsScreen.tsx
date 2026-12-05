@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -6,6 +7,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
@@ -38,6 +40,7 @@ type Row =
 
 export function NotificationsScreen({ role }: { role: NotificationRole }) {
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const query = useNotificationsQuery(role);
   const markAll = useMarkAllNotificationsReadMutation();
   const markRead = useMarkNotificationReadMutation(role);
@@ -67,20 +70,27 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
       title={t("notifications.title")}
       subtitle={unread > 0 ? t("notifications.unread", { count: unread }) : undefined}
       right={
-        unread > 0 ? (
-          <AppButton
-            label={t("notifications.markAllRead")}
-            onPress={() => {
-              markAll.mutate();
-              showToast("success", t("notifications.allReadToast"), t("notifications.allReadToastBody"));
-            }}
-            variant="ghost"
-            size="xs"
-            pill
-            icon="done-all"
-            iconPosition="left"
+        <View className="flex-row items-center gap-1">
+          {unread > 0 ? (
+            <AppButton
+              label={t("notifications.markAllRead")}
+              onPress={() => {
+                markAll.mutate();
+                showToast("success", t("notifications.allReadToast"), t("notifications.allReadToastBody"));
+              }}
+              variant="ghost"
+              size="xs"
+              pill
+              icon="done-all"
+              iconPosition="left"
+            />
+          ) : null}
+          <HeaderIcon
+            icon="settings"
+            accessibilityLabel={t("notifications.settingsTitle")}
+            onPress={() => router.push("/notification-settings")}
           />
-        ) : null
+        </View>
       }
     />
   );

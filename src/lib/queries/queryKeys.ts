@@ -40,6 +40,7 @@ export const QUERY_KEYS = {
   notifications: {
     all: ["notifications"] as const,
     list: (role: string) => ["notifications", "list", role] as const,
+    preferences: ["notifications", "preferences"] as const,
   },
   support: {
     all: ["support"] as const,

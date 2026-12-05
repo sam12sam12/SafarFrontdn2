@@ -11,6 +11,7 @@ import {
   useAddDriverSchema,
 } from "@/Schemas/addDriverSchema";
 import { showToast } from "@/components/ui/Toast";
+import { useHasChanges } from "@/hooks/useHasChanges";
 import { apiErrorMessage } from "@/lib/api/client";
 import { useAddDriverMutation } from "@/lib/queries/driversQueries";
 import { dismissLoading, showLoading } from "@/Stores/useLoadingStore";
@@ -21,12 +22,17 @@ export function useAddDriver() {
   const addDriver = useAddDriverMutation();
   const schema = useAddDriverSchema();
 
-  const { control, handleSubmit } = useForm<AddDriverFormValues>({
+  const {
+    control,
+    handleSubmit,
+    formState: { defaultValues },
+  } = useForm<AddDriverFormValues>({
     resolver: zodResolver(schema),
     defaultValues: getAddDriverDefaults(),
   });
 
   const values = useWatch({ control });
+  const hasChanges = useHasChanges(values, defaultValues);
   const baseHint =
     values.base === "Kabul"
       ? t("owner.homeBaseKabulHint")
@@ -53,10 +59,6 @@ export function useAddDriver() {
       showToast("error", t("owner.phoneRequired"), t("owner.phoneRequiredBody"));
     } else if (errors.email) {
       showToast("error", t("owner.email"), t("owner.emailInvalid"));
-    } else if (errors.vehicleModel) {
-      showToast("error", t("owner.vehicle"), t("owner.vehicleModelRequired"));
-    } else if (errors.plate) {
-      showToast("error", t("owner.plate"), t("owner.plateRequired"));
     }
   };
 
@@ -86,6 +88,7 @@ export function useAddDriver() {
     router,
     control,
     baseHint,
+    hasChanges,
     isPending: addDriver.isPending,
     pickPhoto,
     submit: handleSubmit(onSubmit, onInvalid),

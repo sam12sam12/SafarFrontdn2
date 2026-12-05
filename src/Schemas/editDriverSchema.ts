@@ -13,8 +13,6 @@ export function useEditDriverSchema() {
     phone: z.string().trim().min(6, t("owner.phoneRequiredBody")),
     email: z.string().trim().email(t("owner.emailInvalid")),
     base: z.enum(["Kandahar", "Kabul"]),
-    vehicleModel: z.string().trim().optional(),
-    plate: z.string().trim().optional(),
     canTakeTrips: z.boolean(),
   });
 }
@@ -35,8 +33,6 @@ export function getEditDriverDefaults(
     phone: localDigits(driver?.phone),
     email: driver?.email ?? "",
     base: driver?.base ?? "Kandahar",
-    vehicleModel: driver?.vehicleModel ?? "",
-    plate: driver?.plate === "—" ? "" : (driver?.plate ?? ""),
     canTakeTrips: driver?.canTakeTrips ?? true,
   };
 }
@@ -51,8 +47,6 @@ export function toUpdateDriverInput(
     phone: `+93 ${values.phone.trim()}`.trim(),
     email: values.email.trim().toLowerCase(),
     base: values.base,
-    vehicleModel: values.vehicleModel?.trim() || undefined,
-    plate: values.plate?.trim() || undefined,
     canTakeTrips: values.canTakeTrips,
   };
 }

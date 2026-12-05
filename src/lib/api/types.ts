@@ -267,6 +267,11 @@ export type AppNotification = {
   role: NotificationRole;
   icon: string;
   tone: NotificationTone;
+  /** The trigger that wrote it (`booking_confirmed`, `trip_assigned`…) — used
+   * to deep-link on tap. */
+  type: string;
+  /** tripId / bookingId / conversationId for the screen the tap opens. */
+  data: Record<string, unknown>;
   title: string;
   body: string;
   /** ISO timestamp — formatted relative to the demo "now" at render time. */

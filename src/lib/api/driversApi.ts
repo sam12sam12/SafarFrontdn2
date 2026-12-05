@@ -1,4 +1,4 @@
-import { getData, patchData, postData } from "./client";
+import { deleteData, getData, patchData, postData } from "./client";
 import { toDriver, type DriverDTO } from "./mappers";
 import type { City, Driver, DriverStatus } from "./types";
 
@@ -20,8 +20,6 @@ export type AddDriverInput = {
   phone: string;
   /** Carries the driver role: the driver app signs in with this address. */
   email: string;
-  vehicleModel: string;
-  plate: string;
   base: City;
   photoUri?: string;
 };
@@ -34,8 +32,6 @@ export async function addDriver(input: AddDriverInput): Promise<Driver> {
     name: input.name,
     phone: input.phone,
     email: input.email,
-    vehicleModel: input.vehicleModel,
-    plate: input.plate,
     base: input.base,
     ...(isHosted ? { photoUrl: input.photoUri } : {}),
   });
@@ -48,8 +44,6 @@ export type UpdateDriverInput = {
   phone: string;
   email: string;
   base: City;
-  vehicleModel?: string;
-  plate?: string;
   canTakeTrips?: boolean;
 };
 
@@ -59,4 +53,10 @@ export async function updateDriver({ driverId, ...input }: UpdateDriverInput): P
     input,
   );
   return toDriver(dto);
+}
+
+/** Removes the roster row and the driver's sign-in account. The API refuses
+ * (409) when a trip or payout still references them. */
+export async function deleteDriver(driverId: string): Promise<{ deleted: boolean }> {
+  return deleteData<{ deleted: boolean }>(`/drivers/${driverId}`);
 }

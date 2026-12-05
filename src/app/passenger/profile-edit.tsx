@@ -8,14 +8,16 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import ThemedRefreshControl from "@/components/ui/ThemedRefreshControl";
 import { Screen } from "@/components/ui/Screen";
 import { useEditPassengerProfile } from "@/hooks/useEditPassengerProfile";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function EditProfileScreen() {
   const screen = useEditPassengerProfile();
   const { t, isLoading, profile, profileQuery } = screen;
+  const guard = useUnsavedChangesGuard(screen.hasChanges);
 
   return (
     <Screen scroll={false} contentClassName="pb-8">
-      <AppHeader title={t("editProfile.title")} />
+      <AppHeader title={t("editProfile.title")} onBack={guard.guardBack} />
 
       {isLoading || !profile ? (
         profileQuery.isError ? (
@@ -56,6 +58,7 @@ export default function EditProfileScreen() {
           />
         </KeyboardAwareScrollView>
       )}
+      {guard.DiscardGuardModal}
     </Screen>
   );
 }

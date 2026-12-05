@@ -22,10 +22,6 @@ export function useAddDriverSchema() {
       .refine(phoneLooksValid, t("owner.phoneInvalid")),
     // the email is what carries the driver role — it must be a real address
     email: z.string().trim().email(t("owner.emailInvalid")),
-    // The car is part of the roster row: a driver without a plate would be
-    // assigned to a trip that shows "—" on every passenger ticket.
-    vehicleModel: z.string().trim().min(2, t("owner.vehicleModelRequired")),
-    plate: z.string().trim().min(3, t("owner.plateRequired")),
     base: z.enum(["Kandahar", "Kabul"]),
   });
 }
@@ -38,8 +34,6 @@ export function getAddDriverDefaults(): DefaultValues<AddDriverFormValues> {
     name: "",
     phone: "",
     email: "",
-    vehicleModel: "",
-    plate: "",
     base: "Kandahar",
   };
 }
@@ -49,8 +43,6 @@ export function toAddDriverInput(values: AddDriverFormValues): AddDriverInput {
     name: values.name.trim(),
     phone: values.phone.trim(),
     email: values.email.trim().toLowerCase(),
-    vehicleModel: values.vehicleModel.trim(),
-    plate: values.plate.trim().toUpperCase(),
     base: values.base,
     photoUri: values.photo,
   };
