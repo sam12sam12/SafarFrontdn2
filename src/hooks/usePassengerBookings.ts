@@ -3,9 +3,11 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
+import { refreshPassengerBookings } from "@/utils/helpers/refreshers";
 
 export type Tab = "all" | "upcoming" | "completed" | "cancelled";
 
@@ -22,6 +24,7 @@ export function usePassengerBookings() {
   });
   const tripsQuery = useTripsQuery();
   const { data: drivers } = useDriversQuery();
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshPassengerBookings());
 
   const bookings = bookingsQuery.data;
   const trips = tripsQuery.data;
@@ -53,11 +56,6 @@ export function usePassengerBookings() {
     { label: t("bookings.tabCancelled"), value: "cancelled" as Tab },
   ];
 
-  const refresh = () => {
-    bookingsQuery.refetch();
-    tripsQuery.refetch();
-  };
-
   return {
     t,
     router,
@@ -76,8 +74,8 @@ export function usePassengerBookings() {
     findTrip,
     completed,
     cancelled,
-    refreshing: bookingsQuery.isRefetching || tripsQuery.isRefetching,
-    refresh,
+    refreshing: isRefreshing,
+    refresh: onRefresh,
     nextTab: tab === "all" || tab === "upcoming",
     showCompleted: tab === "all" || tab === "completed",
     showCancelled: tab === "all" || tab === "cancelled",

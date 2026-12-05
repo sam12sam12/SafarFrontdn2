@@ -11,7 +11,9 @@ import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useDriverTripDetail } from "@/hooks/useDriverTripDetail";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { formatTripDate } from "@/lib/dates";
+import { refreshTripAndSeats } from "@/utils/helpers/refreshers";
 
 /**
  * A driver's view of a departure — the same screen the passenger sees (hero,
@@ -20,16 +22,14 @@ import { formatTripDate } from "@/lib/dates";
  */
 export default function DriverTripDetailsScreen() {
   const screen = useDriverTripDetail();
-  const { t, i18n, trip, driver, loading, tripQuery, seatsQuery } = screen;
+  const { t, i18n, trip, driver, loading } = screen;
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshTripAndSeats(trip?.id));
 
   return (
     <Screen
       contentClassName="pb-8"
-      refreshing={tripQuery.isRefetching || seatsQuery.isRefetching}
-      onRefresh={() => {
-        tripQuery.refetch();
-        seatsQuery.refetch();
-      }}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
     >
       <AppHeader title={t("trip.title")} />
 

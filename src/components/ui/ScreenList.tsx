@@ -1,13 +1,13 @@
 import { FlashList, type FlashListProps } from "@shopify/flash-list";
 import { useMemo, type ReactElement, type ReactNode } from "react";
-import { RefreshControl, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCSSVariable } from "uniwind";
 
 import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
 import { cn } from "@/utils/cn";
 
 import { FloatingFooter } from "./FloatingFooter";
+import ThemedRefreshControl from "./ThemedRefreshControl";
 
 type Props<T> = Pick<
   FlashListProps<T>,
@@ -63,7 +63,6 @@ export function ScreenList<T>({
   keyboardShouldPersistTaps = "handled",
 }: Props<T>) {
   const insets = useSafeAreaInsets();
-  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
 
   // a stable spacer component so FlashList does not remount rows on re-render
@@ -100,12 +99,9 @@ export function ScreenList<T>({
         contentContainerClassName={cn("pb-8", contentContainerClassName)}
         refreshControl={
           onRefresh ? (
-            <RefreshControl
+            <ThemedRefreshControl
               refreshing={Boolean(refreshing)}
               onRefresh={onRefresh}
-              tintColor={primary}
-              colors={[primary]}
-              progressBackgroundColor={card}
             />
           ) : undefined
         }

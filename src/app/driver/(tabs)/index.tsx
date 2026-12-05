@@ -10,12 +10,14 @@ import { RoleMenu } from "@/components/ui/RoleMenu";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { useDriverTripsBoard } from "@/hooks/useDriverTripsBoard";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
+import { refreshDriverBoard } from "@/utils/helpers/refreshers";
 import type { Trip } from "@/lib/api/types";
 
 export default function DriverTripsScreen() {
   const { t } = useTranslation();
   const board = useDriverTripsBoard();
-  const { router, driverQuery, tripsQuery, driver, isLoading, unread, tab, nextTrip, visible } = board;
+  const { router, driver, isLoading, unread, tab, nextTrip, visible } = board;
 
   const header = (
     <AppHeader
@@ -35,10 +37,7 @@ export default function DriverTripsScreen() {
     />
   );
 
-  const refresh = () => {
-    tripsQuery.refetch();
-    driverQuery.refetch();
-  };
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshDriverBoard());
 
   if (isLoading || !driver) {
     return (
@@ -78,8 +77,8 @@ export default function DriverTripsScreen() {
       renderItem={({ item }) => (
         <DriverScheduleCard trip={item} driver={driver} onPress={() => board.openTrip(item)} />
       )}
-      refreshing={tripsQuery.isRefetching || driverQuery.isRefetching}
-      onRefresh={refresh}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
     />
   );
 }

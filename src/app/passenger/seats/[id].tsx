@@ -10,11 +10,13 @@ import { SeatTravelType } from "@/components/screensSections/SeatSelectionSectio
 import { SeatSelectionSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Screen } from "@/components/ui/Screen";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useSeatSelection } from "@/hooks/useSeatSelection";
 import { requireAuth } from "@/lib/auth/requireAuth";
 import { formatTripDate } from "@/lib/dates";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { useSeatMapQuery, useTripQuery } from "@/lib/queries/tripsQueries";
+import { refreshTripAndSeats } from "@/utils/helpers/refreshers";
 
 export default function SeatSelectionScreen() {
   const router = useRouter();
@@ -23,6 +25,7 @@ export default function SeatSelectionScreen() {
 
   const tripQuery = useTripQuery(params.id);
   const seatsQuery = useSeatMapQuery(params.id);
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshTripAndSeats(params.id));
   const { data: trip } = tripQuery;
   const { data: driver } = useDriverQuery(trip?.driverId);
 
@@ -32,11 +35,8 @@ export default function SeatSelectionScreen() {
   return (
     <Screen
       contentClassName="pb-48"
-      refreshing={tripQuery.isRefetching || seatsQuery.isRefetching}
-      onRefresh={() => {
-        tripQuery.refetch();
-        seatsQuery.refetch();
-      }}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
       footer={
         trip ? (
           <SeatSelectionFooter

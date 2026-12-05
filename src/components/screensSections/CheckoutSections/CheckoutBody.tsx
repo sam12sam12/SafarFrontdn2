@@ -1,7 +1,7 @@
-import { RefreshControl } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { BookedSeatCard } from "@/components/passenger/BookedSeatCard";
+import ThemedRefreshControl from "@/components/ui/ThemedRefreshControl";
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
 import { CheckoutPassengerCard } from "@/components/screensSections/CheckoutSections/CheckoutPassengerCard";
 import { CheckoutPaymentMethods } from "@/components/screensSections/CheckoutSections/CheckoutPaymentMethods";
@@ -15,8 +15,6 @@ type Props = {
   seatFallback: string;
   refreshing: boolean;
   onRefresh: () => void;
-  tintColor: string;
-  backgroundColor: string;
 };
 
 /** The scrollable half of checkout: details, payment method, trip recap and
@@ -28,8 +26,6 @@ export function CheckoutBody({
   seatFallback,
   refreshing,
   onRefresh,
-  tintColor,
-  backgroundColor,
 }: Props) {
   return (
     <KeyboardAwareScrollView
@@ -38,13 +34,7 @@ export function CheckoutBody({
       bottomOffset={24}
       contentContainerClassName="px-4 gap-3 pb-6"
       refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={tintColor}
-          colors={[tintColor]}
-          progressBackgroundColor={backgroundColor}
-        />
+        <ThemedRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
       <CheckoutPassengerCard control={form.control} luggageLabel={form.luggageLabel} />

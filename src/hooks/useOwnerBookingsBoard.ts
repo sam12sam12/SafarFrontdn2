@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { showToast } from "@/components/ui/Toast";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import type { Booking } from "@/lib/api/types";
 import {
   bookingStatusCounts,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/queries/bookingsQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
+import { refreshOwnerBookingsBoard } from "@/utils/helpers/refreshers";
 
 export function useOwnerBookingsBoard() {
   const router = useRouter();
@@ -30,6 +32,7 @@ export function useOwnerBookingsBoard() {
   const { data: bookings } = bookingsQuery;
   const { data: trips } = tripsQuery;
   const { data: drivers } = useDriversQuery();
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshOwnerBookingsBoard());
   const accept = useAcceptBookingMutation();
   const decline = useDeclineBookingMutation();
 
@@ -104,6 +107,8 @@ export function useOwnerBookingsBoard() {
     acceptBooking,
     declineBooking,
     busy: accept.isPending || decline.isPending,
+    refreshing: isRefreshing,
+    refresh: onRefresh,
     hasFilters: status !== "all" || kind !== "all" || Boolean(search),
     clearFilters,
     openBooking: (booking: Booking) =>

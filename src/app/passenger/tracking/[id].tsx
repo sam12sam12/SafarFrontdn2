@@ -12,13 +12,19 @@ import { TrackingSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Screen } from "@/components/ui/Screen";
+
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useTrackingDetail } from "@/hooks/useTrackingDetail";
+import { refreshTracking } from "@/utils/helpers/refreshers";
 
 export default function TrackingScreen() {
   const { t } = useTranslation();
   const detail = useTrackingDetail();
-  const { trip, progress, tripQuery, driverQuery, loading } = detail;
+  const { isRefreshing, onRefresh } = useRefreshQueries(
+    refreshTracking(detail.trip?.id, detail.trip?.driverId),
+  );
+  const { trip, progress, loading } = detail;
 
   if (loading || !trip) {
     return (
@@ -32,11 +38,8 @@ export default function TrackingScreen() {
   return (
     <Screen
       contentClassName="pb-8"
-      refreshing={tripQuery.isRefetching || driverQuery.isRefetching}
-      onRefresh={() => {
-        tripQuery.refetch();
-        driverQuery.refetch();
-      }}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
     >
       <AppHeader title={t("tracking.title")} subtitle={t("tracking.subtitle", { code: trip.code })} />
 

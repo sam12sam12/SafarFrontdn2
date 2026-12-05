@@ -2,11 +2,13 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type WhenValue, timeValueToMinutes } from "@/components/ui/WhenFilterSheet";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import type { ServiceType } from "@/lib/api/types";
 import { formatRelativeDay, isPastDay, isSameDay, isToday } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
+import { refreshPassengerHome } from "@/utils/helpers/refreshers";
 
 export type SortValue = "earliest" | "price";
 export type ServiceFilter = ServiceType | "all";
@@ -36,6 +38,7 @@ export function usePassengerSearch() {
 
   const tripsQuery = useTripsQuery();
   const driversQuery = useDriversQuery();
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshPassengerHome());
   const trips = tripsQuery.data;
   const drivers = driversQuery.data;
 
@@ -142,11 +145,8 @@ export function usePassengerSearch() {
       sortSheet,
       setSortSheet,
     },
-    refreshing: tripsQuery.isRefetching || driversQuery.isRefetching,
-    refresh: () => {
-      tripsQuery.refetch();
-      driversQuery.refetch();
-    },
+    refreshing: isRefreshing,
+    refresh: onRefresh,
   };
 }
 

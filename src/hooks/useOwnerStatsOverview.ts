@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { DEMO_TODAY } from "@/lib/dates";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useOwnerStatsQuery, type StatsRange } from "@/lib/queries/statsQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
+import { refreshOwnerStats } from "@/utils/helpers/refreshers";
 
 /**
  * The stats tab reports on three things at once: the period's revenue, today's
@@ -20,6 +22,7 @@ export function useOwnerStatsOverview() {
   const driversQuery = useDriversQuery();
   const tripsQuery = useTripsQuery();
   const bookingsQuery = useBookingsQuery("owner");
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshOwnerStats(range));
 
   const { data: stats } = statsQuery;
   const drivers = driversQuery.data;
@@ -66,18 +69,8 @@ export function useOwnerStatsOverview() {
     };
   }, [drivers]);
 
-  const refreshing =
-    statsQuery.isRefetching ||
-    driversQuery.isRefetching ||
-    tripsQuery.isRefetching ||
-    bookingsQuery.isRefetching;
-
-  const refresh = () => {
-    statsQuery.refetch();
-    driversQuery.refetch();
-    tripsQuery.refetch();
-    bookingsQuery.refetch();
-  };
+  const refreshing = isRefreshing;
+  const refresh = onRefresh;
 
   return {
     t,

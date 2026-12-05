@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCSSVariable } from "uniwind";
 
 import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
 import { cn } from "@/utils/cn";
 
 import { FloatingFooter } from "./FloatingFooter";
+import ThemedRefreshControl from "./ThemedRefreshControl";
 
 type Props = {
   children: ReactNode;
@@ -41,7 +41,6 @@ export function Screen({
   floatingFooter = false,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
 
   return (
@@ -60,12 +59,9 @@ export function Screen({
           scrollEventThrottle={16}
           refreshControl={
             onRefresh ? (
-              <RefreshControl
+              <ThemedRefreshControl
                 refreshing={Boolean(refreshing)}
                 onRefresh={onRefresh}
-                tintColor={primary}
-                colors={[primary]}
-                progressBackgroundColor={card}
               />
             ) : undefined
           }

@@ -86,11 +86,8 @@ export default function OwnerBookingsScreen() {
           onDecline={board.declineBooking}
         />
       )}
-      refreshing={board.bookingsQuery.isRefetching || board.tripsQuery.isRefetching}
-      onRefresh={() => {
-        board.bookingsQuery.refetch();
-        board.tripsQuery.refetch();
-      }}
+      refreshing={board.refreshing}
+      onRefresh={board.refresh}
     />
   );
 }

@@ -12,10 +12,12 @@ import { TripDetailsSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Screen } from "@/components/ui/Screen";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useBookingQuery } from "@/lib/queries/bookingsQueries";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { useTripQuery } from "@/lib/queries/tripsQueries";
 import { minusMinutes } from "@/lib/format";
+import { refreshBookingConfirmed } from "@/utils/helpers/refreshers";
 
 export default function BookingConfirmedScreen() {
   const { t, i18n } = useTranslation();
@@ -26,6 +28,9 @@ export default function BookingConfirmedScreen() {
   const tripQuery = useTripQuery(booking?.tripId);
   const { data: trip } = tripQuery;
   const { data: driver } = useDriverQuery(trip?.driverId);
+  const { isRefreshing, onRefresh } = useRefreshQueries(
+    refreshBookingConfirmed(id, booking?.tripId),
+  );
 
   const fromCity = trip ? t(`common.${trip.from.toLowerCase()}`) : t("common.kandahar");
   const toCity = trip ? t(`common.${trip.to.toLowerCase()}`) : t("common.kabul");
@@ -33,11 +38,8 @@ export default function BookingConfirmedScreen() {
   return (
     <Screen
       contentClassName="pb-10"
-      refreshing={bookingQuery.isRefetching || tripQuery.isRefetching}
-      onRefresh={() => {
-        bookingQuery.refetch();
-        tripQuery.refetch();
-      }}
+      refreshing={isRefreshing}
+      onRefresh={onRefresh}
     >
       <ConfirmedBackdrop />
 

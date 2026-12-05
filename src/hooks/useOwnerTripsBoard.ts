@@ -6,11 +6,13 @@ import type {
   RouteFilter,
   StatusFilter,
 } from "@/components/owner/OwnerTripFilterSheets";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useUnreadCountQuery } from "@/lib/queries/notificationsQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
 import { DEMO_TODAY, formatRelativeDay } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
+import { refreshOwnerTripsBoard } from "@/utils/helpers/refreshers";
 
 const KIND_LABEL_KEY: Record<Exclude<KindFilter, "all">, string> = {
   shared: "owner.bookingFilterShared",
@@ -48,6 +50,7 @@ export function useOwnerTripsBoard() {
     status: ["scheduled", "boarding", "on-road", "full", "needs-driver", "draft"],
   });
   const driversQuery = useDriversQuery();
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshOwnerTripsBoard());
   const { count: unread } = useUnreadCountQuery("owner");
 
   const trips = tripsQuery.data;
@@ -150,10 +153,7 @@ export function useOwnerTripsBoard() {
     upcoming,
     rest: visible.filter((trip) => trip.id !== upcoming?.id),
     driverOf,
-    refreshing: tripsQuery.isRefetching || driversQuery.isRefetching,
-    refresh: () => {
-      tripsQuery.refetch();
-      driversQuery.refetch();
-    },
+    refreshing: isRefreshing,
+    refresh: onRefresh,
   };
 }

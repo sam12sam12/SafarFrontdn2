@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useCSSVariable } from "uniwind";
 
 import { CheckoutBody } from "@/components/screensSections/CheckoutSections/CheckoutBody";
 import { CheckoutFooter } from "@/components/screensSections/CheckoutSections/CheckoutFooter";
@@ -10,17 +9,19 @@ import { AppHeader } from "@/components/ui/AppHeader";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Screen } from "@/components/ui/Screen";
 import { useCheckoutForm } from "@/hooks/useCheckoutForm";
+import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import { requireAuth } from "@/lib/auth/requireAuth";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { useSeatMapQuery, useTripQuery } from "@/lib/queries/tripsQueries";
+import { refreshCheckout } from "@/utils/helpers/refreshers";
 
 export default function PaymentsScreen() {
   const router = useRouter();
   const { t } = useTranslation();
-  const [primary, card] = useCSSVariable(["--color-primary", "--color-card"]) as string[];
   const params = useLocalSearchParams<{ id: string; seats?: string }>();
   const seatIds = useMemo(() => (params.seats ?? "").split(",").filter(Boolean), [params.seats]);
 
+  const { isRefreshing, onRefresh } = useRefreshQueries(refreshCheckout(params.id));
   const tripQuery = useTripQuery(params.id);
   const seatsQuery = useSeatMapQuery(params.id);
   const { data: trip } = tripQuery;
@@ -33,11 +34,6 @@ export default function PaymentsScreen() {
     onBooked: (booking) =>
       router.replace({ pathname: "/passenger/confirmed/[id]", params: { id: booking.id } }),
   });
-
-  const refresh = () => {
-    tripQuery.refetch();
-    form.profileQuery.refetch();
-  };
 
   return (
     <Screen
@@ -63,10 +59,8 @@ export default function PaymentsScreen() {
           driver={driver ?? undefined}
           form={form}
           seatFallback={seatIds[0] ?? "02"}
-          refreshing={tripQuery.isRefetching || form.profileQuery.isRefetching}
-          onRefresh={refresh}
-          tintColor={primary}
-          backgroundColor={card}
+          refreshing={isRefreshing}
+          onRefresh={onRefresh}
         />
       )}
 
