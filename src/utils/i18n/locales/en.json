@@ -438,7 +438,18 @@
     "recordingFailedBody": "The microphone could not start. Please try again.",
     "micPermissionTitle": "Microphone permission needed",
     "micPermissionBody": "Allow microphone access to send a voice message.",
-    "waitingDesk": "Waiting for the desk"
+    "waitingDesk": "Waiting for the desk",
+    "photoMessagePreview": "Photo",
+    "deletedMessagePlaceholder": "This message was deleted",
+    "editedLabel": "edited",
+    "attachPhotos": "Attach photos",
+    "removePhoto": "Remove photo",
+    "imageUploadFailedTitle": "Photos not sent",
+    "imageUploadFailedBody": "The photos could not be uploaded. Please try again.",
+    "messageFailedTitle": "Message not sent",
+    "messageFailedBody": "Check your connection and try again.",
+    "loadOlder": "Load earlier messages",
+    "loadingOlder": "Loading…"
   },
   "about": {
     "title": "About Us",

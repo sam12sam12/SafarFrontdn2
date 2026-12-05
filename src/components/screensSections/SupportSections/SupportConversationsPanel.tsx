@@ -29,6 +29,7 @@ export function SupportConversationsPanel({ onOpenConversation, onStartNew }: Pr
     return threads.filter(
       (thread) =>
         thread.topic.toLowerCase().includes(term) ||
+        (thread.lastMessage?.preview ?? "").toLowerCase().includes(term) ||
         thread.messages.some((message) => message.text.toLowerCase().includes(term)),
     );
   }, [threads, search]);
@@ -74,6 +75,7 @@ export function SupportConversationsPanel({ onOpenConversation, onStartNew }: Pr
             renderItem={({ item }) => (
               <SupportConversationCard
                 conversation={item}
+                viewer="user"
                 onPress={() => onOpenConversation(item.id)}
               />
             )}

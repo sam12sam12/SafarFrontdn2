@@ -27,6 +27,7 @@ export default function OwnerChatsScreen() {
       (thread) =>
         (thread.passengerName ?? "").toLowerCase().includes(term) ||
         thread.topic.toLowerCase().includes(term) ||
+        (thread.lastMessage?.preview ?? "").toLowerCase().includes(term) ||
         thread.messages.some((message) => message.text.toLowerCase().includes(term)),
     );
   }, [conversationsQuery.data, search]);
@@ -87,7 +88,11 @@ export default function OwnerChatsScreen() {
               </View>
             ) : null}
           </View>
-          <SupportConversationCard conversation={item} href={`/owner/chat/${item.id}`} />
+          <SupportConversationCard
+            conversation={item}
+            viewer="assistant"
+            href={`/owner/chat/${item.id}`}
+          />
         </View>
       )}
     />

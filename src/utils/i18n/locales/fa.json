@@ -438,7 +438,18 @@
     "recordingFailedBody": "میکروفون شروع نشد. دوباره تلاش کنید.",
     "micPermissionTitle": "اجازه میکروفون لازم است",
     "micPermissionBody": "برای ارسال پیام صوتی به میکروفون دسترسی بدهید.",
-    "waitingDesk": "در انتظار میز عملیات"
+    "waitingDesk": "در انتظار میز عملیات",
+    "photoMessagePreview": "عکس",
+    "deletedMessagePlaceholder": "این پیام حذف شد",
+    "editedLabel": "ویرایش‌شده",
+    "attachPhotos": "افزودن عکس",
+    "removePhoto": "حذف عکس",
+    "imageUploadFailedTitle": "عکس‌ها ارسال نشدند",
+    "imageUploadFailedBody": "بارگذاری عکس‌ها ممکن نشد. لطفاً دوباره تلاش کنید.",
+    "messageFailedTitle": "پیام ارسال نشد",
+    "messageFailedBody": "اتصال خود را بررسی کنید و دوباره تلاش کنید.",
+    "loadOlder": "پیام‌های قدیمی‌تر",
+    "loadingOlder": "در حال بارگذاری…"
   },
   "about": {
     "title": "درباره ما",

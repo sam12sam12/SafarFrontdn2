@@ -195,16 +195,36 @@ export type PassengerProfile = {
 };
 
 /** Who sent a support chat message. */
-type SupportSender = "user" | "assistant";
+export type SupportSender = "user" | "assistant";
+
+/** What a support message carries — the bubble picks its renderer from this,
+ * exactly like Bazar56's chat. `image` may still have a caption in `text`. */
+export type SupportMessageKind = "text" | "image" | "voice";
 
 export type SupportMessage = {
   id: string;
   sender: SupportSender;
+  kind?: SupportMessageKind;
   text: string;
+  /** Up to four photos on an `image` message. */
+  images?: string[];
   /** A voice note the passenger or the desk recorded. */
   audioUrl?: string | null;
   audioDurationSeconds?: number | null;
   /** ISO timestamp — formatted relative to the message time at render time. */
+  at: string;
+  /** Server-owned; never a local flag. */
+  editedAt?: string | null;
+  deletedAt?: string | null;
+};
+
+/** Denormalised last message on a conversation row, so both inboxes render a
+ * preview, kind icon and receipt without loading the thread. */
+export type SupportLastMessage = {
+  kind: SupportMessageKind;
+  preview: string;
+  sender: SupportSender;
+  deleted: boolean;
   at: string;
 };
 
@@ -212,7 +232,9 @@ export type SupportConversation = {
   id: string;
   /** The opening question — doubles as the conversation's title. */
   topic: string;
+  /** The newest page of history, oldest first. */
   messages: SupportMessage[];
+  lastMessage?: SupportLastMessage | null;
   /** ISO timestamp of the latest message — drives list order and the time label. */
   updatedAt: string;
   /** Still waiting on the desk, or a human has already replied. */
@@ -221,8 +243,15 @@ export type SupportConversation = {
   passengerId?: string;
   passengerName?: string;
   passengerAvatarUrl?: string | null;
-  /** Passenger messages the desk hasn't opened yet. */
+  /** Unread counts, one per viewer. */
   unreadForOwner?: number;
+  unreadForUser?: number;
+  /** The other side's watermarks, relative to the signed-in viewer — the
+   * client derives sent/delivered/seen receipts from these. */
+  otherLastReadAt?: string | null;
+  otherLastDeliveredAt?: string | null;
+  /** True when an older page exists before `messages[0]`. */
+  hasMoreMessages?: boolean;
 };
 
 export type NotificationRole = "passenger" | "driver" | "owner";

@@ -438,7 +438,18 @@
     "recordingFailedBody": "مایک پیل نه شو. بیا هڅه وکړئ.",
     "micPermissionTitle": "د مایک اجازه اړینه ده",
     "micPermissionBody": "د غږیز پیام لیږلو لپاره مایک ته اجازه ورکړئ.",
-    "waitingDesk": "د میز په تمه"
+    "waitingDesk": "د میز په تمه",
+    "photoMessagePreview": "عکس",
+    "deletedMessagePlaceholder": "دا پیغام ړنګ شو",
+    "editedLabel": "سم شوی",
+    "attachPhotos": "عکسونه ضمیمه کړئ",
+    "removePhoto": "عکس لرې کړئ",
+    "imageUploadFailedTitle": "عکسونه ونه لېږل شول",
+    "imageUploadFailedBody": "عکسونه پورته نه شول. مهرباني وکړئ بیا هڅه وکړئ.",
+    "messageFailedTitle": "پیغام ونه لېږل شو",
+    "messageFailedBody": "خپل اړیکه وګورئ او بیا هڅه وکړئ.",
+    "loadOlder": "پخواني پیغامونه",
+    "loadingOlder": "پورته کېږي…"
   },
   "about": {
     "title": "زموږ په اړه",

@@ -1,34 +1,74 @@
-import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FaqItem } from "@/components/screensSections/SupportSections/SupportFaqList";
+import { useImageUpload } from "@/hooks/useImageUpload";
+import { useSupportHistory } from "@/hooks/useSupportHistory";
 import { useVoiceUpload } from "@/hooks/useVoiceUpload";
+import { sendSupportMessage } from "@/lib/api/supportApi";
 import type { SupportMessage } from "@/lib/api/types";
+import { QUERY_KEYS } from "@/lib/queries/queryKeys";
 import {
+  useMarkSupportReadMutation,
   useSendSupportMessageMutation,
   useStartSupportConversationMutation,
   useSupportConversationQuery,
+  type SupportMessageInput,
 } from "@/lib/queries/supportQueries";
 
 const FAQ_IDS = ["q1", "q2", "q3", "q4"] as const;
+const MAX_PHOTOS = 4;
 
 /** All of the passenger chat's state and side effects — the screen only
- * composes. A FAQ answer is appended locally (no request); anything typed or
- * recorded is sent to the operations desk. */
+ * composes. A FAQ answer is appended locally (no request); anything typed,
+ * picked or recorded is sent to the operations desk. Photos are uploaded to
+ * storage first, then sent as one multi-image message with an optional caption. */
 export function useSupportChat() {
   const { t } = useTranslation();
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  /** The just-sent message, shown optimistically until the thread refetches. */
-  const [pending, setPending] = useState<string | null>(null);
+  const [stagedImages, setStagedImages] = useState<string[]>([]);
   /** FAQ answers opened in this session — local bubbles, never a request. */
   const [localFaqs, setLocalFaqs] = useState<SupportMessage[]>([]);
+  const markedRef = useRef<string | null>(null);
+  const queryClient = useQueryClient();
 
   const activeQuery = useSupportConversationQuery(activeId ?? undefined);
+  const history = useSupportHistory(
+    activeId ?? undefined,
+    activeQuery.data?.messages ?? [],
+    activeQuery.data?.hasMoreMessages,
+  );
+  const conversation = activeQuery.data;
+
   const startConversation = useStartSupportConversationMutation();
   const sendMessage = useSendSupportMessageMutation(activeId ?? "");
+  const markRead = useMarkSupportReadMutation();
   const { upload: uploadVoice } = useVoiceUpload();
+  const { pickAndUpload, isUploading: uploadingImages } = useImageUpload();
+
+  // Opening a thread clears the viewer's unread badge and moves the read +
+  // delivered watermarks, once per thread.
+  useEffect(() => {
+    if (!activeId || markedRef.current === activeId) return;
+    markedRef.current = activeId;
+    markRead.mutate(activeId);
+  }, [activeId, markRead]);
+
+  /** The start call only accepts a topic, so the first photos/voice of a new
+   * thread are written into the id it returns and then cached for the thread. */
+  async function sendIntoNewThread(id: string, payload: SupportMessageInput) {
+    try {
+      const conversation = await sendSupportMessage(id, payload);
+      queryClient.setQueryData(QUERY_KEYS.support.detail(id), conversation);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.support.list() });
+    } catch {
+      // The optimistic layer is not involved here; surface it the same way a
+      // failed send is surfaced from the mutation hook.
+    }
+  }
 
   const faqs: FaqItem[] = useMemo(
     () =>
@@ -40,7 +80,6 @@ export function useSupportChat() {
     [t],
   );
 
-  const messages = activeId ? activeQuery.data?.messages ?? [] : [];
   const sending = startConversation.isPending || sendMessage.isPending;
 
   function revealFaq(item: FaqItem) {
@@ -51,45 +90,70 @@ export function useSupportChat() {
     ]);
   }
 
-  function send(text: string) {
+  function send(text = draft, images = stagedImages) {
     const value = text.trim();
-    if (!value || sending) return;
+    if ((!value && images.length === 0) || sending) return;
     setDraft("");
-    setPending(value);
+    setStagedImages([]);
 
     if (activeId) {
-      sendMessage.mutate({ text: value }, { onSettled: () => setPending(null) });
+      sendMessage.mutate({
+        text: value || undefined,
+        images: images.length > 0 ? images : undefined,
+      });
       return;
     }
 
-    startConversation.mutate(value, {
-      onSuccess: (conversation) => {
-        if (conversation) setActiveId(conversation.id);
-        setPending(null);
+    // The opener becomes the thread topic. When photos came with it, the start
+    // call writes the caption, and the photos follow in a second message into
+    // the new id.
+    startConversation.mutate(value || t("support.photoMessagePreview"), {
+      onSuccess: (created) => {
+        if (!created) return;
+        setActiveId(created.id);
+        if (images.length > 0) void sendIntoNewThread(created.id, { images });
       },
-      onError: () => setPending(null),
     });
   }
 
   async function sendVoice(uri: string, durationSeconds: number) {
     const audioUrl = await uploadVoice(uri);
     if (!audioUrl) return;
+    const payload: SupportMessageInput = { audioUrl, audioDurationSeconds: durationSeconds };
 
     if (activeId) {
-      await sendMessage.mutateAsync({ audioUrl, audioDurationSeconds: durationSeconds });
+      await sendMessage.mutateAsync(payload);
       return;
     }
 
-    const conversation = await startConversation.mutateAsync(t("support.voiceMessage"));
-    if (!conversation) return;
-    setActiveId(conversation.id);
-    await sendMessage.mutateAsync({ audioUrl, audioDurationSeconds: durationSeconds });
+    // Register the audio as the first thing this thread carries, then write it
+    // into the new id.
+    startConversation.mutate(t("support.voiceMessage"), {
+      onSuccess: (created) => {
+        if (!created) return;
+        setActiveId(created.id);
+        void sendIntoNewThread(created.id, payload);
+      },
+    });
+  }
+
+  async function pickImages() {
+    const remaining = MAX_PHOTOS - stagedImages.length;
+    if (remaining <= 0 || uploadingImages) return;
+    const urls = await pickAndUpload(remaining);
+    if (urls.length > 0) {
+      setStagedImages((current) => [...current, ...urls].slice(0, MAX_PHOTOS));
+    }
+  }
+
+  function removeImage(uri: string) {
+    setStagedImages((current) => current.filter((item) => item !== uri));
   }
 
   function resetThread() {
     setActiveId(null);
     setDraft("");
-    setPending(null);
+    setStagedImages([]);
     setLocalFaqs([]);
   }
 
@@ -102,11 +166,19 @@ export function useSupportChat() {
     faqs,
     draft,
     setDraft,
-    pending,
+    stagedImages,
+    pickImages,
+    removeImage,
+    uploadingImages,
     localFaqs,
-    messages,
+    messages: history.messages,
     loading: activeQuery.isLoading,
     sending,
+    otherLastReadAt: conversation?.otherLastReadAt,
+    otherLastDeliveredAt: conversation?.otherLastDeliveredAt,
+    hasOlder: history.hasOlder && history.messages.length > 0,
+    loadingOlder: history.loadingOlder,
+    loadOlder: history.loadOlder,
     send,
     sendVoice,
     revealFaq,

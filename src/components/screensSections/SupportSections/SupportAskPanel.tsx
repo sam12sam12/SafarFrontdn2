@@ -33,8 +33,13 @@ export function SupportAskPanel({ chat }: Props) {
         messages={chat.messages}
         extra={chat.localFaqs}
         greeting={t("support.greeting")}
-        pending={chat.pending}
         loading={chat.loading}
+        viewer="user"
+        otherLastReadAt={chat.otherLastReadAt}
+        otherLastDeliveredAt={chat.otherLastDeliveredAt}
+        hasOlder={chat.hasOlder}
+        loadingOlder={chat.loadingOlder}
+        onLoadOlder={chat.loadOlder}
       />
 
       <KeyboardStickyView>
@@ -51,6 +56,10 @@ export function SupportAskPanel({ chat }: Props) {
           onSend={sendText}
           onSendVoice={sendVoice}
           sending={chat.sending}
+          stagedImages={chat.stagedImages}
+          onPickImages={() => requireAuth(chat.pickImages)()}
+          onRemoveImage={chat.removeImage}
+          uploadingImages={chat.uploadingImages}
         />
       </KeyboardStickyView>
     </View>
