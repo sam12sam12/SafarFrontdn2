@@ -30,6 +30,11 @@ export const QUERY_KEYS = {
     list: (status?: string) => ["drivers", "list", status ?? "all"] as const,
     detail: (driverId: string) => ["drivers", "detail", driverId] as const,
   },
+  driverApp: {
+    all: ["driverApp"] as const,
+    trips: (filter: string) => ["driverApp", "trips", filter] as const,
+    trip: (tripId: string) => ["driverApp", "trip", tripId] as const,
+  },
   stats: {
     owner: (range: string) => ["stats", "owner", range] as const,
     driver: (range: string) => ["stats", "driver", range] as const,

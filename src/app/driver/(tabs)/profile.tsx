@@ -1,18 +1,18 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { DriverProfileDetailsCard } from "@/components/screensSections/DriverProfileSections/DriverProfileDetailsCard";
+import { DriverProfileDocumentsCard } from "@/components/screensSections/DriverProfileSections/DriverProfileDocumentsCard";
+import { DriverProfileFooter } from "@/components/screensSections/DriverProfileSections/DriverProfileFooter";
 import { DriverProfileHeaderCard } from "@/components/screensSections/DriverProfileSections/DriverProfileHeaderCard";
+import { DriverProfileHelpSection } from "@/components/screensSections/DriverProfileSections/DriverProfileHelpSection";
 import { DriverProfileReviewCard } from "@/components/screensSections/DriverProfileSections/DriverProfileReviewCard";
 import { DriverProfileVehicleCard } from "@/components/screensSections/DriverProfileSections/DriverProfileVehicleCard";
 import { DriverProfileSkeleton } from "@/components/skeletons/DriverSkeletons";
-import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Screen } from "@/components/ui/Screen";
-import { showToast } from "@/components/ui/Toast";
-import { useAuth } from "@/hooks/useAuth";
 import { DRIVER_ID } from "@/lib/driverSession";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 
@@ -21,7 +21,6 @@ export default function DriverProfileScreen() {
   const router = useRouter();
   const driverQuery = useDriverQuery(DRIVER_ID);
   const { data: driver, isLoading } = driverQuery;
-  const { signOut } = useAuth();
 
   const header = (
     <AppHeader
@@ -29,18 +28,11 @@ export default function DriverProfileScreen() {
       subtitle={t("driver.portal")}
       showBack={false}
       right={
-        <View className="flex-row gap-1">
-          <HeaderIcon
-            icon="qr-code-2"
-            accessibilityLabel={t("driver.qr")}
-            onPress={() => showToast("info", t("driver.qr"), t("driver.qrBody"))}
-          />
-          <HeaderIcon
-            icon="edit"
-            accessibilityLabel={t("driver.editProfile")}
-            onPress={() => router.push("/driver/edit-profile")}
-          />
-        </View>
+        <HeaderIcon
+          icon="edit"
+          accessibilityLabel={t("driver.editProfile")}
+          onPress={() => router.push("/driver/edit-profile")}
+        />
       }
     />
   );
@@ -64,25 +56,10 @@ export default function DriverProfileScreen() {
         <DriverProfileHeaderCard driver={driver} />
         <DriverProfileDetailsCard driver={driver} />
         <DriverProfileVehicleCard driver={driver} />
-        <DriverProfileReviewCard driver={driver} />
-
-        <AppButton
-          label={t("driver.signOut")}
-          variant="danger"
-          icon="logout"
-          iconPosition="left"
-          className="mt-4"
-          onPress={async () => {
-            // Real sign-out: ends the session and clears the previous account's
-            // cached data before the driver portal is left behind.
-            await signOut();
-            router.replace("/");
-          }}
-        />
-
-        <Text className="text-xs text-muted text-center mt-3">
-          {t("driver.version", { version: "2.4.0", build: 491 })}
-        </Text>
+        <DriverProfileDocumentsCard driver={driver} />
+        <DriverProfileReviewCard driver={driver} onPress={() => router.push("/driver/reviews")} />
+        <DriverProfileHelpSection />
+        <DriverProfileFooter />
       </View>
     </Screen>
   );

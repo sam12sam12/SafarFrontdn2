@@ -664,7 +664,7 @@
     "homeBase": "اصلي ترمینل",
     "latestReview": "وروستی مسافر نظر",
     "lifetime": "ټول ژوند: {{trips}} سفرونه • {{km}} کیلومتره په لویه لاره ۱",
-    "metricHours": "ساعتونه",
+    "metricHours": "ساعت (تخمیني)",
     "metricKm": "کیلومتره",
     "metricOnTime": "پر وخت",
     "metricPassengers": "مسافر",
@@ -722,7 +722,7 @@
     "tabs": {
       "upcoming": "راتلونکي ({{count}})",
       "completed": "بشپړ شوي",
-      "cancelled": "لغوه شوي"
+      "all": "ټول"
     },
     "tapBar": "{{count}} سفرونه • یوه ټوټه کېکاږئ",
     "trips": "سفرونه",
@@ -735,7 +735,114 @@
     "vipFamily": "VIP کورنۍ",
     "wholeCar": "ټوله موټر",
     "withUs": "موږ سره",
-    "yourDetails": "ستاسو معلومات"
+    "yourDetails": "ستاسو معلومات",
+    "actions": {
+      "startBoarding": "سوارېدل پیل کړه",
+      "depart": "حرکت ثبت کړه",
+      "complete": "سفر بشپړ کړه",
+      "confirmTitle": "دا سفر تازه شي؟",
+      "confirmBody": "دا بدلون ژوندی سفر ستاسو، مالک او مسافرو ته تازه کوي.",
+      "confirmStart": "د دې سفر سوارېدل پیل شي؟",
+      "confirmStartBody": "تایید کړه چې بس په ترمینل کې سوارېږي.",
+      "confirmDepart": "دا سفر د حرکت‌شوي په توګه ثبت شي؟",
+      "confirmDepartBody": "مسافر او مالک به حرکت وویني.",
+      "confirmComplete": "دا سفر بشپړ شي؟",
+      "confirmCompleteBody": "دا سفر بندېږي او ته د بل کار لپاره آزادېږې.",
+      "done": "سفر تازه شو",
+      "failed": "سفر تازه نشو. بیا هڅه وکړه."
+    },
+    "cash": {
+      "heading": "د دې سفر نغدي پیسې",
+      "collected": "راټول شوي",
+      "due": "پاتې",
+      "allCollected": "ټولې نغدي پیسې راټولې شوې",
+      "collect": "نغدي پیسې واخله",
+      "confirmTitle": "د نغدي پیسو اخيستل تایید کړه",
+      "confirmBody": "تایید کړه چې {{amount}} افغانۍ نغدي له {{name}} څخه ترلاسه کړې.",
+      "collectedTitle": "نغدي پیسې ثبت شوې",
+      "collectedBody": "بکنګ تادیه‌شوی ثبت شو.",
+      "failed": "نغدي پیسې ثبت نشوې. بیا هڅه وکړه."
+    },
+    "manifest": {
+      "heading": "د مسافرو لیست",
+      "empty": "لا تر دې دمه تایید شوي مسافر نشته.",
+      "board": "سوار شو",
+      "boarded": "سوار شوی",
+      "noShow": "نه دی راغلی",
+      "pending": "نه دی سوار شوی",
+      "dueAmount": "{{amount}} افغانۍ پاتې",
+      "paid": "تادیه شوی"
+    },
+    "errors": {
+      "tripsTitle": "ستاسو سفرونه بار نشول",
+      "tripsBody": "خپل اړیکه وګوره او بیا هڅه وکړه.",
+      "tripTitle": "دا سفر بار نشو",
+      "tripBody": "خپل اړیکه وګوره او بیا هڅه وکړه.",
+      "retry": "بیا هڅه"
+    },
+    "duty": {
+      "onRoad": "په لاره",
+      "available": "چمتو",
+      "off": "غیر دنده"
+    },
+    "documents": {
+      "heading": "اسناد",
+      "mot": "تخنیکي معاینه",
+      "permit": "جواز",
+      "licence": "لایسنس",
+      "tazkira": "تذکره",
+      "expires": "پای {{date}}",
+      "valid": "معتبر"
+    },
+    "sections": {
+      "help": "مرسته او حساب",
+      "support": "ملاتړ",
+      "supportSub": "د عملیاتو میز سره خبرې وکړه.",
+      "policies": "مقررات",
+      "policiesSub": "د لغوه، بار او بیرته راستنیدو قواعد.",
+      "reviews": "د مسافرو نظرونه",
+      "reviewsSub": "مسافرو ستاسو په اړه څه وویل.",
+      "statement": "بیان",
+      "statementSub": "ستاسو د نغدو پیسو او تادیې ریکارډ.",
+      "delete": "حساب حذف کړه",
+      "deleteTitle": "ستاسو حساب حذف شي؟",
+      "deleteBody": "دا ستاسو حساب تل لپاره بندوي او ته به ووځې.",
+      "deleteConfirm": "حذف",
+      "deleteCancel": "لغوه",
+      "deleted": "حساب حذف شو"
+    },
+    "vehicleSpecsPlain": "پلیټ {{plate}} • {{color}} • دوه اړخیزه ایرکنډیشن",
+    "metricCompletion": "بشپړتیا",
+    "netEarned": "خالص عاید",
+    "grossEarned": "ناخالص کرایه",
+    "fromGross": "له {{amount}} افغانیو ناخالص څخه",
+    "hero": {
+      "collected": "راټولې شوې نغدي پیسې",
+      "balance": "پاتې",
+      "nextPayoutNote": "د صرافي دفتر له لارې تادیه کیږي"
+    },
+    "reviews": {
+      "title": "د مسافرو نظرونه",
+      "subtitle": "د بشپړ شوو سفرونو نظرونه.",
+      "empty": "لا نظر نشته."
+    },
+    "departed": "حرکت شوی",
+    "departedAt": "حرکت {{time}}",
+    "timetable": "مهال ویش",
+    "statementPage": {
+      "title": "بیان",
+      "subtitle": "ستاسو تادیې، په یوه ځای کې.",
+      "empty": "لا تادیه نشته.",
+      "gross": "ناخالص کرایه",
+      "net": "ستاسو برخه",
+      "collected": "راټولې شوې نغدي پیسې",
+      "paid": "تادیه شوې",
+      "balance": "پاتې",
+      "note": "نغدي پیسې یوازې بشپړ شوو سفرونو لپاره راپور کیږي؛ تادیې د صرافي دفتر له لارې کیږي.",
+      "period": "دوره",
+      "paidStatus": "تادیه شوې",
+      "pendingStatus": "په تمه"
+    }
   },
   "owner": {
     "agencyBadge": "آژانس",

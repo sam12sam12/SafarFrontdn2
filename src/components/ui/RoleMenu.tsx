@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, Text, View } from "react-native";
@@ -38,6 +38,7 @@ type Props = {
 export function RoleMenu({ variant = "chip", className }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const role = useSessionStore((state) => state.role);
@@ -49,7 +50,16 @@ export function RoleMenu({ variant = "chip", className }: Props) {
   const canSwitch =
     accountRole === null || accountRole === "owner" || accountRole === "admin";
 
-  const current = ROLES.find((entry) => entry.value === role) ?? ROLES[0];
+  // A deep link or reload can land in a portal before the stored role catches
+  // up; name the portal the path is actually in.
+  const routeRole = pathname.startsWith("/driver")
+    ? "driver"
+    : pathname.startsWith("/owner")
+      ? "owner"
+      : pathname.startsWith("/passenger")
+        ? "passenger"
+        : role;
+  const current = ROLES.find((entry) => entry.value === routeRole) ?? ROLES[0];
 
   const go = (next: AppRole) => {
     setOpen(false);

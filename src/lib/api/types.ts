@@ -105,6 +105,10 @@ export type Trip = {
   dispatchNote?: string;
   reportTime?: string;
   gate?: string;
+  /** Real driver-recorded lifecycle timestamps. */
+  boardingStartedAt?: string;
+  departedAt?: string;
+  completedAt?: string;
 };
 
 export type BookingPassenger = {
@@ -112,6 +116,8 @@ export type BookingPassenger = {
   name: string;
   phone?: string;
   price: number;
+  boardedAt?: string;
+  noShowAt?: string;
 };
 
 export type Booking = {
@@ -138,6 +144,8 @@ export type Booking = {
   createdAt: string;
   /** ISO datetime the passenger called the booking off. */
   cancelledAt?: string;
+  /** ISO datetime a driver confirmed cash on this booking. */
+  paymentCollectedAt?: string;
   /** 1–5 stars the passenger gave the driver after the trip. */
   rating?: number;
   /** Optional review text that ships with the rating. */
@@ -169,21 +177,32 @@ export type OwnerStats = {
 
 export type DriverStats = {
   monthLabel: string;
+  gross: number;
   earned: number;
+  collected: number;
   trips: number;
+  assigned: number;
   paid: number;
+  balance: number;
   nextPayoutDate: string;
   passengers: number;
   km: number;
   hours: number;
   rating: number;
-  onTimePct: number;
+  completionPct: number;
   weekly: { label: string; value: number }[];
   byDirection: { label: string; value: number }[];
   byService: { label: string; value: number }[];
   payouts: { id: string; label: string; meta: string; amount: number }[];
   lifetimeTrips: number;
   lifetimeKm: number;
+};
+
+/** One driver's assigned trip with the live manifest. */
+export type DriverTripDetail = {
+  trip: Trip;
+  seats: Seat[];
+  bookings: Booking[];
 };
 
 export type SavedPassengerRelation = "family" | "friend" | "colleague";

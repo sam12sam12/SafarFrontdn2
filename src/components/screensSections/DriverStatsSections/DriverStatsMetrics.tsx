@@ -19,8 +19,8 @@ export function DriverStatsMetrics({ stats }: { stats: DriverStats }) {
         <Metric label={t("driver.metricHours")} value={String(stats.hours)} />
         <Metric label={t("driver.metricRating")} value={`${stats.rating.toFixed(1)} ★`} />
         <Metric
-          label={t("driver.metricOnTime")}
-          value={`${stats.onTimePct}%`}
+          label={t("driver.metricCompletion")}
+          value={`${stats.completionPct}%`}
           valueClass="text-success"
         />
       </View>

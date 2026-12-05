@@ -664,7 +664,7 @@
     "homeBase": "ترمینال اصلی",
     "latestReview": "آخرین نظر مسافر",
     "lifetime": "کل: {{trips}} سفر • {{km}} کیلومتر در بزرگراه ۱",
-    "metricHours": "ساعت‌ها",
+    "metricHours": "ساعت (تخمینی)",
     "metricKm": "کیلومتر رانده‌شده",
     "metricOnTime": "به‌موقع",
     "metricPassengers": "مسافران",
@@ -722,7 +722,7 @@
     "tabs": {
       "upcoming": "سفرهای پیش‌رو ({{count}})",
       "completed": "تکمیل‌شده",
-      "cancelled": "لغوشده"
+      "all": "همه"
     },
     "tapBar": "{{count}} سفر • روی یک ستون بزنید",
     "trips": "سفرها",
@@ -735,7 +735,114 @@
     "vipFamily": "خانواده VIP",
     "wholeCar": "تمام خودرو",
     "withUs": "با ما",
-    "yourDetails": "مشخصات شما"
+    "yourDetails": "مشخصات شما",
+    "actions": {
+      "startBoarding": "شروع سوارشدن",
+      "depart": "ثبت حرکت",
+      "complete": "تکمیل سفر",
+      "confirmTitle": "این سفر به‌روز شود؟",
+      "confirmBody": "این تغییر سفر زنده را برای شما، مالک و مسافران به‌روز می‌کند.",
+      "confirmStart": "سوارشدن این سفر آغاز شود؟",
+      "confirmStartBody": "تأیید کنید که بس در ترمینال سوار می‌شود.",
+      "confirmDepart": "این سفر به‌عنوان حرکت‌کرده ثبت شود؟",
+      "confirmDepartBody": "مسافران و مالک حرکت را می‌بینند.",
+      "confirmComplete": "این سفر تکمیل شود؟",
+      "confirmCompleteBody": "این سفر بسته می‌شود و برای وظیفه بعدی آزاد می‌شوید.",
+      "done": "سفر به‌روز شد",
+      "failed": "سفر به‌روز نشد. دوباره تلاش کنید."
+    },
+    "cash": {
+      "heading": "پول نقد این سفر",
+      "collected": "جمع‌آوری‌شده",
+      "due": "باقی‌مانده",
+      "allCollected": "تمام پول نقد جمع‌آوری شد",
+      "collect": "دریافت پول نقد",
+      "confirmTitle": "تأیید دریافت پول نقد",
+      "confirmBody": "تأیید کنید {{amount}} افغانی نقداً از {{name}} دریافت کردید.",
+      "collectedTitle": "پول نقد ثبت شد",
+      "collectedBody": "این بکنگ پرداخت‌شده ثبت شد.",
+      "failed": "ثبت پول نقد نشد. دوباره تلاش کنید."
+    },
+    "manifest": {
+      "heading": "فهرست مسافران",
+      "empty": "هنوز مسافر تأییدشده‌ای نیست.",
+      "board": "سوار شد",
+      "boarded": "سوار شده",
+      "noShow": "حاضر نشد",
+      "pending": "سوار نشده",
+      "dueAmount": "{{amount}} افغانی باقی",
+      "paid": "پرداخت‌شده"
+    },
+    "errors": {
+      "tripsTitle": "سفرهای شما بارگیری نشد",
+      "tripsBody": "ارتباط خود را بررسی و دوباره تلاش کنید.",
+      "tripTitle": "این سفر بارگیری نشد",
+      "tripBody": "ارتباط خود را بررسی و دوباره تلاش کنید.",
+      "retry": "تلاش دوباره"
+    },
+    "duty": {
+      "onRoad": "در راه",
+      "available": "آماده",
+      "off": "غیر وظیفه"
+    },
+    "documents": {
+      "heading": "اسناد",
+      "mot": "معاینه فنی",
+      "permit": "جواز",
+      "licence": "رخصت",
+      "tazkira": "تذکره",
+      "expires": "انقضا {{date}}",
+      "valid": "معتبر"
+    },
+    "sections": {
+      "help": "کمک و حساب",
+      "support": "پشتیبانی",
+      "supportSub": "گفتگو با میز عملیات.",
+      "policies": "مقررات",
+      "policiesSub": "قواعد لغو، بار و بازپرداخت.",
+      "reviews": "نظرات مسافران",
+      "reviewsSub": "مسافران درباره شما چه گفتند.",
+      "statement": "صورت‌حساب",
+      "statementSub": "سابقه پول نقد و پرداخت شما.",
+      "delete": "حذف حساب",
+      "deleteTitle": "حساب شما حذف شود؟",
+      "deleteBody": "این حساب شما را برای همیشه می‌بندد و خارج می‌شوید.",
+      "deleteConfirm": "حذف",
+      "deleteCancel": "لغو",
+      "deleted": "حساب حذف شد"
+    },
+    "vehicleSpecsPlain": "پلیت {{plate}} • {{color}} • دوصندلیه",
+    "metricCompletion": "تکمیل",
+    "netEarned": "درآمد خالص",
+    "grossEarned": "کرایه ناخالص",
+    "fromGross": "از {{amount}} افغانی کرایه ناخالص",
+    "hero": {
+      "collected": "پول نقد جمع‌آوری‌شده",
+      "balance": "باقی‌مانده",
+      "nextPayoutNote": "از طریق دفتر صرافی تسویه می‌شود"
+    },
+    "reviews": {
+      "title": "نظرات مسافران",
+      "subtitle": "نظرات سفرهای تکمیل‌شده.",
+      "empty": "هنوز نظری نیست."
+    },
+    "departed": "حرکت کرده",
+    "departedAt": "حرکت {{time}}",
+    "timetable": "جدول زمانی",
+    "statementPage": {
+      "title": "صورت‌حساب",
+      "subtitle": "پرداخت‌های شما، در یک جا.",
+      "empty": "هنوز پرداختی نیست.",
+      "gross": "کرایه ناخالص",
+      "net": "سهم شما",
+      "collected": "پول نقد جمع‌آوری‌شده",
+      "paid": "پرداخت‌شده",
+      "balance": "باقی‌مانده",
+      "note": "پول نقد فقط برای سفرهای تکمیل‌شده گزارش می‌شود؛ پرداخت‌ها از طریق دفتر صرافی تسویه می‌شوند.",
+      "period": "دوره",
+      "paidStatus": "پرداخت‌شده",
+      "pendingStatus": "در انتظار"
+    }
   },
   "owner": {
     "agencyBadge": "آژانس",

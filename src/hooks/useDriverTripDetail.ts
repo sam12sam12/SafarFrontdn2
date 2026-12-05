@@ -1,36 +1,39 @@
 import { useLocalSearchParams } from "expo-router";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TripStatus } from "@/lib/api/types";
 import { corridorStops } from "@/lib/corridor";
-import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
+import { useMyDriverTripQuery } from "@/lib/queries/driverAppQueries";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
-import { useSeatMapQuery, useTripQuery } from "@/lib/queries/tripsQueries";
 
 export type StopState = "done" | "passed" | "active" | "upcoming";
+
+export type DriverTripAction = {
+  status: "boarding" | "on-road" | "completed";
+  label: string;
+  icon: "play-arrow" | "directions-bus" | "check-circle";
+  tone: "primary" | "success";
+};
 
 export function useDriverTripDetail() {
   const { t, i18n } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const tripQuery = useTripQuery(id);
-  const seatsQuery = useSeatMapQuery(id);
-  const { data: trip } = tripQuery;
-  const { data: seats, isLoading: seatsLoading } = seatsQuery;
-  const { data: bookings } = useBookingsQuery("owner");
+  const detailQuery = useMyDriverTripQuery(id);
+  const { trip, seats, bookings = [] } = detailQuery.data ?? {};
   const { data: driver } = useDriverQuery(trip?.driverId);
 
-  const loading = tripQuery.isLoading || seatsLoading || !trip;
+  const loading = detailQuery.isLoading || !trip;
 
   const status: TripStatus = trip?.status ?? "scheduled";
   const live = status === "on-road";
   const boarding = status === "boarding";
   const done = status === "completed";
+  const canBoard = boarding || live;
   const arriveLabel = `${trip?.arriveTime ?? "01:15"} ${trip?.arrivePeriod ?? "PM"}`;
 
-  const onThisTrip = (bookings ?? []).filter((booking) => booking.tripId === id);
-
   const stopStates: StopState[] = live
-    ? ["done", "passed", "active", "upcoming"]
+    ? ["done", "upcoming", "upcoming", "upcoming"]
     : done
       ? ["done", "done", "done", "done"]
       : boarding
@@ -41,25 +44,66 @@ export function useDriverTripDetail() {
     city: t(`common.${stop.city.toLowerCase()}`),
     time: `${stop.time} ${stop.period}`,
     state: stopStates[index],
-    note: index === 2 && stopStates[2] === "active" ? t("trip.stopBadge") : undefined,
+    note: undefined,
   }));
+
+  const cash = useMemo(() => {
+    let collected = 0;
+    let due = 0;
+    for (const booking of bookings) {
+      if (booking.status !== "confirmed") continue;
+      if (booking.paymentCollectedAt) collected += booking.amount;
+      else due += booking.amount;
+    }
+    return { collected, due, total: collected + due };
+  }, [bookings]);
+
+  const action: DriverTripAction | null =
+    status === "scheduled" || status === "full"
+      ? {
+          status: "boarding",
+          label: t("driver.actions.startBoarding"),
+          icon: "play-arrow",
+          tone: "primary",
+        }
+      : status === "boarding"
+        ? {
+            status: "on-road",
+            label: t("driver.actions.depart"),
+            icon: "directions-bus",
+            tone: "primary",
+          }
+        : status === "on-road"
+          ? {
+              status: "completed",
+              label: t("driver.actions.complete"),
+              icon: "check-circle",
+              tone: "success",
+            }
+          : null;
 
   return {
     t,
     i18n,
-    tripQuery,
-    seatsQuery,
+    detailQuery,
+    tripQuery: detailQuery,
     trip,
-    seats,
+    seats: seats ?? [],
     driver,
-    bookings: onThisTrip,
+    bookings,
     loading,
+    isError: detailQuery.isError,
+    refetch: detailQuery.refetch,
+    isRefetching: detailQuery.isRefetching,
     status,
     live,
     boarding,
     done,
+    canBoard,
     arriveLabel,
     stops,
+    cash,
+    action,
   };
 }
 

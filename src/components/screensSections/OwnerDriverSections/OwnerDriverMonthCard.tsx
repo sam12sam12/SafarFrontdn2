@@ -40,7 +40,10 @@ export function OwnerDriverMonthCard({
         <Metric label={t("owner.ratingLabel")} value={driver.rating.toFixed(1)} icon />
       </View>
       <View className="flex-row gap-2.5">
-        <Metric label={t("driver.metricOnTime")} value={`${stats?.onTimePct ?? 0}%`} />
+        <Metric
+          label={t("driver.metricCompletion")}
+          value={`${stats?.completionPct ?? 0}%`}
+        />
         <Metric label={t("owner.passengers")} value={String(stats?.passengers ?? 0)} />
       </View>
 

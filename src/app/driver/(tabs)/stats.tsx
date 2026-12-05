@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 
 import { DriverStatsBreakdowns } from "@/components/screensSections/DriverStatsSections/DriverStatsBreakdowns";
@@ -11,13 +12,13 @@ import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Screen } from "@/components/ui/Screen";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
-import { showToast } from "@/components/ui/Toast";
 import { useDriverStats } from "@/hooks/useDriverStats";
 import { formatNumber } from "@/lib/format";
 import type { StatsRange } from "@/lib/queries/statsQueries";
 
 export default function DriverStatsScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { range, setRange, statsQuery, stats } = useDriverStats();
 
   const options: SegmentOption<StatsRange>[] = [
@@ -34,7 +35,7 @@ export default function DriverStatsScreen() {
       right={
         <AppButton
           label={t("driver.statement")}
-          onPress={() => showToast("info", t("driver.statement"), t("driver.statementBody"))}
+          onPress={() => router.push("/driver/statement")}
           variant="secondary"
           size="xs"
           pill

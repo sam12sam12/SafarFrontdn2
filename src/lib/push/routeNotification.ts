@@ -21,6 +21,8 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
   if (type === "support_message") {
     if (role === "owner" && conversationId) {
       router.push({ pathname: "/owner/chat/[id]", params: { id: conversationId } });
+    } else if (role === "driver") {
+      router.push("/driver/support");
     } else {
       router.push(role === "owner" ? "/owner/chats" : "/passenger/support");
     }
@@ -28,7 +30,9 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
   }
 
   if (type === "support_reply") {
-    router.push(role === "owner" ? "/owner/chats" : "/passenger/support");
+    router.push(
+      role === "owner" ? "/owner/chats" : role === "driver" ? "/driver/support" : "/passenger/support",
+    );
     return;
   }
 
@@ -37,6 +41,10 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
     // were notified about, not a generic list.
     if (role === "owner" && bookingId) {
       router.push({ pathname: "/owner/booking/[id]", params: { id: bookingId } });
+    } else if (role === "driver" && tripId) {
+      router.push({ pathname: "/driver/trip/[id]", params: { id: tripId } });
+    } else if (role === "driver") {
+      router.push("/driver");
     } else if (bookingId) {
       router.push({ pathname: "/passenger/booking/[id]", params: { id: bookingId } });
     } else {
@@ -62,6 +70,11 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
 
   if (type === "payout_paid") {
     router.push("/driver/stats");
+    return;
+  }
+
+  if (type === "payment_collected" && role === "owner" && bookingId) {
+    router.push({ pathname: "/owner/booking/[id]", params: { id: bookingId } });
     return;
   }
 

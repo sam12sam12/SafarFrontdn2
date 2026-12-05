@@ -7,7 +7,6 @@ import { formatNumber } from "@/lib/format";
 
 export function DriverStatsHero({ stats, period }: { stats: DriverStats; period: string }) {
   const { t } = useTranslation();
-  const baseRate = Math.round(stats.earned / Math.max(stats.trips, 1));
 
   return (
     <LinearGradient
@@ -28,28 +27,29 @@ export function DriverStatsHero({ stats, period }: { stats: DriverStats; period:
         <Text className="text-base-lg font-bold text-white/85">AFN</Text>
       </View>
       <Text className="text-xs text-white/75 mt-1">
-        {t("driver.basePerTrip", { trips: stats.trips, rate: formatNumber(baseRate) })}
+        {t("driver.fromGross", { amount: formatNumber(stats.gross) })}
       </Text>
 
       <View className="flex-row gap-2 mt-4">
         <View className="flex-1 rounded-md bg-white/10 border border-white/15 px-2.5 py-2">
-          <Text className="text-2xs text-white/60">{t("driver.paidToYou")}</Text>
+          <Text className="text-2xs text-white/60">{t("driver.hero.collected")}</Text>
           <Text className="text-xl font-bold text-white mt-1">
-            {formatNumber(stats.paid)} <Text className="text-xs font-semibold">AFN</Text>
+            {formatNumber(stats.collected)} <Text className="text-xs font-semibold">AFN</Text>
           </Text>
         </View>
         <View className="flex-1 rounded-md bg-white/10 border border-white/15 px-2.5 py-2">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-2xs text-white/60">
-              {t("driver.nextPayout", { date: stats.nextPayoutDate })}
-            </Text>
-            <View className="w-1.5 h-1.5 rounded-full bg-success" />
-          </View>
-          <Text className="text-base-lg font-bold text-white mt-1">
-            {formatNumber(stats.earned)} AFN
+          <Text className="text-2xs text-white/60">{t("driver.hero.balance")}</Text>
+          <Text className="text-xl font-bold text-white mt-1">
+            {formatNumber(stats.balance)} <Text className="text-xs font-semibold">AFN</Text>
           </Text>
-          <Text className="text-2xs text-white/60 mt-0.5">{t("driver.payoutMethod")}</Text>
         </View>
+      </View>
+
+      <View className="flex-row items-center justify-between mt-2.5">
+        <Text className="text-2xs text-white/60">
+          {t("driver.nextPayout", { date: stats.nextPayoutDate })}
+        </Text>
+        <Text className="text-2xs text-white/60">{t("driver.hero.nextPayoutNote")}</Text>
       </View>
     </LinearGradient>
   );

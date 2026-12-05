@@ -51,9 +51,14 @@ export function refreshOwnerStats(range: string): QueryKey[] {
   ];
 }
 
-/** Driver board: the shared departures and the driver's own record. */
+/** Driver board: the driver-scoped departures and the driver's own record. */
 export function refreshDriverBoard(): QueryKey[] {
-  return [QUERY_KEYS.trips.list(), QUERY_KEYS.drivers.detail("me")];
+  return [QUERY_KEYS.driverApp.all, QUERY_KEYS.drivers.detail("me")];
+}
+
+/** Driver trip: the scoped manifest plus the driver card beside the map. */
+export function refreshDriverTrip(tripId: string | undefined): QueryKey[] {
+  return [QUERY_KEYS.driverApp.trip(tripId ?? "none"), QUERY_KEYS.drivers.detail("me")];
 }
 
 /** A trip screen's own data: the trip and its live seat map. */

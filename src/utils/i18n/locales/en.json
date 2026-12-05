@@ -664,7 +664,7 @@
     "homeBase": "Home terminal",
     "latestReview": "LATEST PASSENGER REVIEW",
     "lifetime": "Lifetime: {{trips}} trips • {{km}} km on Highway 1",
-    "metricHours": "HOURS",
+    "metricHours": "HOURS (EST.)",
     "metricKm": "KM DRIVEN",
     "metricOnTime": "ON TIME",
     "metricPassengers": "PASSENGERS",
@@ -722,7 +722,7 @@
     "tabs": {
       "upcoming": "Upcoming ({{count}})",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "all": "All"
     },
     "tapBar": "{{count}} trips • tap a bar",
     "trips": "TRIPS",
@@ -735,7 +735,114 @@
     "vipFamily": "VIP Family",
     "wholeCar": "Whole car",
     "withUs": "WITH US",
-    "yourDetails": "Your details"
+    "yourDetails": "Your details",
+    "actions": {
+      "startBoarding": "Start boarding",
+      "depart": "Mark departed",
+      "complete": "Complete trip",
+      "confirmTitle": "Update this trip?",
+      "confirmBody": "This updates the live trip for you, the owner and passengers.",
+      "confirmStart": "Start boarding for this trip?",
+      "confirmStartBody": "Confirm the bus is boarding at the terminal.",
+      "confirmDepart": "Mark this trip as departed?",
+      "confirmDepartBody": "Passengers and the owner will see the departure.",
+      "confirmComplete": "Complete this trip?",
+      "confirmCompleteBody": "This closes the trip and frees you for the next assignment.",
+      "done": "Trip updated",
+      "failed": "Could not update the trip. Try again."
+    },
+    "cash": {
+      "heading": "Cash on this trip",
+      "collected": "Collected",
+      "due": "Due",
+      "allCollected": "All cash collected",
+      "collect": "Collect cash",
+      "confirmTitle": "Confirm cash collection",
+      "confirmBody": "Confirm you received {{amount}} AFN in cash from {{name}}.",
+      "collectedTitle": "Cash recorded",
+      "collectedBody": "The booking is marked paid.",
+      "failed": "Could not record cash. Try again."
+    },
+    "manifest": {
+      "heading": "Passenger manifest",
+      "empty": "No confirmed passengers yet.",
+      "board": "Board",
+      "boarded": "Boarded",
+      "noShow": "No-show",
+      "pending": "Not boarded",
+      "dueAmount": "{{amount}} AFN due",
+      "paid": "Paid"
+    },
+    "errors": {
+      "tripsTitle": "Could not load your trips",
+      "tripsBody": "Check your connection and try again.",
+      "tripTitle": "Could not load this trip",
+      "tripBody": "Check your connection and try again.",
+      "retry": "Retry"
+    },
+    "duty": {
+      "onRoad": "On the road",
+      "available": "Available",
+      "off": "Off duty"
+    },
+    "documents": {
+      "heading": "Documents",
+      "mot": "MOT",
+      "permit": "Permit",
+      "licence": "Licence",
+      "tazkira": "Tazkira",
+      "expires": "Expires {{date}}",
+      "valid": "Valid"
+    },
+    "sections": {
+      "help": "Help & account",
+      "support": "Support",
+      "supportSub": "Chat with the operations desk.",
+      "policies": "Policies",
+      "policiesSub": "Cancellation, luggage and refund rules.",
+      "reviews": "Passenger reviews",
+      "reviewsSub": "What passengers said about you.",
+      "statement": "Statement",
+      "statementSub": "Your cash and payout record.",
+      "delete": "Delete account",
+      "deleteTitle": "Delete your account?",
+      "deleteBody": "This permanently closes your account and signs you out.",
+      "deleteConfirm": "Delete",
+      "deleteCancel": "Cancel",
+      "deleted": "Account deleted"
+    },
+    "vehicleSpecsPlain": "Plate {{plate}} • {{color}} • Dual AC",
+    "metricCompletion": "COMPLETION",
+    "netEarned": "Net earned",
+    "grossEarned": "Gross fares",
+    "fromGross": "From {{amount}} AFN gross fares",
+    "hero": {
+      "collected": "Cash collected",
+      "balance": "Balance",
+      "nextPayoutNote": "Settles through the Sarafi ledger"
+    },
+    "reviews": {
+      "title": "Passenger reviews",
+      "subtitle": "Reviews from completed trips.",
+      "empty": "No reviews yet."
+    },
+    "departed": "Departed",
+    "departedAt": "Departed {{time}}",
+    "timetable": "Timetable",
+    "statementPage": {
+      "title": "Statement",
+      "subtitle": "Your payouts, in one place.",
+      "empty": "No payouts yet.",
+      "gross": "Gross fares",
+      "net": "Your share",
+      "collected": "Cash collected",
+      "paid": "Paid out",
+      "balance": "Balance",
+      "note": "Cash is reported on completed trips only; payouts settle through the Sarafi ledger.",
+      "period": "Period",
+      "paidStatus": "Paid",
+      "pendingStatus": "Pending"
+    }
   },
   "owner": {
     "agencyBadge": "Agency",

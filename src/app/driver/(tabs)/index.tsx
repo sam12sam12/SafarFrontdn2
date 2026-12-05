@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { DriverHeroCard, DriverScheduleCard } from "@/components/driver/DriverTripCards";
 import { DriverTripsEmpty, DriverTripsTabs } from "@/components/screensSections/DriverTripsSections/DriverTripsTabs";
+import { DriverLoadError } from "@/components/screensSections/DriverTripsSections/DriverLoadError";
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
@@ -17,7 +18,7 @@ import type { Trip } from "@/lib/api/types";
 export default function DriverTripsScreen() {
   const { t } = useTranslation();
   const board = useDriverTripsBoard();
-  const { router, driver, isLoading, unread, tab, nextTrip, visible } = board;
+  const { router, driver, isLoading, isError, refetch, unread, tab, nextTrip, visible } = board;
 
   const header = (
     <AppHeader
@@ -43,6 +44,18 @@ export default function DriverTripsScreen() {
     return (
       <Screen contentClassName="pb-8" header={header}>
         <DriverTripsSkeleton />
+      </Screen>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
+        <DriverLoadError
+          title={t("driver.errors.tripsTitle")}
+          body={t("driver.errors.tripsBody")}
+          onRetry={refetch}
+        />
       </Screen>
     );
   }

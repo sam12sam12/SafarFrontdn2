@@ -4,9 +4,16 @@ import { Text, View } from "react-native";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { Ripple } from "@/components/ui/Ripple";
 import type { Driver } from "@/lib/api/types";
 
-export function DriverProfileReviewCard({ driver }: { driver: Driver }) {
+export function DriverProfileReviewCard({
+  driver,
+  onPress,
+}: {
+  driver: Driver;
+  onPress?: () => void;
+}) {
   const { t } = useTranslation();
   const review = driver.review;
 
@@ -16,9 +23,11 @@ export function DriverProfileReviewCard({ driver }: { driver: Driver }) {
         <Text className="text-2xs font-bold uppercase tracking-[1px] text-muted">
           {t("driver.latestReview")}
         </Text>
-        <Text className="text-xs font-semibold text-primary">
-          {t("driver.viewAll", { count: driver.reviewCount ?? 96 })}
-        </Text>
+        <Ripple onPress={onPress} accessibilityLabel={t("driver.viewAll", { count: driver.reviewCount ?? 0 })}>
+          <Text className="text-xs font-semibold text-primary">
+            {t("driver.viewAll", { count: driver.reviewCount ?? 0 })}
+          </Text>
+        </Ripple>
       </View>
 
       {review ? (

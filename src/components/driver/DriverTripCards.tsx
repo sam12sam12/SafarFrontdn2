@@ -34,7 +34,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
 
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const vehicleModel = (driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "");
+  const vehicleModel = (driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
 
   return (
     <Ripple
@@ -110,7 +110,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
               {t("driver.reportAt")}
             </Text>
             <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-              {trip.reportTime ?? "06:00"}
+              {trip.reportTime ?? "—"}
             </Text>
           </View>
           <View className="flex-1 rounded-md bg-card/10 border border-card/15 px-2.5 py-2">
@@ -126,7 +126,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
               {t("driver.boarding")}
             </Text>
             <Text className="text-base-lg font-bold text-onPrimary mt-1" numberOfLines={1}>
-              {trip.gate ?? "3"}
+              {trip.gate ?? "—"}
             </Text>
           </View>
         </View>
