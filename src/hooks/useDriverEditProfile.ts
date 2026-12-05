@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { type FieldErrors, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -33,10 +33,13 @@ export function useDriverEditProfile() {
     defaultValues: getEditDriverDefaults(driver),
   });
 
-  // The query usually resolves after mount — seed the form with the real
-  // record once it lands.
+  // Seed once when the record first lands; later refetches must not wipe
+  // what the driver has typed.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (driver) reset(getEditDriverDefaults(driver));
+    if (!driver || seeded.current) return;
+    reset(getEditDriverDefaults(driver));
+    seeded.current = true;
   }, [driver, reset]);
 
   const onInvalid = (errors: FieldErrors<EditDriverFormValues>) => {
@@ -69,6 +72,7 @@ export function useDriverEditProfile() {
     t,
     router,
     driver,
+    driverQuery,
     isLoading,
     control,
     isSubmitting,

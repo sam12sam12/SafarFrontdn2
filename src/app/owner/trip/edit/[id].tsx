@@ -27,11 +27,21 @@ export default function EditTripScreen() {
         <OwnerManageTripSkeleton />
       ) : !edit.trip ? (
         <EmptyState
-          icon="route"
-          title={edit.t("owner.tripUnavailable")}
-          description={edit.t("owner.tripUnavailableBody")}
-          actionLabel={edit.t("owner.tripsTitle")}
-          onAction={() => router.replace("/owner")}
+          icon={edit.tripQuery.isError ? "cloud-off" : "route"}
+          title={
+            edit.tripQuery.isError
+              ? edit.t("common.loadFailedTitle")
+              : edit.t("owner.tripUnavailable")
+          }
+          description={
+            edit.tripQuery.isError
+              ? edit.t("common.loadFailedBody")
+              : edit.t("owner.tripUnavailableBody")
+          }
+          actionLabel={edit.tripQuery.isError ? edit.t("common.retry") : edit.t("owner.tripsTitle")}
+          onAction={() =>
+            edit.tripQuery.isError ? edit.tripQuery.refetch() : router.replace("/owner")
+          }
         />
       ) : (
         <EditTripStepper edit={edit} />

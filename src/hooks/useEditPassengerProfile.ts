@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -32,10 +32,14 @@ export function useEditPassengerProfile() {
     defaultValues: getEditProfileDefaults(profile),
   });
 
-  // defaultValues are captured once at mount, before the profile query may
-  // have resolved — reset for real once the actual profile arrives.
+  // Seed exactly once, when the real profile first arrives. Re-seeding on
+  // every new `profile` object would let any background refetch (focus,
+  // reconnect) overwrite what the user has typed with the server's copy.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (profile) reset(getEditProfileDefaults(profile));
+    if (!profile || seeded.current) return;
+    reset(getEditProfileDefaults(profile));
+    seeded.current = true;
   }, [profile, reset]);
 
   const showValidationToast = () => {

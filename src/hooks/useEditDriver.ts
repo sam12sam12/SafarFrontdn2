@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -39,8 +39,12 @@ export function useEditDriver() {
       ? t("owner.homeBaseKabulHint")
       : t("owner.homeBaseKandaharHint");
 
+  // Seed once: a background refetch must never overwrite unsaved edits.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (driver) reset(getEditDriverDefaults(driver));
+    if (!driver || seeded.current) return;
+    reset(getEditDriverDefaults(driver));
+    seeded.current = true;
   }, [driver, reset]);
 
   const onInvalid = (errors: FieldErrors<EditDriverFormValues>) => {
@@ -74,6 +78,7 @@ export function useEditDriver() {
     t,
     router,
     driver,
+    driverQuery,
     isLoading: driverQuery.isLoading,
     control,
     baseHint,

@@ -15,6 +15,7 @@ import {
   type RateBookingInput,
   type UpdateBookingInput,
 } from "../api/bookingsApi";
+import { findCachedBooking } from "./cachedRows";
 import { QUERY_KEYS } from "./queryKeys";
 
 export type { AddWalkInInput, CreateBookingInput, RateBookingInput, UpdateBookingInput };
@@ -34,10 +35,17 @@ export function useBookingsQuery(
 }
 
 export function useBookingQuery(bookingId?: string) {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: QUERY_KEYS.bookings.detail(bookingId ?? "none"),
     queryFn: () => getBooking(bookingId as string),
     enabled: Boolean(bookingId),
+    // Seed from the bookings list so confirmation/detail screens keep the
+    // known booking on screen through a slow or failed fetch.
+    initialData: () => findCachedBooking(queryClient, bookingId),
+    initialDataUpdatedAt: 0,
+    gcTime: 30 * 60_000,
   });
 }
 

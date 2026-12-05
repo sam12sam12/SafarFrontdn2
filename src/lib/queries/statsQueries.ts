@@ -30,6 +30,9 @@ export function useProfileQuery() {
   return useQuery({
     queryKey: QUERY_KEYS.profile,
     queryFn: getProfile,
+    // Identity and own-details are required data: never let the cache drop
+    // them between screens, or a failed refetch can render an empty account.
+    gcTime: 60 * 60_000,
   });
 }
 

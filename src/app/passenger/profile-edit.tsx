@@ -4,20 +4,32 @@ import { EditProfileCard } from "@/components/screensSections/PassengerProfileEd
 import { ProfileSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import ThemedRefreshControl from "@/components/ui/ThemedRefreshControl";
 import { Screen } from "@/components/ui/Screen";
 import { useEditPassengerProfile } from "@/hooks/useEditPassengerProfile";
 
 export default function EditProfileScreen() {
   const screen = useEditPassengerProfile();
-  const { t, isLoading, profileQuery } = screen;
+  const { t, isLoading, profile, profileQuery } = screen;
 
   return (
     <Screen scroll={false} contentClassName="pb-8">
       <AppHeader title={t("editProfile.title")} />
 
-      {isLoading ? (
-        <ProfileSkeleton />
+      {isLoading || !profile ? (
+        profileQuery.isError ? (
+          <EmptyState
+            icon="cloud-off"
+            title={t("common.loadFailedTitle")}
+            description={t("common.loadFailedBody")}
+            actionLabel={t("common.retry")}
+            onAction={() => profileQuery.refetch()}
+            position="top"
+          />
+        ) : (
+          <ProfileSkeleton />
+        )
       ) : (
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}

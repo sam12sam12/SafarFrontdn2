@@ -9,6 +9,7 @@ import {
   type UpdateDriverInput,
 } from "../api/driversApi";
 import type { DriverStatus } from "../api/types";
+import { findCachedDriver } from "./cachedRows";
 import { QUERY_KEYS } from "./queryKeys";
 
 export type { AddDriverInput, UpdateDriverInput };
@@ -22,10 +23,17 @@ export function useDriversQuery(status?: DriverStatus | "all") {
 
 /** `driverId` is a roster id, or "me" for the driver app's own record. */
 export function useDriverQuery(driverId?: string) {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: QUERY_KEYS.drivers.detail(driverId ?? "none"),
     queryFn: () => getDriver(driverId as string),
     enabled: Boolean(driverId),
+    // The roster row is already known when a driver card is opened; keep it
+    // visible while the detail request runs (or fails).
+    initialData: () => findCachedDriver(queryClient, driverId),
+    initialDataUpdatedAt: 0,
+    gcTime: 30 * 60_000,
   });
 }
 

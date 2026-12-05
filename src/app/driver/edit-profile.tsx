@@ -9,12 +9,13 @@ import {
 import { DriverProfileSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useDriverEditProfile } from "@/hooks/useDriverEditProfile";
 
 export default function DriverEditProfileScreen() {
   const screen = useDriverEditProfile();
-  const { t, router, driver, isLoading } = screen;
+  const { t, router, driver, driverQuery, isLoading } = screen;
 
   return (
     <Screen
@@ -39,7 +40,18 @@ export default function DriverEditProfileScreen() {
       <AppHeader title={t("driver.editProfile")} subtitle={t("driver.editProfileSub")} />
 
       {isLoading || !driver ? (
-        <DriverProfileSkeleton />
+        driverQuery.isError ? (
+          <EmptyState
+            icon="cloud-off"
+            title={t("common.loadFailedTitle")}
+            description={t("common.loadFailedBody")}
+            actionLabel={t("common.retry")}
+            onAction={() => driverQuery.refetch()}
+            position="top"
+          />
+        ) : (
+          <DriverProfileSkeleton />
+        )
       ) : (
         <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}

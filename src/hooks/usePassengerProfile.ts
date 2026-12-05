@@ -20,7 +20,7 @@ export function usePassengerProfile() {
   const passengersQuery = useSavedPassengersQuery();
   const { data: defaultPayment } = useDefaultPaymentMethodQuery();
   const setRole = useSessionStore((state) => state.setRole);
-  const { signOut, signIn, isSignedIn } = useAuth();
+  const { signOut, signIn, isSignedIn, user } = useAuth();
 
   const theme = useThemeStore((state) => state.theme);
   const language = useLanguageStore((state) => state.language);
@@ -32,12 +32,21 @@ export function usePassengerProfile() {
   const guestName = t("profile.guest");
   const identity = isSignedIn
     ? {
-        name: profileQuery.data?.name ?? "",
+        // The profile API is the source of truth, but identity is required
+        // data: if it is slow or down, the signed-in session's own name and
+        // address keep the card filled instead of rendering a blank account.
+        name: profileQuery.data?.name ?? user?.name ?? "",
         // The account's sign-in address reads better than the phone here, and
         // it is what the owner uses to reach them. Phone stays as the fallback
         // for a profile that has no email on file.
-        subtitle: profileQuery.data?.email || profileQuery.data?.phone || "",
-        initials: profileQuery.data?.initials ?? "",
+        subtitle:
+          profileQuery.data?.email ||
+          profileQuery.data?.phone ||
+          user?.email ||
+          "",
+        initials:
+          profileQuery.data?.initials ??
+          (user?.name ? Array.from(user.name)[0] : "") ?? "",
         avatarUrl: profileQuery.data?.avatarUrl,
       }
     : {

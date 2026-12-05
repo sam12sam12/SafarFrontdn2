@@ -1,5 +1,8 @@
 {
   "common": {
+    "loadFailedTitle": "ستاسو معلومات پورته نشول",
+    "loadFailedBody": "خپل اتصال وګورئ او بیا هڅه وکړئ.",
+    "retry": "بیا هڅه وکړئ",
     "afn": "AFN",
     "seat": "څوکۍ",
     "seats": "څوکۍ",

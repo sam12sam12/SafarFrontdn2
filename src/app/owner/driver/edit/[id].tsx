@@ -16,7 +16,7 @@ import { useEditDriver } from "@/hooks/useEditDriver";
 
 export default function OwnerEditDriverScreen() {
   const screen = useEditDriver();
-  const { t, router, driver, isLoading } = screen;
+  const { t, router, driver, driverQuery, isLoading } = screen;
 
   if (isLoading) {
     return (
@@ -32,11 +32,15 @@ export default function OwnerEditDriverScreen() {
       <Screen contentClassName="pb-8">
         <AppHeader title={t("owner.editDriverTitle")} />
         <EmptyState
-          icon="person-off"
-          title={t("owner.driverNotFound")}
-          description={t("owner.driverNotFoundBody")}
-          actionLabel={t("owner.driversTitle")}
-          onAction={() => router.replace("/owner/drivers")}
+          icon={driverQuery.isError ? "cloud-off" : "person-off"}
+          title={driverQuery.isError ? t("common.loadFailedTitle") : t("owner.driverNotFound")}
+          description={
+            driverQuery.isError ? t("common.loadFailedBody") : t("owner.driverNotFoundBody")
+          }
+          actionLabel={driverQuery.isError ? t("common.retry") : t("owner.driversTitle")}
+          onAction={() =>
+            driverQuery.isError ? driverQuery.refetch() : router.replace("/owner/drivers")
+          }
         />
       </Screen>
     );

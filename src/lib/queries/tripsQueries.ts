@@ -11,6 +11,7 @@ import {
   type TripFilter,
   type UpdateTripInput,
 } from "../api/tripsApi";
+import { findCachedTrip } from "./cachedRows";
 import { QUERY_KEYS } from "./queryKeys";
 
 export type { ScheduleTripInput, TripFilter, UpdateTripInput };
@@ -26,11 +27,19 @@ export function useTripsQuery(filter?: TripFilter) {
 }
 
 export function useTripQuery(tripId?: string, refetchIntervalMs?: number) {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: QUERY_KEYS.trips.detail(tripId ?? "none"),
     queryFn: () => getTrip(tripId as string),
     enabled: Boolean(tripId),
     refetchInterval: refetchIntervalMs,
+    // Open on the row the list already holds, then refetch behind it. A
+    // failed/slow request therefore leaves the known trip on screen instead
+    // of an empty edit form. `0` marks it stale so the fresh copy still loads.
+    initialData: () => findCachedTrip(queryClient, tripId),
+    initialDataUpdatedAt: 0,
+    gcTime: 30 * 60_000,
   });
 }
 

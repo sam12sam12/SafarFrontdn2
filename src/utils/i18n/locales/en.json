@@ -1,5 +1,8 @@
 {
   "common": {
+    "loadFailedTitle": "Could not load your details",
+    "loadFailedBody": "Check your connection and try again.",
+    "retry": "Retry",
     "afn": "AFN",
     "seat": "Seat",
     "seats": "Seats",
