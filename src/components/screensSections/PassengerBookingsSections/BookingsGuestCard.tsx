@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import { AppButton } from "@/components/ui/AppButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { GoogleSignInButton } from "@/components/ui/GoogleSignInButton";
 import { Icon } from "@/components/ui/Icon";
 import { colors } from "@/utils/theme";
 
 /** My Trips for a visitor with no session: an empty board that says why, with
  * the one action that fills it. Nothing from the demo account is shown. */
-export function BookingsGuestCard({ onSignIn }: { onSignIn: () => void }) {
+export function BookingsGuestCard() {
   const { t } = useTranslation();
 
   return (
@@ -19,12 +19,7 @@ export function BookingsGuestCard({ onSignIn }: { onSignIn: () => void }) {
         description={t("bookings.guestBody")}
       />
 
-      <AppButton
-        label={t("auth.continueWithGoogle")}
-        icon="login"
-        iconPosition="left"
-        onPress={onSignIn}
-      />
+      <GoogleSignInButton />
 
       <View className="flex-row items-center justify-center gap-1.5 mt-4 px-2">
         <Icon name="lock" size={13} color={colors.muted} />

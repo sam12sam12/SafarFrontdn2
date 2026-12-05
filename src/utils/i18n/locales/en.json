@@ -519,7 +519,8 @@
     "logoutDone": "Signed out",
     "logoutDoneSub": "You can sign back in any time.",
     "themeChanged": "Theme updated",
-    "languageChanged": "Language updated"
+    "languageChanged": "Language updated",
+    "portalSwitchHint": "Switch portal"
   },
   "driver": {
     "activeOnDuty": "Active on Duty",

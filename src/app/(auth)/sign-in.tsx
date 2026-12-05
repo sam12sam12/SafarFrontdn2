@@ -1,14 +1,13 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { SignInBenefits } from "@/components/screensSections/SignInSections/SignInBenefits";
 import { SignInHero } from "@/components/screensSections/SignInSections/SignInHero";
+import { GoogleSignInButton } from "@/components/ui/GoogleSignInButton";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { Screen } from "@/components/ui/Screen";
-import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/utils/theme";
 
 /** Pushed from a gated action (`requireAuth`) or the global 401 interceptor.
@@ -23,12 +22,6 @@ function handleBack() {
 
 export default function SignInScreen() {
   const { t } = useTranslation();
-  const { signIn, isSigningIn } = useAuth();
-
-  const handleGoogleSignIn = async () => {
-    const success = await signIn();
-    if (success) handleBack();
-  };
 
   return (
     <Screen contentClassName="px-5 pb-8">
@@ -54,22 +47,7 @@ export default function SignInScreen() {
 
       <SignInBenefits />
 
-      <Ripple
-        onPress={handleGoogleSignIn}
-        disabled={isSigningIn}
-        accessibilityLabel={t("auth.continueWithGoogle")}
-        accessibilityState={{ disabled: isSigningIn }}
-        className="h-14 mt-6 rounded-xl bg-card border border-border shadow-card shadow-shadowColor flex-row items-center justify-center gap-3"
-      >
-        <Image
-          source={require("@/assets/images/google.png")}
-          style={{ width: 20, height: 20 }}
-          contentFit="contain"
-        />
-        <Text className="text-md font-bold text-text">
-          {isSigningIn ? t("auth.signingIn") : t("auth.continueWithGoogle")}
-        </Text>
-      </Ripple>
+      <GoogleSignInButton className="mt-6" onSignedIn={handleBack} />
 
       <View className="flex-row items-center justify-center gap-1.5 mt-3 px-2">
         <Icon name="lock-outline" size={11} color={colors.muted} />

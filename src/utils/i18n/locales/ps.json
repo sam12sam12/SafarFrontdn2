@@ -519,7 +519,8 @@
     "logoutDone": "وتل شو",
     "logoutDoneSub": "هر وخت کولی شئ بیا ننوځئ.",
     "themeChanged": "موضوع بدله شوه",
-    "languageChanged": "ژبه بدله شوه"
+    "languageChanged": "ژبه بدله شوه",
+    "portalSwitchHint": "پورټال بدل کړئ"
   },
   "driver": {
     "activeOnDuty": "په دنده فعال",

@@ -6,7 +6,7 @@ import { DriverTripsEmpty, DriverTripsTabs } from "@/components/screensSections/
 import { DriverTripsSkeleton } from "@/components/skeletons/DriverSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
-import { PortalSwitcher } from "@/components/ui/PortalSwitcher";
+import { RoleMenu } from "@/components/ui/RoleMenu";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { useDriverTripsBoard } from "@/hooks/useDriverTripsBoard";
@@ -22,12 +22,15 @@ export default function DriverTripsScreen() {
       title={t("driver.nav.trips")}
       showBack={false}
       right={
-        <HeaderIcon
-          icon="notifications-none"
-          accessibilityLabel={t("notifications.title")}
-          badge={unread > 0}
-          onPress={() => router.push("/driver/notifications")}
-        />
+        <View className="flex-row items-center gap-1.5">
+          <RoleMenu />
+          <HeaderIcon
+            icon="notifications-none"
+            accessibilityLabel={t("notifications.title")}
+            badge={unread > 0}
+            onPress={() => router.push("/driver/notifications")}
+          />
+        </View>
       }
     />
   );
@@ -50,7 +53,6 @@ export default function DriverTripsScreen() {
       header={
         <>
           {header}
-          <PortalSwitcher />
           <View className="px-4 pt-2">
             <DriverTripsTabs board={board} />
           </View>
@@ -63,11 +65,13 @@ export default function DriverTripsScreen() {
       listHeader={
         /* Next departure — leads the trip cards, under the pinned tabs */
         tab === "upcoming" && nextTrip ? (
-          <DriverHeroCard
-            trip={nextTrip}
-            driver={driver}
-            onPress={() => board.openTrip(nextTrip)}
-          />
+          <View className="mb-3">
+            <DriverHeroCard
+              trip={nextTrip}
+              driver={driver}
+              onPress={() => board.openTrip(nextTrip)}
+            />
+          </View>
         ) : null
       }
       empty={<DriverTripsEmpty />}

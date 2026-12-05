@@ -13,7 +13,6 @@ import { OwnerTripsSheets } from "@/components/screensSections/OwnerTripsSection
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { Screen } from "@/components/ui/Screen";
-import { PortalSwitcher } from "@/components/ui/PortalSwitcher";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
@@ -43,7 +42,6 @@ export default function OwnerTripsScreen() {
         header={
           <>
             <OwnerTripsHeader board={board} />
-            <PortalSwitcher />
             <OwnerTripsFiltersHeader board={board} />
           </>
         }
@@ -66,7 +64,6 @@ export default function OwnerTripsScreen() {
         header={
           <>
             <OwnerTripsHeader board={board} />
-            <PortalSwitcher />
             <OwnerTripsFiltersHeader board={board} />
           </>
         }

@@ -44,7 +44,7 @@ export function OwnerTripsListHeader({ board }: { board: Board }) {
   if (!upcoming) return null;
 
   return (
-    <View className="mt-3">
+    <View className="mt-3 mb-3">
       <OwnerNextTripCard
         trip={upcoming}
         driver={board.driverOf(upcoming.driverId)}

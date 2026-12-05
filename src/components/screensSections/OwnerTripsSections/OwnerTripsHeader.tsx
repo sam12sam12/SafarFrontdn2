@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { Icon } from "@/components/ui/Icon";
+import { RoleMenu } from "@/components/ui/RoleMenu";
 import type { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
 
 /** Agency identity, search toggle and the notifications bell. */
@@ -21,9 +22,7 @@ export function OwnerTripsHeader({ board }: { board: ReturnType<typeof useOwnerT
         </View>
         <View>
           <Text className="text-lg font-bold text-text">Express Highway</Text>
-          <Text className="text-2xs font-bold uppercase tracking-[1px] text-primary">
-            {t("owner.agencyBadge")}
-          </Text>
+          <RoleMenu variant="subtle" />
         </View>
       </View>
       <View className="flex-row items-center gap-1">

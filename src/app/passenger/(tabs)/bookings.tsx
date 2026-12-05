@@ -37,7 +37,7 @@ export default function PassengerBookingsScreen() {
     return (
       <Screen contentClassName="pb-8">
         {header}
-        <BookingsGuestCard onSignIn={screen.signIn} />
+        <BookingsGuestCard />
       </Screen>
     );
   }

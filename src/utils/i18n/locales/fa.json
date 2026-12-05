@@ -519,7 +519,8 @@
     "logoutDone": "خارج شدید",
     "logoutDoneSub": "هر وقت می‌توانید دوباره وارد شوید.",
     "themeChanged": "تم تغییر کرد",
-    "languageChanged": "زبان تغییر کرد"
+    "languageChanged": "زبان تغییر کرد",
+    "portalSwitchHint": "تغییر پورتال"
   },
   "driver": {
     "activeOnDuty": "فعال در وظیفه",

@@ -1,11 +1,12 @@
 import { Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
+import { GoogleSignInButton } from "@/components/ui/GoogleSignInButton";
 import { Icon } from "@/components/ui/Icon";
 import type { PassengerProfileScreen } from "@/hooks/usePassengerProfile";
 
 export function ProfileFooter({ screen }: { screen: PassengerProfileScreen }) {
-  const { t, logout, signIn, isSignedIn } = screen;
+  const { t, logout, isSignedIn } = screen;
 
   return (
     <>
@@ -19,13 +20,7 @@ export function ProfileFooter({ screen }: { screen: PassengerProfileScreen }) {
           onPress={logout}
         />
       ) : (
-        <AppButton
-          label={t("auth.continueWithGoogle")}
-          icon="login"
-          iconPosition="left"
-          className="mt-5"
-          onPress={signIn}
-        />
+        <GoogleSignInButton className="mt-5" />
       )}
 
       <View className="items-center mt-4 gap-1">
