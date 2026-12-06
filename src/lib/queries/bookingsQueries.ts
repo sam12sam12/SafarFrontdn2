@@ -6,6 +6,7 @@ import {
   cancelBooking,
   createBooking,
   declineBooking,
+  editBookingRequest,
   getBooking,
   getBookings,
   rateBooking,
@@ -13,6 +14,7 @@ import {
   type AddWalkInInput,
   type BookingPassengerInput,
   type CreateBookingInput,
+  type EditBookingRequestInput,
   type RateBookingInput,
   type UpdateBookingInput,
 } from "../api/bookingsApi";
@@ -23,6 +25,7 @@ export type {
   AddWalkInInput,
   BookingPassengerInput,
   CreateBookingInput,
+  EditBookingRequestInput,
   RateBookingInput,
   UpdateBookingInput,
 };
@@ -94,6 +97,12 @@ export function useUpdateBookingMutation() {
 
 export function useAcceptBookingMutation() {
   return useBookingMutation((bookingId: string) => acceptBooking(bookingId));
+}
+
+/** The passenger's own edit while the request is pending: seats, name, phone,
+ * note. Rejects once the desk has accepted it. */
+export function useEditBookingRequestMutation() {
+  return useBookingMutation((input: EditBookingRequestInput) => editBookingRequest(input));
 }
 
 export function useDeclineBookingMutation() {

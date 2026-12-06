@@ -3,26 +3,37 @@ import { Text, View } from "react-native";
 
 import type { Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
+import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
+import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
 type Props = {
   trip: Trip;
   driver?: TripDriver;
   className?: string;
+  /** Opens the trip; a card without it stays a plain summary (checkout). */
+  onPress?: () => void;
+  onPressLabel?: string;
 };
 
-export function TripSummaryCard({ trip, driver: driverProp, className }: Props) {
+export function TripSummaryCard({
+  trip,
+  driver: driverProp,
+  className,
+  onPress,
+  onPressLabel,
+}: Props) {
   const { t, i18n } = useTranslation();
   const driver = driverProp ?? trip.driver;
 
-  return (
-    <Card className={className}>
+  const content = (
+    <>
       <View className="flex-row items-center gap-3">
         <Avatar initials={driver?.initials ?? "?"} photo={driver?.photo} size="md" verified={Boolean(driver)} />
         <View className="flex-1">
@@ -42,6 +53,7 @@ export function TripSummaryCard({ trip, driver: driverProp, className }: Props) 
             <Text className="text-sm text-secText mt-1">{t("confirmed.driverPending")}</Text>
           )}
         </View>
+        {onPress ? <Icon name="chevron-right" size={18} color={colors.muted} /> : null}
       </View>
 
       <RouteStrip
@@ -75,6 +87,20 @@ export function TripSummaryCard({ trip, driver: driverProp, className }: Props) 
           <Badge label={t("common.bags")} tone="slate" icon="luggage" compact />
         </View>
       </View>
+    </>
+  );
+
+  if (!onPress) return <Card className={className}>{content}</Card>;
+
+  return (
+    <Card className={cn("p-0 overflow-hidden", className)}>
+      <Ripple
+        onPress={onPress}
+        accessibilityLabel={onPressLabel ?? t("trip.viewTrip")}
+        className="p-4"
+      >
+        {content}
+      </Ripple>
     </Card>
   );
 }

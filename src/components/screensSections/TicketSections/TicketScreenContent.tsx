@@ -90,7 +90,15 @@ export function TicketScreenContent({ booking, trip, fromCache }: Props) {
         <TicketPassengersCard booking={booking} />
         <BookingSeatsCard booking={booking} trip={trip} />
         <TicketPaymentCard booking={booking} />
-        <TripSummaryCard trip={trip} driver={driver ?? undefined} />
+        <TripSummaryCard
+          trip={trip}
+          driver={driver ?? undefined}
+          onPress={
+            trip.status !== "completed"
+              ? () => router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })
+              : undefined
+          }
+        />
         <TicketActions
           driverPhone={driver?.phone}
           canCancel={canCancel}

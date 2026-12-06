@@ -11,8 +11,10 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { Icon } from "@/components/ui/Icon";
+import { Ripple } from "@/components/ui/Ripple";
 import { showToast } from "@/components/ui/Toast";
 import type { Booking, Trip } from "@/lib/api/types";
+import { hasDeparted } from "@/lib/dates";
 import { useCancelBookingMutation } from "@/lib/queries/bookingsQueries";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 import { cn } from "@/utils/cn";
@@ -30,6 +32,13 @@ export function BookingNotConfirmedContent({ booking, trip }: { booking: Booking
   const cancelBooking = useCancelBookingMutation();
   const [cancelOpen, setCancelOpen] = useState(false);
   const pending = booking.status === "new";
+  // The request stays the passenger's to correct only until the car leaves;
+  // after that the desk owns any change.
+  const canEdit =
+    pending && !hasDeparted(trip.date, trip.departTime, trip.departPeriod);
+  // A finished trip has nothing left to open; until then the summary is a door
+  // into the trip details screen.
+  const tripOpen = trip.status !== "completed";
 
   const statusLabel =
     booking.status === "rejected"
@@ -68,9 +77,44 @@ export function BookingNotConfirmedContent({ booking, trip }: { booking: Booking
           </View>
         </Card>
 
+        {/* The one thing the passenger can still do about a pending request,
+         * directly under the reason they might want to: the desk has not
+         * accepted it yet. */}
+        {canEdit ? (
+          <Card className="p-0 overflow-hidden border-primary/40">
+            <Ripple
+              onPress={() =>
+                router.push({
+                  pathname: "/passenger/edit-request/[id]",
+                  params: { id: booking.id },
+                })
+              }
+              accessibilityLabel={t("editRequest.title")}
+              className="flex-row items-center gap-3 px-3 py-3"
+            >
+              <View className="w-10 h-10 rounded-full bg-primarySoft items-center justify-center">
+                <Icon name="edit" size={18} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-base-lg font-bold text-text">{t("editRequest.title")}</Text>
+                <Text className="text-xs text-secText mt-0.5">{t("editRequest.shortBody")}</Text>
+              </View>
+              <Icon name="chevron-right" size={18} color={colors.primary} />
+            </Ripple>
+          </Card>
+        ) : null}
+
         <ConfirmedBookingCard booking={booking} trip={trip} locale={i18n.language} />
         <BookingSeatsCard booking={booking} trip={trip} />
-        <TripSummaryCard trip={trip} driver={driver ?? undefined} />
+        <TripSummaryCard
+          trip={trip}
+          driver={driver ?? undefined}
+          onPress={
+            tripOpen
+              ? () => router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })
+              : undefined
+          }
+        />
         <ConfirmedPaymentCard booking={booking} />
 
         <View className="flex-row gap-2.5 mt-2">

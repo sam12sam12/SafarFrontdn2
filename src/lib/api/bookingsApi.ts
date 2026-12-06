@@ -65,6 +65,24 @@ export async function updateBooking({ bookingId, ...input }: UpdateBookingInput)
   return patchData<Booking>(`/bookings/${bookingId}`, input);
 }
 
+export type EditBookingRequestInput = {
+  bookingId: string;
+  name?: string;
+  phone?: string;
+  note?: string;
+  /** The seats the request should ask for after the edit. */
+  seats?: string[];
+};
+
+/** The passenger's own correction, allowed only while the request is still
+ * pending. Money is never touched here — the desk collects at boarding. */
+export async function editBookingRequest({
+  bookingId,
+  ...input
+}: EditBookingRequestInput): Promise<Booking> {
+  return patchData<Booking>(`/bookings/${bookingId}/request`, input);
+}
+
 export async function acceptBooking(bookingId: string): Promise<Booking> {
   return patchData<Booking>(`/bookings/${bookingId}/accept`);
 }

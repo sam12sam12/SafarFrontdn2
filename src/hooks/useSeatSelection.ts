@@ -5,8 +5,10 @@ import { showToast } from "@/components/ui/Toast";
 import type { Seat } from "@/lib/api/types";
 
 /** Seat picking, including the "up to 4 seats per booking" rule and the first
- * sensible default (seat 02 if free, otherwise the first free seat). */
-export function useSeatSelection(seats: Seat[] | undefined, maxSeats: number) {
+ * sensible default (seat 02 if free, otherwise the first free seat). Pass
+ * `initial` when editing an existing request: its own seats become the
+ * selection instead of a suggested one. */
+export function useSeatSelection(seats: Seat[] | undefined, maxSeats: number, initial?: string[]) {
   const { t } = useTranslation();
   const preferredId = useMemo(() => {
     const preferred =
@@ -15,15 +17,27 @@ export function useSeatSelection(seats: Seat[] | undefined, maxSeats: number) {
     return preferred?.id ?? null;
   }, [seats]);
 
-  // `null` means the passenger has not chosen yet, so the first sensible seat
-  // is used. The moment they toggle, their own list (even an empty one) wins.
+  // The seats the request already asked for, minus any that were sold while
+  // it waited — a lost seat belongs in the notice, not in the selection.
+  const fallback = useMemo(() => {
+    if (initial) {
+      if (!seats) return initial;
+      return initial.filter((id) =>
+        seats.some((seat) => seat.id === id && seat.status === "available"),
+      );
+    }
+    return preferredId ? [preferredId] : [];
+  }, [initial, preferredId, seats]);
+
+  // `null` means the passenger has not chosen yet, so the fallback is used.
+  // The moment they toggle, their own list (even an empty one) wins.
   const [picked, setPicked] = useState<string[] | null>(null);
-  const selected = picked ?? (preferredId ? [preferredId] : []);
+  const selected = picked ?? fallback;
 
   const toggle = (seat: Seat) => {
     if (seat.status !== "available") return;
     setPicked((currentPicked) => {
-      const current = currentPicked ?? (preferredId ? [preferredId] : []);
+      const current = currentPicked ?? fallback;
       if (current.includes(seat.id)) return current.filter((id) => id !== seat.id);
       if (maxSeats === 1) return [seat.id];
       if (current.length >= maxSeats) {

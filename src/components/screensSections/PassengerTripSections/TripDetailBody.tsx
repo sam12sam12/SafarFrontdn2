@@ -11,7 +11,7 @@ import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { LazyMountView } from "@/components/ui/LazyMountView";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { useTripDetail } from "@/hooks/useTripDetail";
-import { formatTripDate } from "@/lib/dates";
+import { formatTripDate, hasDeparted } from "@/lib/dates";
 
 /** Hero → own seats → own-ticket actions → map → live status → milestones. */
 export function TripDetailBody({
@@ -52,6 +52,16 @@ export function TripDetailBody({
           seats={myBooking.seats}
           canCancel={detail.status === "scheduled"}
           onCancel={() => detail.setCancelOpen(true)}
+          onEdit={
+            myBooking.status === "new" &&
+            !hasDeparted(trip.date, trip.departTime, trip.departPeriod)
+              ? () =>
+                  router.push({
+                    pathname: "/passenger/edit-request/[id]",
+                    params: { id: myBooking.id },
+                  })
+              : undefined
+          }
         />
       ) : null}
 

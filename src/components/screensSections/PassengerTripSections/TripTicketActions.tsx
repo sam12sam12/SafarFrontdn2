@@ -17,6 +17,8 @@ type Props = {
   seats: string[];
   canCancel: boolean;
   onCancel: () => void;
+  /** Only a request the desk has not accepted yet can still be corrected. */
+  onEdit?: () => void;
 };
 
 /** One quiet action cell: a ringed glyph over a short label. Three of these in
@@ -48,7 +50,14 @@ function TripAction({
 }
 
 /** Only for a passenger holding a booking on this departure. */
-export function TripTicketActions({ trip, driverPhone, seats, canCancel, onCancel }: Props) {
+export function TripTicketActions({
+  trip,
+  driverPhone,
+  seats,
+  canCancel,
+  onCancel,
+  onEdit,
+}: Props) {
   const { t, i18n } = useTranslation();
 
   const stillNothing = () => showToast("info", t("common.callDriver"), t("ticket.noDriverPhone"));
@@ -81,6 +90,18 @@ export function TripTicketActions({ trip, driverPhone, seats, canCancel, onCance
 
   return (
     <Card>
+      {onEdit ? (
+        <Ripple
+          onPress={onEdit}
+          accessibilityLabel={t("editRequest.title")}
+          className="flex-row items-center gap-2.5 rounded-base bg-primarySoft px-3 py-2.5 mb-3"
+        >
+          <Icon name="edit" size={16} color={colors.primary} />
+          <Text className="flex-1 text-sm font-bold text-primary">{t("editRequest.title")}</Text>
+          <Icon name="chevron-right" size={16} color={colors.primary} />
+        </Ripple>
+      ) : null}
+
       <View className="flex-row items-center">
         <TripAction icon="call" label={t("common.callDriver")} onPress={call} />
         <View className="w-px self-stretch bg-border my-1" />

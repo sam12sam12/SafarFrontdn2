@@ -6,7 +6,7 @@ import type { CreateBookingInput } from "@/lib/queries/bookingsQueries";
 
 /** Afghan local (07…) and international (+93… / +<country>) shapes, checked on
  * the digits alone so spaces, dashes and parentheses do not fail a real number. */
-const phoneLooksValid = (raw: string) =>
+export const phoneLooksValid = (raw: string) =>
   /^(?:\+93|0093|93|0)\d{9}$|^\+\d{7,15}$/.test(raw.replace(/[\s()-]/g, ""));
 
 export function useCheckoutSchema() {

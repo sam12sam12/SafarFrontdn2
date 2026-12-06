@@ -50,6 +50,11 @@ export function tripStart(dateISO: string, time: string, period: string): Dayjs 
   return dayjs(`${dateISO}T${String(hour).padStart(2, "0")}:${minute.padStart(2, "0")}:00`);
 }
 
+/** True once the car's local departure time has passed. */
+export function hasDeparted(dateISO: string, time: string, period: string): boolean {
+  return !tripStart(dateISO, time, period).isAfter(undefined);
+}
+
 /** Same shift for a seeded ISO datetime (`createdAt`, `at`, `updatedAt`…),
  * preserving the trailing "Z" (or lack of it) and the time-of-day. */
 export function shiftSeedDateTime(isoDateTime: string): string {
@@ -164,6 +169,11 @@ export function isSameDay(a: string, b: string) {
 
 export function isToday(dateISO: string) {
   return isSameDay(dateISO, DEMO_TODAY);
+}
+
+/** True for the calendar day before the demo "today". */
+export function isYesterday(dateISO: string) {
+  return parseDate(dateISO).isSame(parseDate(DEMO_TODAY).subtract(1, "day"), "day");
 }
 
 /** True for any day strictly before the demo "today" — the past. */
