@@ -4,7 +4,6 @@ import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
 import { cn } from "@/utils/cn";
-import { Icon, type IconName } from "../ui/Icon";
 
 type Props = {
   /** small uppercase caption above the headline */
@@ -15,8 +14,6 @@ type Props = {
   unit?: string;
   /** optional line under the headline */
   subline?: string;
-  /** faint background glyph in the corner */
-  icon?: IconName;
   className?: string;
   /** tile row and/or alert rows rendered below the headline */
   children?: ReactNode;
@@ -27,7 +24,7 @@ type Props = {
  * and `NextTripCard`. One shared block for every owner overview so the Trips,
  * Stats, Bookings and Drivers tabs read as one system.
  */
-export function GradientHero({ eyebrow, amount, unit, subline, icon, className, children }: Props) {
+export function GradientHero({ eyebrow, amount, unit, subline, className, children }: Props) {
   const [brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-brandFrom",
     "--color-brandMid",
@@ -42,12 +39,6 @@ export function GradientHero({ eyebrow, amount, unit, subline, icon, className, 
       className={cn("p-4 overflow-hidden", className)}
       style={{ borderRadius: 18 }}
     >
-      {icon ? (
-        <View className="absolute -right-6 -bottom-6 opacity-10">
-          <Icon name={icon} size={150} color="#FFFFFF" />
-        </View>
-      ) : null}
-
       <Text className="text-2xs font-bold uppercase tracking-[1px] text-onPrimary/70">{eyebrow}</Text>
 
       {amount !== undefined ? (

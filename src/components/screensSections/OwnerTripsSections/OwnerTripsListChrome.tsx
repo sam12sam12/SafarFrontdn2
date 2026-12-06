@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { OwnerAttentionCard } from "@/components/owner/OwnerAttentionCard";
 import { OwnerNextTripCard } from "@/components/owner/OwnerNextTripCard";
 import { OwnerTripsFilters } from "@/components/screensSections/OwnerTripsSections/OwnerTripsFilters";
 import { Card } from "@/components/ui/Card";
@@ -30,7 +29,11 @@ export function OwnerTripsFiltersHeader({ board }: { board: Board }) {
         />
       ) : null}
 
-      <Section title={t("owner.tripsTitle")} className="mt-2">
+      <Section
+        title={t("owner.tripsTitle")}
+        suffix={`(${board.tripCount})`}
+        className="mt-2"
+      >
         <OwnerTripsFilters board={board} />
       </Section>
     </View>
@@ -44,12 +47,6 @@ export function OwnerTripsListHeader({ board }: { board: Board }) {
 
   return (
     <View className="mt-3 mb-3">
-      <OwnerAttentionCard
-        pendingCount={board.pendingCount}
-        pendingAmount={board.pendingAmount}
-        cashDue={board.cashDue}
-        needsDriverCount={board.needsDriverCount}
-      />
       {!upcoming ? null : (
       <OwnerNextTripCard
         trip={upcoming}

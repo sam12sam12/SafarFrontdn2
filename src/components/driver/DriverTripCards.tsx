@@ -50,10 +50,6 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
         end={{ x: 1, y: 1 }}
         style={{ borderRadius: 18, padding: 15 }}
       >
-        <View className="absolute -right-7 bottom-8 opacity-10">
-          <Icon name="directions-car" size={180} color={onPrimary} />
-        </View>
-
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-1.5 rounded-full bg-card/15 border border-card/20 px-2.5 py-1">
             <View className="w-1.5 h-1.5 rounded-full bg-success" />

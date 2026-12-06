@@ -28,7 +28,6 @@ export function OwnerStatsSummary({ overview }: { overview: ReturnType<typeof us
   return (
     <>
       <GradientHero
-        icon="payments"
         eyebrow={t("owner.collectedPeriod", { period: t(STATS_RANGE_LABEL[range]) })}
         amount={formatNumber(collected)}
         unit={t("common.afn")}

@@ -1,5 +1,7 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { useCSSVariable } from "uniwind";
 
 import type { Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
@@ -9,7 +11,7 @@ import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
-import { Icon } from "../ui/Icon";
+import { Icon, type IconName } from "../ui/Icon";
 import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
@@ -24,6 +26,8 @@ type Props = {
   onPress: () => void;
   /** footer pill — manifest / manage; passengers always open the trip */
   onAction?: () => void;
+  /** paints the same card on the brand gradient (owner's next departure) */
+  featured?: boolean;
   className?: string;
 };
 
@@ -34,6 +38,7 @@ export function TripCard({
   seatsAvailable,
   onPress,
   onAction,
+  featured,
   className,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -48,6 +53,16 @@ export function TripCard({
   const vehicleModel = (captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
   const plate = captain?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
+
+  const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
+    "--color-onPrimary",
+    "--color-brandFrom",
+    "--color-brandMid",
+    "--color-brandTo",
+  ]) as string[];
+
+  const text = featured ? "text-onPrimary" : "text-text";
+  const softText = featured ? "text-onPrimary/70" : "text-secText";
 
   // localized weekday + day + month, with Today / Tomorrow short-circuited
   const dateText = formatRelativeDayWithDate(trip.date, i18n.language);
@@ -88,99 +103,149 @@ export function TripCard({
   // trip details screen for passengers, so a card never jumps into booking.
   const actionLabel = variant === "owner" ? t("trip.manage") : t("trip.viewTrip");
 
-  return (
-    <Card className={cn("p-0 overflow-hidden", className)}>
+  const body = (
+    <>
+      {/* driver — name + rating on the left, service badge on the far right */}
+      <View className="flex-row items-center gap-3">
+        <Avatar initials={captain?.initials ?? "—"} photo={captain?.photo} size="md" />
+        <View className="flex-1">
+          <View className="flex-row items-center gap-1.5">
+            <Text className={cn("text-md font-bold", text)} numberOfLines={1}>
+              {captain?.name ?? t("owner.noDriverAssigned")}
+            </Text>
+            {captain ? (
+              <Icon name="verified" size={14} color={featured ? onPrimary : colors.primary} />
+            ) : null}
+          </View>
+          {captain ? (
+            <View className="flex-row items-center gap-1 mt-0.5">
+              <Icon name="star" size={12} color={featured ? onPrimary : colors.warning} />
+              <Text className={cn("text-sm font-semibold", text)}>{captain.rating.toFixed(1)}</Text>
+              <Text className={cn("text-sm", softText)} numberOfLines={1}>
+                · {t("trip.tripsCount", { count: captain.totalTrips })}
+              </Text>
+            </View>
+          ) : (
+            <Text className={cn("text-sm mt-0.5", softText)} numberOfLines={1}>
+              {t("trip.plate", { plate: trip.vehiclePlate })}
+            </Text>
+          )}
+        </View>
+        <Badge
+          label={vip ? t("driver.vipFamily") : t("driver.shared")}
+          tone={vip ? "violet" : "blue"}
+          compact
+        />
+      </View>
+
+      <RouteStrip
+        className="mt-3"
+        variant={featured ? "glass" : "default"}
+        fromCity={from}
+        toCity={to}
+        departTime={trip.departTime}
+        departPeriod={trip.departPeriod}
+        arriveTime={trip.arriveTime}
+        arrivePeriod={trip.arrivePeriod}
+        duration={trip.duration}
+        dateText={dateText}
+      />
+
+      {/* car */}
+      <View className="flex-row items-center gap-2.5 mt-3">
+        <View
+          className={cn(
+            "w-9 h-9 rounded-base items-center justify-center",
+            featured ? "bg-card/15 border border-card/20" : "bg-primarySoft",
+          )}
+        >
+          <Icon name="directions-car" size={18} color={featured ? onPrimary : colors.primary} />
+        </View>
+        <View className="flex-1">
+          <Text className={cn("text-base-lg font-bold", text)}>{vehicleModel}</Text>
+          <Text className={cn("text-sm", softText)}>{t("trip.plate", { plate })}</Text>
+        </View>
+        <View className="flex-row items-center gap-1.5">
+          {featured ? (
+            <>
+              <GlassChip label={t("common.ac")} icon="ac-unit" />
+              <GlassChip label={t("common.bags")} icon="luggage" />
+            </>
+          ) : (
+            <>
+              <Badge label={t("common.ac")} tone="slate" icon="ac-unit" compact />
+              <Badge label={t("common.bags")} tone="slate" icon="luggage" compact />
+            </>
+          )}
+        </View>
+      </View>
+
+      {/* fare + free seats, same row in every role */}
+      <View className="flex-row items-end justify-between gap-2 mt-3.5">
+        <View>
+          <View className="flex-row items-baseline gap-1">
+            <Text className={cn("text-2xl font-bold", text)}>
+              {trip.price.toLocaleString("en-US")}
+            </Text>
+            <Text className={cn("text-sm font-semibold", softText)}>{t("common.afn")}</Text>
+          </View>
+          <View
+            className={cn("flex-row items-center gap-1 mt-1 self-start rounded-full px-2 py-1", statusBg)}
+          >
+            <Icon name={statusLine.icon} size={12} color={statusColor} />
+            <Text className={cn("text-xs font-bold", statusLine.tone)}>{statusLine.label}</Text>
+          </View>
+        </View>
+
+        <AppButton
+          label={actionLabel}
+          onPress={action}
+          variant={featured ? "white" : "primary"}
+          size="sm"
+          pill
+          icon="chevron-right"
+        />
+      </View>
+    </>
+  );
+
+  if (featured) {
+    return (
       <Ripple
         onPress={onPress}
         accessibilityLabel={`${trip.code} ${from} ${to}`}
-        className="p-4"
+        className="rounded-xl"
+        style={{ borderRadius: 20 }}
       >
-        {/* driver — name + rating on the left, service badge on the far right */}
-        <View className="flex-row items-center gap-3">
-          <Avatar initials={captain?.initials ?? "—"} photo={captain?.photo} size="md" />
-          <View className="flex-1">
-            <View className="flex-row items-center gap-1.5">
-              <Text className="text-md font-bold text-text" numberOfLines={1}>
-                {captain?.name ?? t("owner.noDriverAssigned")}
-              </Text>
-              {captain ? <Icon name="verified" size={14} color={colors.primary} /> : null}
-            </View>
-            {captain ? (
-              <View className="flex-row items-center gap-1 mt-0.5">
-                <Icon name="star" size={12} color={colors.warning} />
-                <Text className="text-sm font-semibold text-text">
-                  {captain.rating.toFixed(1)}
-                </Text>
-                <Text className="text-sm text-secText" numberOfLines={1}>
-                  · {t("trip.tripsCount", { count: captain.totalTrips })}
-                </Text>
-              </View>
-            ) : (
-              <Text className="text-sm text-secText mt-0.5" numberOfLines={1}>
-                {t("trip.plate", { plate: trip.vehiclePlate })}
-              </Text>
-            )}
-          </View>
-          <Badge
-            label={vip ? t("driver.vipFamily") : t("driver.shared")}
-            tone={vip ? "violet" : "blue"}
-            compact
-          />
-        </View>
+        <LinearGradient
+          colors={[brandFrom, brandMid, brandTo]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          className="p-4"
+        >
+          {body}
+        </LinearGradient>
+      </Ripple>
+    );
+  }
 
-        <RouteStrip
-          className="mt-3"
-          fromCity={from}
-          toCity={to}
-          departTime={trip.departTime}
-          departPeriod={trip.departPeriod}
-          arriveTime={trip.arriveTime}
-          arrivePeriod={trip.arrivePeriod}
-          duration={trip.duration}
-          dateText={dateText}
-        />
-
-        {/* car */}
-        <View className="flex-row items-center gap-2.5 mt-3">
-          <View className="w-9 h-9 rounded-base bg-primarySoft items-center justify-center">
-            <Icon name="directions-car" size={18} color={colors.primary} />
-          </View>
-          <View className="flex-1">
-            <Text className="text-base-lg font-bold text-text">{vehicleModel}</Text>
-            <Text className="text-sm text-secText">{t("trip.plate", { plate })}</Text>
-          </View>
-          <View className="flex-row items-center gap-1.5">
-            <Badge label={t("common.ac")} tone="slate" icon="ac-unit" compact />
-            <Badge label={t("common.bags")} tone="slate" icon="luggage" compact />
-          </View>
-        </View>
-
-        {/* fare + free seats, same row in every role */}
-        <View className="flex-row items-end justify-between gap-2 mt-3.5">
-          <View>
-            <View className="flex-row items-baseline gap-1">
-              <Text className="text-2xl font-bold text-text">
-                {trip.price.toLocaleString("en-US")}
-              </Text>
-              <Text className="text-sm font-semibold text-secText">{t("common.afn")}</Text>
-            </View>
-            <View className={cn("flex-row items-center gap-1 mt-1 self-start rounded-full px-2 py-1", statusBg)}>
-              <Icon name={statusLine.icon} size={12} color={statusColor} />
-              <Text className={cn("text-xs font-bold", statusLine.tone)}>
-                {statusLine.label}
-              </Text>
-            </View>
-          </View>
-
-          <AppButton
-            label={actionLabel}
-            onPress={action}
-            size="sm"
-            pill
-            icon="chevron-right"
-          />
-        </View>
+  return (
+    <Card className={cn("p-0 overflow-hidden", className)}>
+      <Ripple onPress={onPress} accessibilityLabel={`${trip.code} ${from} ${to}`} className="p-4">
+        {body}
       </Ripple>
     </Card>
+  );
+}
+
+/** A quiet translucent chip that stays legible on the brand gradient. */
+function GlassChip({ label, icon }: { label: string; icon: IconName }) {
+  return (
+    <View className="flex-row items-center gap-1 rounded-full border border-card/20 bg-card/15 px-2 py-1">
+      <Icon name={icon} size={11} color="#FFFFFF" />
+      <Text className="text-2xs font-semibold text-onPrimary" numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
   );
 }

@@ -63,12 +63,6 @@ export function NextTripCard({ booking, trip, driver: driverProp, featured = fal
 
   const body = (
     <>
-      {featured ? (
-        <View className="absolute -right-7 bottom-8 opacity-10">
-          <Icon name="directions-car" size={190} color="#FFFFFF" />
-        </View>
-      ) : null}
-
       <View className="flex-row items-center justify-between">
         <View
           className={cn(
