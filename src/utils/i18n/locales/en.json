@@ -266,7 +266,11 @@
     "cancelPolicyBody": "{{code}} will be cancelled and the seat released. If you have paid, the desk will refund it according to the cancellation policy — this app will not claim the money has already been returned.",
     "cancelFailed": "Could not cancel",
     "cancelFailedSub": "Please try again or contact support.",
-    "departurePassed": "Departure passed"
+    "departurePassed": "Departure passed",
+    "yourBooking": "Your booking",
+    "seatsOf": "{{booked}} of {{total}} seats",
+    "waitingShort": "Waiting",
+    "bookingDetails": "Booking Details"
   },
   "search": {
     "title": "Search Trips",

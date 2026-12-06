@@ -1,18 +1,20 @@
-import { CancelledBookingCard } from "@/components/passenger/CancelledBookingCard";
-import { CompletedBookingCard } from "@/components/passenger/CompletedBookingCard";
-import { NextTripCard } from "@/components/passenger/NextTripCard";
+import { PassengerTripBookingCard } from "@/components/passenger/PassengerTripBookingCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { PassengerBookingsScreen } from "@/hooks/usePassengerBookings";
 import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { tripStart } from "@/lib/dates";
 
 /** One row of the bookings list. Every lifecycle state is its own row kind so
- * FlashList recycles the card shapes separately. */
-export type BookingRow =
-  | { kind: "active"; booking: Booking; trip: Trip; driver?: TripDriver; featured: boolean }
-  | { kind: "completed"; booking: Booking; trip: Trip; driver?: TripDriver }
-  | { kind: "rejected"; booking: Booking; trip: Trip }
-  | { kind: "cancelled"; booking: Booking; trip: Trip };
+ * FlashList recycles the card shapes separately — the card itself is identical
+ * for all of them; only its status chip changes. */
+export type BookingRow = {
+  kind: "active" | "completed" | "rejected" | "cancelled";
+  booking: Booking;
+  trip: Trip;
+  driver?: TripDriver;
+  /** Only the soonest upcoming departure wears the brand gradient. */
+  featured: boolean;
+};
 
 const departureKey = (trip: Trip) => `${trip.date}${trip.departTime}`;
 
@@ -38,6 +40,9 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
     )
     .sort((a, b) => departureKey(a.trip).localeCompare(departureKey(b.trip)))[0]?.booking.id;
 
+  const driverFor = (trip: Trip) =>
+    drivers?.find((driver) => driver.id === trip.driverId) ?? trip.driver;
+
   const activeRows = active
     .map((booking) => {
       const trip = findTrip(booking.tripId);
@@ -58,8 +63,8 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
       kind: "active",
       booking,
       trip,
-      driver: drivers?.find((driver) => driver.id === trip.driverId) ?? trip.driver,
-      // Exactly one future departure wears the "Next trip" ribbon.
+      driver: driverFor(trip),
+      // Exactly one future departure wears the brand gradient.
       featured: booking.id === nextBookingId,
     });
   });
@@ -67,83 +72,38 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
   if (all || tab === "completed") {
     for (const booking of completed) {
       const trip = findTrip(booking.tripId);
-      if (trip) {
-        rows.push({
-          kind: "completed",
-          booking,
-          trip,
-          driver: drivers?.find((driver) => driver.id === trip.driverId) ?? trip.driver,
-        });
-      }
+      if (trip) rows.push({ kind: "completed", booking, trip, driver: driverFor(trip), featured: false });
     }
   }
 
   if (all || tab === "rejected") {
     for (const booking of rejected) {
       const trip = findTrip(booking.tripId);
-      if (trip) rows.push({ kind: "rejected", booking, trip });
+      if (trip) rows.push({ kind: "rejected", booking, trip, driver: driverFor(trip), featured: false });
     }
   }
 
   if (all || tab === "cancelled") {
     for (const booking of cancelled) {
       const trip = findTrip(booking.tripId);
-      if (trip) rows.push({ kind: "cancelled", booking, trip });
+      if (trip) rows.push({ kind: "cancelled", booking, trip, driver: driverFor(trip), featured: false });
     }
   }
 
   return rows;
 }
 
-export function BookingRowItem({
-  row,
-  screen,
-}: {
-  row: BookingRow;
-  screen: PassengerBookingsScreen;
-}) {
+export function BookingRowItem({ row, screen }: { row: BookingRow; screen: PassengerBookingsScreen }) {
   const { router } = screen;
 
-  if (row.kind === "active") {
-    return (
-      <NextTripCard
-        booking={row.booking}
-        trip={row.trip}
-        driver={row.driver}
-        featured={row.featured}
-        onPress={() =>
-          router.push({ pathname: "/passenger/booking/[id]", params: { id: row.booking.id } })
-        }
-      />
-    );
-  }
-
-  if (row.kind === "completed") {
-    return (
-      <CompletedBookingCard
-        booking={row.booking}
-        trip={row.trip}
-        driver={row.driver}
-        onReceipt={() =>
-          router.push({ pathname: "/passenger/receipt/[id]", params: { id: row.booking.id } })
-        }
-        onRate={() =>
-          router.push({ pathname: "/passenger/rate/[id]", params: { id: row.booking.id } })
-        }
-      />
-    );
-  }
-
   return (
-    <CancelledBookingCard
+    <PassengerTripBookingCard
       booking={row.booking}
       trip={row.trip}
-      rejected={row.kind === "rejected"}
-      onBookAgain={() =>
-        router.navigate({
-          pathname: "/passenger",
-          params: { from: row.trip.from, to: row.trip.to, date: row.trip.date },
-        })
+      driver={row.driver}
+      featured={row.featured}
+      onPress={() =>
+        router.push({ pathname: "/passenger/booking/[id]", params: { id: row.booking.id } })
       }
     />
   );

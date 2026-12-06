@@ -266,7 +266,11 @@
     "cancelPolicyBody": "{{code}} لغوه کیږي او چوکۍ ازادیږي. که تادیه مو کړې وي، دفتر د شرایطو له مخې بېرته ورکوي؛ دا اپ نه وایي چې پیسه لا دمخه بېرته شوې ده.",
     "cancelFailed": "لغوه نه شوه",
     "cancelFailedSub": "بیا هڅه وکړئ یا له ملاتړ سره اړیکه ونیسئ.",
-    "departurePassed": "سفر تېر شوی"
+    "departurePassed": "سفر تېر شوی",
+    "yourBooking": "ستاسو بکنګ",
+    "seatsOf": "{{booked}} له {{total}} چوکیو",
+    "waitingShort": "په تمه",
+    "bookingDetails": "د بکنګ جزئیات"
   },
   "search": {
     "title": "د سفرونو لټون",

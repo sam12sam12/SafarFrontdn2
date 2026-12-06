@@ -266,7 +266,11 @@
     "cancelPolicyBody": "{{code}} لغو می‌شود و چوکی آزاد می‌گردد. اگر پرداخت کرده‌اید، دفتر طبق شرایط استرداد آن را برمی‌گرداند؛ این برنامه ادعا نمی‌کند پول قبلاً برگشته است.",
     "cancelFailed": "لغو انجام نشد",
     "cancelFailedSub": "دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.",
-    "departurePassed": "سفر گذشته"
+    "departurePassed": "سفر گذشته",
+    "yourBooking": "رزرو شما",
+    "seatsOf": "{{booked}} از {{total}} صندلی",
+    "waitingShort": "در انتظار",
+    "bookingDetails": "جزئیات رزرو"
   },
   "search": {
     "title": "جستجوی سفرها",
