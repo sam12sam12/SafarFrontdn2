@@ -81,7 +81,12 @@ function PassengerHome() {
             onSelect={() =>
               router.push({
                 pathname: "/passenger/seats/[id]",
-                params: { id: item.id, seats: String(search.filters.seats) },
+                params: {
+                  id: item.id,
+                  ...(search.filters.seats !== null
+                    ? { seats: String(search.filters.seats) }
+                    : {}),
+                },
               })
             }
           />

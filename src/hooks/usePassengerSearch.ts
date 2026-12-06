@@ -37,7 +37,10 @@ export function usePassengerSearch() {
         : "all",
   );
   const [service, setService] = useState<ServiceFilter>("all");
-  const [seats, setSeats] = useState(1);
+  // `null` is "no seat constraint": every departure shows until the passenger
+  // asks for a minimum. A number is a floor (at least N free seats), never a
+  // ceiling — asking for 2 seats must still show a car with 4 free.
+  const [seats, setSeats] = useState<number | null>(null);
   const [when, setWhen] = useState<WhenValue>({ date: params.date ?? null, time: null });
   const [sort, setSort] = useState<SortValue>("earliest");
 
@@ -78,7 +81,7 @@ export function usePassengerSearch() {
       if (route === "to-kabul" && !(trip.from === "Kandahar" && trip.to === "Kabul")) return false;
       if (route === "to-kandahar" && !(trip.from === "Kabul" && trip.to === "Kandahar")) return false;
       if (service !== "all" && trip.service !== service) return false;
-      if (Math.max(trip.seatsTotal - trip.seatsBooked, 0) < seats) return false;
+      if (seats !== null && Math.max(trip.seatsTotal - trip.seatsBooked, 0) < seats) return false;
       if (when.date && !isSameDay(trip.date, when.date)) return false;
       if (afterMinutes !== null && tripDepartMinutes(trip.departTime, trip.departPeriod) < afterMinutes)
         return false;
@@ -99,7 +102,7 @@ export function usePassengerSearch() {
   const anyFilterActive =
     route !== "all" ||
     service !== "all" ||
-    seats > 1 ||
+    seats !== null ||
     when.date !== null ||
     when.time !== null ||
     sort !== "earliest";
@@ -107,7 +110,7 @@ export function usePassengerSearch() {
   const clearAllFilters = () => {
     setRoute("all");
     setService("all");
-    setSeats(1);
+    setSeats(null);
     setWhen({ date: null, time: null });
     setSort("earliest");
   };

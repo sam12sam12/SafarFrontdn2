@@ -101,6 +101,8 @@
     "sortLabel": "Sort by",
     "seatsTitle": "How many seats?",
     "seatsHint": "Up to 4 seats per trip",
+    "anySeats": "Any seats",
+    "seatsMinimum": "Trips with at least this many free seats",
     "serviceTitle": "Service class",
     "allServices": "All services",
     "routeTitle": "Direction",

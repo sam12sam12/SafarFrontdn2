@@ -15,8 +15,9 @@ const MAX_SEATS = 4;
 type Props = {
   visible: boolean;
   onClose: () => void;
-  value: number;
-  onChange: (value: number) => void;
+  /** `null` means "any": no seat constraint at all. */
+  value: number | null;
+  onChange: (value: number | null) => void;
 };
 
 function clamp(value: number) {
@@ -25,14 +26,15 @@ function clamp(value: number) {
 }
 
 /**
- * Seat-count picker. It edits a local draft, so the results underneath never
- * churn while the passenger is deciding — the draft is committed once, on
- * Done, and also when the sheet is dismissed with pending changes (backdrop,
- * swipe or back), so no change is silently lost.
+ * Minimum-free-seats picker. Empty means "any seats" (every departure shows);
+ * a number is a floor — 2 still lists a car with 3 or 4 seats free. It edits a
+ * local draft, so the results underneath never churn while the passenger is
+ * deciding — the draft is committed once, on Done, and also when the sheet is
+ * dismissed with pending changes (backdrop, swipe or back).
  */
 export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(value);
+  const [draft, setDraft] = useState<number | null>(value);
 
   // Re-seed the draft from the committed value each time the sheet opens.
   const [wasOpen, setWasOpen] = useState(false);
@@ -54,9 +56,10 @@ export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
     onClose();
   };
 
-  const reset = () => {
-    setDraft(MIN_SEATS);
-    if (MIN_SEATS !== value) onChange(MIN_SEATS);
+  /** "Any seats" clears the constraint: every departure is listed again. */
+  const clear = () => {
+    setDraft(null);
+    if (value !== null) onChange(null);
     onClose();
   };
 
@@ -65,20 +68,27 @@ export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
       <View className="items-center gap-1 mb-4">
         <View className="flex-row items-center gap-4">
           <Ripple
-            onPress={() => setDraft(clamp(draft - 1))}
-            disabled={draft <= MIN_SEATS}
+            onPress={() => {
+              if (draft !== null) setDraft(clamp(draft - 1));
+            }}
+            disabled={draft === null || draft <= MIN_SEATS}
             accessibilityLabel={t("common.removePassenger")}
             className={cn(
               "w-11 h-11 rounded-full items-center justify-center border border-border bg-elevated",
-              draft <= MIN_SEATS && "opacity-40",
+              (draft === null || draft <= MIN_SEATS) && "opacity-40",
             )}
           >
             <Icon name="remove" size={20} color={colors.text} />
           </Ripple>
 
           <TextInput
-            value={String(draft)}
-            onChangeText={(text) => setDraft(clamp(Number(text.replace(/[^0-9]/g, "")) || MIN_SEATS))}
+            value={draft === null ? "" : String(draft)}
+            onChangeText={(text) => {
+              const digits = text.replace(/[^0-9]/g, "");
+              setDraft(digits.length === 0 ? null : clamp(Number(digits)));
+            }}
+            placeholder="—"
+            placeholderTextColor={colors.muted}
             keyboardType="number-pad"
             maxLength={1}
             textAlign="center"
@@ -87,27 +97,30 @@ export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
           />
 
           <Ripple
-            onPress={() => setDraft(clamp(draft + 1))}
-            disabled={draft >= MAX_SEATS}
+            onPress={() => setDraft(draft === null ? MIN_SEATS : clamp(draft + 1))}
+            disabled={draft !== null && draft >= MAX_SEATS}
             accessibilityLabel={t("common.addPassenger")}
             className={cn(
               "w-11 h-11 rounded-full items-center justify-center bg-primarySolid",
-              draft >= MAX_SEATS && "opacity-40",
+              draft !== null && draft >= MAX_SEATS && "opacity-40",
             )}
           >
             <Icon name="add" size={20} color={colors.onPrimary} />
           </Ripple>
         </View>
-        <Text className="text-sm text-secText mt-2">{t("home.seatsHint")}</Text>
+        <Text className="text-sm text-secText mt-2 text-center">
+          {draft === null ? t("home.anySeats") : t("home.seatsMinimum")}
+        </Text>
+        <Text className="text-xs text-muted mt-1 text-center">{t("home.seatsHint")}</Text>
       </View>
 
       <View className="flex-row items-center gap-4 mt-4">
         <AppButton label={t("common.done")} onPress={close} className="flex-1" />
         <AppButton
-          label={t("common.reset")}
-          onPress={reset}
+          label={t("home.anySeats")}
+          onPress={clear}
           variant="secondary"
-          disabled={draft === MIN_SEATS && value === MIN_SEATS}
+          disabled={value === null && draft === null}
           className="flex-1"
         />
       </View>

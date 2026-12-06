@@ -101,6 +101,8 @@
     "sortLabel": "ترتیب له مخې",
     "seatsTitle": "څو څوکۍ؟",
     "seatsHint": "په هر سفر کې تر 4 څوکیو پورې",
+    "anySeats": "هر څوکۍ",
+    "seatsMinimum": "هغه سفرونه چې لږ تر لږه همدا څومره څوکۍ خالي لري",
     "serviceTitle": "د خدمت ډول",
     "allServices": "ټول خدمتونه",
     "routeTitle": "لار",

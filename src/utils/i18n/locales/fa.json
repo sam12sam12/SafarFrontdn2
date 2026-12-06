@@ -101,6 +101,8 @@
     "sortLabel": "ترتیب بر اساس",
     "seatsTitle": "چند چوکی؟",
     "seatsHint": "حداکثر ۴ چوکی در هر سفر",
+    "anySeats": "هر تعداد چوکی",
+    "seatsMinimum": "سفرهایی که دست‌کم این تعداد چوکی خالی دارند",
     "serviceTitle": "نوع خدمت",
     "allServices": "همه خدمات",
     "routeTitle": "مسیر",

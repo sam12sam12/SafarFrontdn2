@@ -47,7 +47,10 @@ export function TripCard({
   const vehicleModel = (captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
   const plate = captain?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
-  const bookingOpen = trip.status === "scheduled" && freeSeats > 0;
+  // A free seat is the one thing that opens the seat picker; `full` is only a
+  // projection of the same count, so it can never close a trip that has room.
+  const bookingOpen =
+    freeSeats > 0 && (trip.status === "scheduled" || trip.status === "full");
 
   // localized weekday + day + month, with Today / Tomorrow short-circuited
   const dateText = formatRelativeDayWithDate(trip.date, i18n.language);
@@ -84,6 +87,10 @@ export function TripCard({
         ? "bg-disable"
         : "bg-errorSoft";
 
+  // The passenger's action is always a live button: book the open trip, or
+  // open the departure that cannot be booked. A disabled "sold out" control
+  // hid the only way into the manifest, so the sold-out state lives in the
+  // status pill above and the footer keeps the same healthy primary pill.
   const actionLabel =
     variant === "owner"
       ? t("trip.manage")
@@ -91,11 +98,8 @@ export function TripCard({
         ? t("trip.viewTrip")
         : bookingOpen
           ? t("common.selectSeats")
-          : freeSeats <= 0
-            ? t("common.soldOut")
-            : t("trip.viewTrip");
+          : t("trip.viewTrip");
 
-  const actionDisabled = variant === "passenger" && (trip.status === "full" || freeSeats <= 0);
   const primaryAction = variant === "passenger" && !bookingOpen ? onPress : action;
 
   return (
@@ -186,7 +190,6 @@ export function TripCard({
           <AppButton
             label={actionLabel}
             onPress={primaryAction}
-            disabled={actionDisabled}
             size="sm"
             pill
             icon="chevron-right"

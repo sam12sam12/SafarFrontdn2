@@ -27,8 +27,12 @@ export function PassengerSearchFilters({ search }: { search: PassengerSearch }) 
         onPress={() => sheets.setServiceSheet(true)}
       />
       <FilterTriggerChip
-        label={`${filters.seats} ${filters.seats === 1 ? t("common.seat") : t("common.seats")}`}
-        active={filters.seats > 1}
+        label={
+          filters.seats === null
+            ? t("home.anySeats")
+            : `${filters.seats} ${filters.seats === 1 ? t("common.seat") : t("common.seats")}`
+        }
+        active={filters.seats !== null}
         onPress={() => sheets.setSeatsSheet(true)}
       />
       <FilterTriggerChip
