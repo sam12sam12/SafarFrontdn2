@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { MiniCabin } from "@/components/trip/MiniCabin";
 import type { Booking } from "@/lib/api/types";
@@ -7,6 +7,7 @@ import { cn } from "@/utils/cn";
 import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
+import { Ripple } from "../ui/Ripple";
 
 type Props = {
   booking: Booking;
@@ -36,11 +37,10 @@ export function OwnerBookingRow({
 
   return (
     <View className="flex-row items-center gap-2 py-2.5 border-t border-secBorder">
-      <Pressable
+      <Ripple
         onPress={onOpen}
         accessibilityLabel={`${booking.seats.join(", ")} ${booking.passengerName}`}
-        className="flex-1 flex-row items-center gap-3"
-        style={({ pressed }) => (pressed ? { opacity: 0.92 } : undefined)}
+        className="flex-1 flex-row items-center gap-3 rounded-base"
       >
         <View className="items-center">
           <MiniCabin seats={booking.seats} width={44} muted={inactive} />
@@ -78,7 +78,7 @@ export function OwnerBookingRow({
                 : t("owner.collectAtGate", { amount: booking.amount.toLocaleString("en-US") })}
           </Text>
         </View>
-      </Pressable>
+      </Ripple>
 
       <View className="items-end gap-1">
         <Text

@@ -78,17 +78,6 @@ function PassengerHome() {
             onOpen={() =>
               router.push({ pathname: "/passenger/trip/[id]", params: { id: item.id } })
             }
-            onSelect={() =>
-              router.push({
-                pathname: "/passenger/seats/[id]",
-                params: {
-                  id: item.id,
-                  ...(search.filters.seats !== null
-                    ? { seats: String(search.filters.seats) }
-                    : {}),
-                },
-              })
-            }
           />
         )}
         refreshing={search.refreshing}

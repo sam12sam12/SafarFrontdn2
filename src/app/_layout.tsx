@@ -7,7 +7,10 @@ import { useEffect } from "react";
 import { I18nManager, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { LayoutDirection, useCSSVariable } from "uniwind";
 
 import { AccountRoleGate } from "@/components/auth/AccountRoleGate";
@@ -36,7 +39,9 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Dev-only cache inspector; the production web export must not ship it. */}
-      {__DEV__ && Platform.OS === "web" ? <ReactQueryDevtools initialIsOpen={false} /> : null}
+      {__DEV__ && Platform.OS === "web" ? (
+        <ReactQueryDevtools initialIsOpen={false} />
+      ) : null}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <KeyboardProvider>
           <SafeAreaProvider>
@@ -57,7 +62,10 @@ function AppShell() {
   const language = useLanguageStore((state) => state.language);
   // Native direction is driven by I18nManager (set + reloaded on language
   // change); web has no native RTL so it falls back to the language value.
-  const isRTL = Platform.OS === "web" ? language === "ps" || language === "fa" : I18nManager.isRTL;
+  const isRTL =
+    Platform.OS === "web"
+      ? language === "ps" || language === "fa"
+      : I18nManager.isRTL;
   const [background] = useCSSVariable(["--color-mainBack"]) as string[];
   // The layout owns the system bars, like the Bazar app: the shell takes the
   // status-bar height once at the top, and each stack's content takes the
@@ -79,10 +87,7 @@ function AppShell() {
   return (
     <LayoutDirection rtl={isRTL}>
       <StatusBar style={theme === "dark" ? "light" : "dark"} />
-      <View
-        className="flex-1 bg-mainBack"
-        style={{ backgroundColor: background, paddingTop: insets.top }}
-      >
+      <View className="flex-1 bg-card" style={{ paddingTop: insets.top }}>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -101,7 +106,9 @@ function AppShell() {
             <Stack.Screen
               key={name}
               name={name}
-              options={{ contentStyle: { backgroundColor: background || "#F5F8FD" } }}
+              options={{
+                contentStyle: { backgroundColor: background || "#F5F8FD" },
+              }}
             />
           ))}
         </Stack>

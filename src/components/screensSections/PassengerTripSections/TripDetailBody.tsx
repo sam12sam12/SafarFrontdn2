@@ -14,7 +14,11 @@ import type { useTripDetail } from "@/hooks/useTripDetail";
 import { formatTripDate } from "@/lib/dates";
 
 /** Hero → own seats → own-ticket actions → map → live status → milestones. */
-export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDetail> }) {
+export function TripDetailBody({
+  detail,
+}: {
+  detail: ReturnType<typeof useTripDetail>;
+}) {
   const router = useRouter();
   const { i18n } = useTranslation();
   const { trip, driver, myBooking } = detail;
@@ -28,7 +32,10 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
         onDriverPress={
           trip.driverId
             ? () =>
-                router.push({ pathname: "/passenger/driver/[id]", params: { id: trip.driverId! } })
+                router.push({
+                  pathname: "/passenger/driver/[id]",
+                  params: { id: trip.driverId! },
+                })
             : undefined
         }
         dateText={formatTripDate(trip.date, i18n.language)}
@@ -50,7 +57,7 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
 
       {/* the map is a native view — mount it after the push transition so it
        * does not compete with the animation */}
-      <LazyMountView placeholder={<Skeleton className="h-47.5 w-full rounded-lg" />}>
+      <LazyMountView>
         <TripMap height={190} driver={driver} from={trip.from} to={trip.to} />
       </LazyMountView>
 
@@ -66,7 +73,11 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
         arriveLabel={detail.arriveLabel}
       />
 
-      <TripMilestonesCard stops={detail.stops} live={detail.live} done={detail.done} />
+      <TripMilestonesCard
+        stops={detail.stops}
+        live={detail.live}
+        done={detail.done}
+      />
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
@@ -10,6 +10,7 @@ import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
+import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
 type TripCardVariant = "passenger" | "driver" | "owner";
@@ -21,7 +22,7 @@ type Props = {
   variant?: TripCardVariant;
   seatsAvailable?: number;
   onPress: () => void;
-  /** footer pill — select seats / manifest / manage */
+  /** footer pill — manifest / manage; passengers always open the trip */
   onAction?: () => void;
   className?: string;
 };
@@ -47,10 +48,6 @@ export function TripCard({
   const vehicleModel = (captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
   const plate = captain?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
-  // A free seat is the one thing that opens the seat picker; `full` is only a
-  // projection of the same count, so it can never close a trip that has room.
-  const bookingOpen =
-    freeSeats > 0 && (trip.status === "scheduled" || trip.status === "full");
 
   // localized weekday + day + month, with Today / Tomorrow short-circuited
   const dateText = formatRelativeDayWithDate(trip.date, i18n.language);
@@ -87,28 +84,16 @@ export function TripCard({
         ? "bg-disable"
         : "bg-errorSoft";
 
-  // The passenger's action is always a live button: book the open trip, or
-  // open the departure that cannot be booked. A disabled "sold out" control
-  // hid the only way into the manifest, so the sold-out state lives in the
-  // status pill above and the footer keeps the same healthy primary pill.
-  const actionLabel =
-    variant === "owner"
-      ? t("trip.manage")
-      : variant === "driver"
-        ? t("trip.viewTrip")
-        : bookingOpen
-          ? t("common.selectSeats")
-          : t("trip.viewTrip");
-
-  const primaryAction = variant === "passenger" && !bookingOpen ? onPress : action;
+  // Every role's footer opens the trip itself; the seat picker lives on the
+  // trip details screen for passengers, so a card never jumps into booking.
+  const actionLabel = variant === "owner" ? t("trip.manage") : t("trip.viewTrip");
 
   return (
     <Card className={cn("p-0 overflow-hidden", className)}>
-      <Pressable
+      <Ripple
         onPress={onPress}
         accessibilityLabel={`${trip.code} ${from} ${to}`}
         className="p-4"
-        style={({ pressed }) => (pressed ? { opacity: 0.94 } : undefined)}
       >
         {/* driver — name + rating on the left, service badge on the far right */}
         <View className="flex-row items-center gap-3">
@@ -189,13 +174,13 @@ export function TripCard({
 
           <AppButton
             label={actionLabel}
-            onPress={primaryAction}
+            onPress={action}
             size="sm"
             pill
             icon="chevron-right"
           />
         </View>
-      </Pressable>
+      </Ripple>
     </Card>
   );
 }

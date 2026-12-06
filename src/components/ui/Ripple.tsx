@@ -17,7 +17,7 @@ type Props = {
   onLongPress?: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
-  accessibilityRole?: "button" | "link" | "radio" | "tab";
+  accessibilityRole?: "button" | "link" | "radio" | "switch" | "tab";
   accessibilityState?: AccessibilityState;
   style?: StyleProp<ViewStyle>;
 };

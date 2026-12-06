@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { showToast } from "@/components/ui/Toast";
@@ -10,6 +10,7 @@ import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { Icon, type IconName } from "../ui/Icon";
+import { Ripple } from "../ui/Ripple";
 import { DriverRowMenu } from "./DriverRowMenu";
 
 type Props = {
@@ -48,12 +49,7 @@ export function DriverRow({ driver, onPress }: Props) {
 
   return (
     <Card className="p-0 overflow-hidden">
-      <Pressable
-        onPress={onPress}
-        accessibilityLabel={driver.name}
-        className="p-4"
-        style={({ pressed }) => (pressed ? { opacity: 0.95 } : undefined)}
-      >
+      <Ripple onPress={onPress} accessibilityLabel={driver.name} className="p-4">
         <View className="flex-row items-center gap-3">
           <Avatar
             initials={driver.initials}
@@ -103,7 +99,7 @@ export function DriverRow({ driver, onPress }: Props) {
             </Text>
           </View>
         ) : null}
-      </Pressable>
+      </Ripple>
 
       <View className="flex-row gap-2.5 border-t border-border px-4 py-3">
         <AppButton

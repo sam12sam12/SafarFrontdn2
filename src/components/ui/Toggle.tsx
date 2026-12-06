@@ -1,6 +1,8 @@
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { cn } from "@/utils/cn";
+
+import { Ripple } from "./Ripple";
 
 type Props = {
   value: boolean;
@@ -11,12 +13,11 @@ type Props = {
 
 export function Toggle({ value, onChange, disabled, accessibilityLabel }: Props) {
   return (
-    <Pressable
+    <Ripple
       onPress={() => onChange(!value)}
       disabled={disabled}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
-      aria-checked={value}
+      accessibilityState={{ checked: value, disabled }}
       accessibilityLabel={accessibilityLabel}
       className="py-1"
     >
@@ -34,6 +35,6 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: Props)
           )}
         />
       </View>
-    </Pressable>
+    </Ripple>
   );
 }

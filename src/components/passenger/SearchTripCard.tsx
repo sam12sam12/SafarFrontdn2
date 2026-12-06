@@ -7,11 +7,11 @@ type Props = {
   driver?: TripDriver;
   seatsAvailable: number;
   onOpen: () => void;
-  onSelect: () => void;
 };
 
-/** Passenger search result — the shared trip card with seat selection. */
-export function SearchTripCard({ trip, driver, seatsAvailable, onOpen, onSelect }: Props) {
+/** Passenger search result — the shared trip card; it opens the trip, where
+ * the passenger picks seats. */
+export function SearchTripCard({ trip, driver, seatsAvailable, onOpen }: Props) {
   return (
     <TripCard
       trip={trip}
@@ -19,7 +19,6 @@ export function SearchTripCard({ trip, driver, seatsAvailable, onOpen, onSelect 
       variant="passenger"
       seatsAvailable={seatsAvailable}
       onPress={onOpen}
-      onAction={onSelect}
     />
   );
 }

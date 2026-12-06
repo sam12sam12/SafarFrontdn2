@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
@@ -9,6 +9,7 @@ import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { OwnerBookingRow } from "./OwnerBookingRow";
 import { Icon } from "../ui/Icon";
+import { Ripple } from "../ui/Ripple";
 import { RouteStrip } from "../ui/RouteStrip";
 
 type Props = {
@@ -69,11 +70,10 @@ export function OwnerTripBookingsCard({
       {/* Trip identity — tapping it opens this trip's top booking, same as a
           booking row. The Bookings tab never links to the trip screen; that
           lives in the Trips tab. */}
-      <Pressable
+      <Ripple
         onPress={() => onOpenBooking(rows[0])}
         accessibilityLabel={`${trip.code} ${trip.from} ${trip.to}`}
         className="p-4 pb-3"
-        style={({ pressed }) => (pressed ? { opacity: 0.95 } : undefined)}
       >
         <View className="flex-row items-center gap-3">
           <Avatar initials={driver?.initials ?? "—"} photo={driver?.photo} size="md" />
@@ -139,7 +139,7 @@ export function OwnerTripBookingsCard({
             <Icon name="chevron-right" size={18} color={colors.primary} />
           </View>
         </View>
-      </Pressable>
+      </Ripple>
 
       {/* Manifest — cabin on the left, customer on the right */}
       <View className="px-4 pb-1">
@@ -171,17 +171,16 @@ export function OwnerTripBookingsCard({
         ))}
 
         {hidden > 0 && firstHidden ? (
-          <Pressable
+          <Ripple
             onPress={() => onOpenBooking(firstHidden)}
             accessibilityLabel={t("owner.moreBookings", { count: hidden })}
             className="flex-row items-center justify-between border-t border-secBorder py-2.5"
-            style={({ pressed }) => (pressed ? { opacity: 0.92 } : undefined)}
           >
             <Text className="text-sm font-semibold text-primary">
               {t("owner.moreBookings", { count: hidden })}
             </Text>
             <Icon name="chevron-right" size={16} color={colors.primary} />
-          </Pressable>
+          </Ripple>
         ) : null}
       </View>
     </Card>
