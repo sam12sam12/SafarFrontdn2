@@ -34,7 +34,8 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
 
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const vehicleModel = (driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
+  const captain = driver ?? trip.driver;
+  const vehicleModel = (captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
 
   return (
     <Ripple
@@ -138,7 +139,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
               {vehicleModel}
             </Text>
             <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
-              {t("trip.plate", { plate: driver?.plate ?? trip.vehiclePlate })}
+              {t("trip.plate", { plate: captain?.plate ?? trip.vehiclePlate })}
             </Text>
           </View>
           <View className="flex-row items-center gap-1">

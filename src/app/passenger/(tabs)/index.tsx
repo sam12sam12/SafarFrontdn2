@@ -74,7 +74,6 @@ function PassengerHome() {
         renderItem={({ item }) => (
           <SearchTripCard
             trip={item}
-            driver={search.drivers?.find((driver) => driver.id === item.driverId)}
             seatsAvailable={Math.max(item.seatsTotal - item.seatsBooked, 0)}
             onOpen={() =>
               router.push({ pathname: "/passenger/trip/[id]", params: { id: item.id } })

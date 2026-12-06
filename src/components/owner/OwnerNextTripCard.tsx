@@ -22,6 +22,9 @@ type Props = {
  * the crew row.
  */
 export function OwnerNextTripCard({ trip, driver, onPress }: Props) {
+  // Embedded by the API, so the highlighted card names the captain even if the
+  // roster request has not landed yet.
+  const captain = driver ?? trip.driver;
   const { t, i18n } = useTranslation();
   const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
@@ -131,18 +134,18 @@ export function OwnerNextTripCard({ trip, driver, onPress }: Props) {
 
         <View className="flex-row items-center gap-2.5 rounded-md bg-primaryDark/40 border border-card/10 px-2.5 py-2.5 mt-2">
           <Avatar
-            initials={driver?.initials ?? "—"}
-            photo={driver?.photo}
+            initials={captain?.initials ?? "—"}
+            photo={captain?.photo}
             size="sm"
-            verified={Boolean(driver)}
+            verified={Boolean(captain)}
           />
           <View className="flex-1">
             <Text className="text-sm font-bold text-onPrimary" numberOfLines={1}>
-              {driver?.name ?? t("owner.noDriverAssigned")}
+              {captain?.name ?? t("owner.noDriverAssigned")}
             </Text>
             <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
-              			  {(driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "")} •{" "}
-			  {driver?.plate ?? trip.vehiclePlate}
+              			  {(captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "")} •{" "}
+			  {captain?.plate ?? trip.vehiclePlate}
             </Text>
           </View>
           <View className="flex-row items-center gap-1">

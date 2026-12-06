@@ -74,6 +74,18 @@ export type Seat = {
   note?: string;
 };
 
+/** The assigned captain as embedded in a trip response. */
+export type TripDriver = {
+  id: string;
+  name: string;
+  initials: string;
+  rating: number;
+  totalTrips: number;
+  vehicleModel: string;
+  plate: string;
+  photo?: ImageSourcePropType;
+};
+
 export type Trip = {
   id: string;
   code: string;
@@ -94,6 +106,8 @@ export type Trip = {
   seatsTotal: number;
   seatsBooked: number;
   driverId?: string;
+  /** Embedded captain — present on every trip the API returns. */
+  driver?: TripDriver;
   vehiclePlate: string;
   status: TripStatus;
   boardingPoint: string;

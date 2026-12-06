@@ -40,8 +40,12 @@ export function TripCard({
   const vip = trip.service === "vip";
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const vehicleModel = (driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
-  const plate = driver?.plate ?? trip.vehiclePlate;
+  // The API embeds the captain on every trip, so a card names them even before
+  // (or without) the separate roster request — the roster wins when it arrives
+  // because it carries the fuller record.
+  const captain = driver ?? trip.driver;
+  const vehicleModel = (captain?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
+  const plate = captain?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
   const bookingOpen = trip.status === "scheduled" && freeSeats > 0;
 
@@ -104,22 +108,22 @@ export function TripCard({
       >
         {/* driver — name + rating on the left, service badge on the far right */}
         <View className="flex-row items-center gap-3">
-          <Avatar initials={driver?.initials ?? "—"} photo={driver?.photo} size="md" />
+          <Avatar initials={captain?.initials ?? "—"} photo={captain?.photo} size="md" />
           <View className="flex-1">
             <View className="flex-row items-center gap-1.5">
               <Text className="text-md font-bold text-text" numberOfLines={1}>
-                {driver?.name ?? t("owner.noDriverAssigned")}
+                {captain?.name ?? t("owner.noDriverAssigned")}
               </Text>
-              {driver ? <Icon name="verified" size={14} color={colors.primary} /> : null}
+              {captain ? <Icon name="verified" size={14} color={colors.primary} /> : null}
             </View>
-            {driver ? (
+            {captain ? (
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Icon name="star" size={12} color={colors.warning} />
                 <Text className="text-sm font-semibold text-text">
-                  {driver.rating.toFixed(1)}
+                  {captain.rating.toFixed(1)}
                 </Text>
                 <Text className="text-sm text-secText" numberOfLines={1}>
-                  · {t("trip.tripsCount", { count: driver.totalTrips })}
+                  · {t("trip.tripsCount", { count: captain.totalTrips })}
                 </Text>
               </View>
             ) : (

@@ -1,4 +1,5 @@
 import { getData, patchData, postData } from "./client";
+import { toTrip, type TripDTO } from "./mappers";
 import type { Booking, City, Seat, ServiceType, Trip, TripStatus } from "./types";
 
 export type TripFilter = {
@@ -10,17 +11,18 @@ export type TripFilter = {
 };
 
 export async function getTrips(filter: TripFilter = {}): Promise<Trip[]> {
-  return getData<Trip[]>("/trips", {
+  const rows = await getData<TripDTO[]>("/trips", {
     ...(filter.from ? { from: filter.from } : {}),
     ...(filter.to ? { to: filter.to } : {}),
     ...(filter.service ? { service: filter.service } : {}),
     ...(filter.date ? { date: filter.date } : {}),
     ...(filter.status?.length ? { status: filter.status.join(",") } : {}),
   });
+  return rows.map(toTrip);
 }
 
 export async function getTrip(tripId: string): Promise<Trip> {
-  return getData<Trip>(`/trips/${tripId}`);
+  return toTrip(await getData<TripDTO>(`/trips/${tripId}`));
 }
 
 export async function getTripSeats(tripId: string): Promise<Seat[]> {
@@ -33,7 +35,7 @@ export async function getTripBookings(tripId: string): Promise<Booking[]> {
 }
 
 export async function setTripStatus(tripId: string, status: TripStatus): Promise<Trip> {
-  return patchData<Trip>(`/trips/${tripId}`, { status });
+  return toTrip(await patchData<TripDTO>(`/trips/${tripId}`, { status }));
 }
 
 export type ScheduleTripInput = {
@@ -61,7 +63,7 @@ export async function scheduleTrip(input: ScheduleTripInput): Promise<Trip> {
   // same rule; this is just the earlier, clearer failure.
   if (!input.driverId) throw new Error("A driver is required to schedule a trip");
 
-  return postData<Trip>("/trips", {
+  return toTrip(await postData<TripDTO>("/trips", {
     from: input.from,
     to: input.to,
     date: input.date,
@@ -77,7 +79,7 @@ export async function scheduleTrip(input: ScheduleTripInput): Promise<Trip> {
     dropOffPoint: input.dropOffPoint,
     ...(input.draft ? { draft: true } : {}),
     ...(input.note ? { note: input.note } : {}),
-  });
+  }));
 }
 
 export type UpdateTripInput = {
@@ -92,7 +94,7 @@ export type UpdateTripInput = {
 };
 
 export async function updateTrip({ tripId, ...patch }: UpdateTripInput): Promise<Trip> {
-  return patchData<Trip>(`/trips/${tripId}`, {
+  return toTrip(await patchData<TripDTO>(`/trips/${tripId}`, {
     ...(patch.date ? { date: patch.date } : {}),
     ...(patch.departTime ? { departTime: patch.departTime } : {}),
     ...(patch.departPeriod ? { departPeriod: patch.departPeriod } : {}),
@@ -100,9 +102,9 @@ export async function updateTrip({ tripId, ...patch }: UpdateTripInput): Promise
     ...(patch.arrivePeriod ? { arrivePeriod: patch.arrivePeriod } : {}),
     ...(typeof patch.price === "number" && patch.price > 0 ? { price: patch.price } : {}),
     ...(patch.boardingPoint ? { boardingPoint: patch.boardingPoint } : {}),
-  });
+  }));
 }
 
 export async function assignTripDriver(tripId: string, driverId: string): Promise<Trip> {
-  return patchData<Trip>(`/trips/${tripId}/driver`, { driverId });
+  return toTrip(await patchData<TripDTO>(`/trips/${tripId}/driver`, { driverId }));
 }

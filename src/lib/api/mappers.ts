@@ -1,7 +1,7 @@
 import type { ImageSourcePropType } from "react-native";
 
 import { absoluteUrl } from "./client";
-import type { Driver } from "./types";
+import type { Driver, Trip, TripDriver } from "./types";
 
 /** A driver as the API sends it: the same record, but the photo is a URL the
  * server owns rather than an asset bundled into the app. */
@@ -17,4 +17,17 @@ export function toDriver(dto: DriverDTO): Driver {
     ...driver,
     photo: uri ? ({ uri } as ImageSourcePropType) : undefined,
   };
+}
+
+/** A trip's embedded captain, as the API sends it (photo is a URL). */
+type TripDriverDTO = Omit<TripDriver, "photo"> & { photoUrl?: string | null };
+
+export type TripDTO = Omit<Trip, "driver"> & { driver?: TripDriverDTO };
+
+/** Wrap the embedded captain's photo URL once, same as the roster mapper. */
+export function toTrip(dto: TripDTO): Trip {
+  if (!dto.driver) return dto;
+  const { photoUrl, ...driver } = dto.driver;
+  const uri = absoluteUrl(photoUrl);
+  return { ...dto, driver: { ...driver, photo: uri ? { uri } : undefined } };
 }

@@ -18,7 +18,7 @@ const OWNER_TRIP_STATUSES: TripStatus[] = [
  * inside every trip row. Exact keys — `trips.all` would also refetch the
  * owner/driver boards' filtered lists. */
 export function refreshPassengerHome(): QueryKey[] {
-  return [QUERY_KEYS.trips.list(), QUERY_KEYS.drivers.list()];
+  return [QUERY_KEYS.trips.list()];
 }
 
 /** My Trips: the account's bookings and the trips they point at. */

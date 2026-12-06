@@ -7,7 +7,6 @@ import { useRefreshQueries } from "@/hooks/useRefreshQueries";
 import type { City, ServiceType } from "@/lib/api/types";
 import { formatRelativeDay, isPastDay, isSameDay, isToday } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
-import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
 import { refreshPassengerHome } from "@/utils/helpers/refreshers";
 
@@ -59,10 +58,8 @@ export function usePassengerSearch() {
     ...(service !== "all" ? { service } : {}),
     ...(when.date ? { date: when.date } : {}),
   });
-  const driversQuery = useDriversQuery();
   const { isRefreshing, onRefresh } = useRefreshQueries(refreshPassengerHome());
   const trips = tripsQuery.data;
-  const drivers = driversQuery.data;
 
   const results = useMemo(() => {
     const afterMinutes = timeValueToMinutes(when.time);
@@ -145,9 +142,7 @@ export function usePassengerSearch() {
   return {
     t,
     tripsQuery,
-    driversQuery,
     results,
-    drivers,
     anyFilterActive,
     clearAllFilters,
     tryTomorrow,
