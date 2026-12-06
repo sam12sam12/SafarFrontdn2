@@ -53,6 +53,7 @@ export default function PassengerBookingsScreen() {
 
   return (
     <ScreenList<BookingRow>
+      scrollKey={tab}
       header={
         <>
           {header}

@@ -141,6 +141,7 @@ export function NotificationsScreen({ role }: { role: NotificationRole }) {
 
   return (
     <ScreenList<Row>
+      scrollKey={filter}
       header={header}
       data={rows}
       keyExtractor={(row) => row.id}

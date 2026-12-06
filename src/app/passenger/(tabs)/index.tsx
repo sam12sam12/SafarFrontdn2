@@ -56,6 +56,13 @@ function PassengerHome() {
   return (
     <>
       <ScreenList<Trip>
+        scrollKey={JSON.stringify({
+          route: search.filters.route,
+          service: search.filters.service,
+          seats: search.filters.seats,
+          when: search.filters.when,
+          sort: search.filters.sort,
+        })}
         header={<PassengerHomeHeader />}
         data={search.results}
         keyExtractor={(trip) => trip.id}

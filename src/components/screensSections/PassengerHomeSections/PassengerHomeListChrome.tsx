@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import { PassengerDateStrip } from "@/components/screensSections/PassengerHomeSections/PassengerDateStrip";
 import { PassengerHomeBanner } from "@/components/screensSections/PassengerHomeSections/PassengerHomeBanner";
 import { PassengerSearchFilters } from "@/components/screensSections/PassengerHomeSections/PassengerSearchFilters";
 import { AppButton } from "@/components/ui/AppButton";
@@ -23,7 +22,6 @@ export function PassengerHomeListHeader({ search }: { search: PassengerSearch })
       <PassengerHomeBanner />
       <Section title={t("common.allTrips")} className="mt-5 mb-3">
         <PassengerSearchFilters search={search} />
-        <PassengerDateStrip search={search} />
         <View className="flex-row items-center justify-between mt-3">
           <Text className="text-sm font-semibold text-secText">
             {t("search.results", { count: search.results.length })}

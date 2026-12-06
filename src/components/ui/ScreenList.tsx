@@ -1,9 +1,10 @@
-import { FlashList, type FlashListProps } from "@shopify/flash-list";
-import { useMemo, type ReactElement, type ReactNode } from "react";
+import { FlashList, type FlashListProps, type FlashListRef } from "@shopify/flash-list";
+import { useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
+import { useScrollToTopOnChange } from "@/hooks/useScrollToTopOnChange";
 import { cn } from "@/utils/cn";
 
 import { FloatingFooter } from "./FloatingFooter";
@@ -32,6 +33,10 @@ type Props<T> = Pick<
   topInset?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
+  /** Changes whenever the main filters/sort/search change: the list jumps back
+   * to the top (debounced, unanimated) so new results are not shown from the
+   * previous scroll offset. See useScrollToTopOnChange. */
+  scrollKey?: unknown;
   keyboardShouldPersistTaps?: "always" | "never" | "handled";
 };
 
@@ -60,10 +65,13 @@ export function ScreenList<T>({
   topInset = true,
   refreshing,
   onRefresh,
+  scrollKey,
   keyboardShouldPersistTaps = "handled",
 }: Props<T>) {
   const insets = useSafeAreaInsets();
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
+  const listRef = useRef<FlashListRef<T>>(null);
+  useScrollToTopOnChange(listRef, scrollKey);
 
   // The content container's horizontal gutter must not box the scrolling
   // header: bleed it out by the same amount, then re-apply the gutter inside
@@ -91,6 +99,7 @@ export function ScreenList<T>({
       {header}
 
       <FlashList
+        ref={listRef}
         data={data}
         renderItem={renderItem}
         keyExtractor={keyExtractor}

@@ -62,6 +62,7 @@ export default function DriverTripsScreen() {
 
   return (
     <ScreenList<Trip>
+      scrollKey={tab}
       header={
         <>
           {header}

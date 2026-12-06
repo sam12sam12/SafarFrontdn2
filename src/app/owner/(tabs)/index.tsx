@@ -84,6 +84,13 @@ export default function OwnerTripsScreen() {
   return (
     <>
       <ScreenList<Trip>
+        scrollKey={JSON.stringify({
+          day: board.day,
+          route: board.routeFilter,
+          kind: board.kindFilter,
+          status: board.statusFilter,
+          search: board.search,
+        })}
         header={
           <>
             <OwnerTripsHeader board={board} />

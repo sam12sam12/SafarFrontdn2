@@ -85,6 +85,7 @@ export default function OwnerChatsScreen() {
 
   return (
     <ScreenList
+      scrollKey={search}
       background="bg-card"
       header={header}
       data={filtered}

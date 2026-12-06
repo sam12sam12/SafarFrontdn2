@@ -69,6 +69,7 @@ export default function OwnerDriversScreen() {
 
   return (
     <ScreenList<Driver>
+      scrollKey={JSON.stringify({ filter: board.filter, search: board.search })}
       header={header}
       floatingFooter
       footer={

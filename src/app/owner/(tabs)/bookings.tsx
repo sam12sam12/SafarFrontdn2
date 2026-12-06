@@ -76,6 +76,7 @@ export default function OwnerBookingsScreen() {
 
   return (
     <ScreenList<(typeof groups)[number]>
+      scrollKey={JSON.stringify({ status, kind, search })}
       header={header}
       data={groups}
       keyExtractor={(group) => group.trip.id}
