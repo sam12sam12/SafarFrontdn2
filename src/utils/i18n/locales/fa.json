@@ -527,6 +527,7 @@
     "threadEmpty": "سوال خود را در پایین بنویسید تا میز عملیات اینجا پاسخ دهد.",
     "voiceUploadFailedTitle": "پیام صوتی ارسال نشد",
     "voiceUploadFailedBody": "آپلود ضبط ممکن نشد. دوباره تلاش کنید.",
+    "voiceLoadError": "پیام صوتی پخش نشد — برای تلاش دوباره بزنید.",
     "recordingTooShortTitle": "ضبط خیلی کوتاه است",
     "recordingTooShortBody": "کمی بیشتر میکروفون را نگه دارید و سپس بفرستید.",
     "recordingFailedTitle": "ضبط ناموفق بود",

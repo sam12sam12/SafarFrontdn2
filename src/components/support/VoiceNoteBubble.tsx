@@ -1,80 +1,90 @@
-import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
-import { useEffect, useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
+import { AudioWaveformView } from "react-native-waveform-player";
 import { useCSSVariable } from "uniwind";
 
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
-import { cn } from "@/utils/cn";
+import { useCachedAudioUri } from "@/hooks/useCachedAudioUri";
+import { evictCachedFile } from "@/utils/audioCacheService";
 
 type Props = {
   uri: string;
-  durationSeconds?: number | null;
+  /** Own bubbles sit on the brand tint, so the track uses its own soft fill. */
   isUser: boolean;
 };
 
-function formatDuration(seconds: number) {
-  const total = Math.max(0, Math.round(seconds));
-  const minutes = Math.floor(total / 60);
-  const rest = total % 60;
-  return `${minutes}:${String(rest).padStart(2, "0")}`;
-}
+/** WhatsApp-style voice note, ported from Bazar56: the play/pause button,
+ * real decoded waveform, time label and speed control all come from
+ * react-native-waveform-player's native view — this only colours it to the
+ * surrounding bubble and turns off its own background so it sits flush.
+ * `uri` is resolved through the disk cache first (useCachedAudioUri) so a
+ * replay of an already-downloaded note loads from local disk; the player's
+ * own native loading state covers a first-ever fetch. A failed load or a
+ * playback error swaps in a retry chip that evicts the bad file and remounts
+ * the player fresh via `key`. */
+export function VoiceNoteBubble({ uri, isUser }: Props) {
+  const { t } = useTranslation();
+  const resolvedUri = useCachedAudioUri(uri);
+  const [hasError, setHasError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  const [primary, disb, secText] = useCSSVariable([
+    "--color-primary",
+    "--color-disable",
+    "--color-secText",
+  ]) as string[];
 
-/** A voice note with a play/pause control and its length. Built on expo-audio
- * (already a dependency) rather than a native-only waveform view, so the same
- * bubble works on a device and in the browser preview. */
-export function VoiceNoteBubble({ uri, durationSeconds, isUser }: Props) {
-  const source = useMemo(() => ({ uri }), [uri]);
-  const player = useAudioPlayer(source);
-  const status = useAudioPlayerStatus(player);
+  const accent = primary;
+  const track = isUser ? primary : disb;
+  const label = secText;
 
-  useEffect(() => {
-    return () => player.release();
-  }, [player]);
+  // `AudioWaveformView`/expo-audio's source resolution tracks this prop by
+  // reference, not value — an inline `{ uri: resolvedUri }` literal would be a
+  // "new" source on every re-render, re-triggering its internal
+  // resolve-and-setState cycle. Memoizing by the one value that matters keeps
+  // the reference stable until the uri itself changes.
+  const source = useMemo(() => ({ uri: resolvedUri }), [resolvedUri]);
 
-  const playing = status.playing;
-  const elapsed = status.currentTime ?? 0;
-  const total = status.duration || durationSeconds || 0;
-  // The bubble is brand-tinted, so the player uses the primary ink rather than
-  // a separate green accent.
-  const [accent, tint] = useCSSVariable(["--color-primary", "--color-primarySoft"]) as string[];
-  const track = isUser ? tint : "#E2E8F0";
-  const progress = total > 0 ? Math.min(1, elapsed / total) : 0;
-
-  const toggle = () => {
-    if (playing) {
-      player.pause();
-      return;
-    }
-    if (status.didJustFinish || elapsed >= total) player.seekTo(0);
-    player.play();
+  const handleRetry = () => {
+    evictCachedFile(uri);
+    setHasError(false);
+    setRetryKey((key) => key + 1);
   };
 
-  return (
-    <View className="flex-row items-center gap-2.5 w-56">
-      <Ripple
-        onPress={toggle}
-        accessibilityLabel={playing ? "Pause voice message" : "Play voice message"}
-        className="w-9 h-9 rounded-full items-center justify-center"
-        style={{ backgroundColor: track }}
-      >
-        <Icon name={playing ? "pause" : "play-arrow"} size={20} color={accent} />
-      </Ripple>
-
-      <View className="flex-1">
-        <View className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: track }}>
-          <View
-            className={cn("h-full rounded-full")}
-            style={{ width: `${progress * 100}%`, backgroundColor: accent }}
-          />
-        </View>
-        <View className="flex-row items-center justify-between mt-0.5">
-          <Icon name="graphic-eq" size={12} color={accent} />
-          <Text className="text-2xs" style={{ color: accent }}>
-            {formatDuration(playing || elapsed > 0 ? elapsed : total)}
+  if (hasError) {
+    return (
+      <Ripple onPress={handleRetry} className="w-56 h-12 rounded-full overflow-hidden">
+        <View className="flex-1 flex-row items-center justify-center gap-2">
+          <Icon name="refresh" size={18} color={accent} />
+          <Text className="text-xs font-bold" style={{ color: label }}>
+            {t("support.voiceLoadError")}
           </Text>
         </View>
-      </View>
+      </Ripple>
+    );
+  }
+
+  return (
+    <View className="w-56">
+      <AudioWaveformView
+        key={retryKey}
+        source={source}
+        showBackground={false}
+        playButtonColor={accent}
+        playedBarColor={accent}
+        unplayedBarColor={track}
+        timeColor={label}
+        speedColor={label}
+        speedBackgroundColor={track}
+        barWidth={3}
+        barGap={2}
+        style={{ height: 46 }}
+        onLoadError={() => setHasError(true)}
+        onPlayerStateChange={(event) => {
+          if (event?.state === "error") setHasError(true);
+        }}
+      />
     </View>
   );
 }

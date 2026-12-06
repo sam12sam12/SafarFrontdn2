@@ -48,11 +48,7 @@ export function SupportMessageBubble({ message, isMine = false, status, dateLabe
       ) : null}
 
       {isVoice ? (
-        <VoiceNoteBubble
-          uri={message.audioUrl as string}
-          durationSeconds={message.audioDurationSeconds}
-          isUser={isMine}
-        />
+        <VoiceNoteBubble uri={message.audioUrl as string} isUser={isMine} />
       ) : null}
 
       {isDeleted ? (

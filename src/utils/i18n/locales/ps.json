@@ -527,6 +527,7 @@
     "threadEmpty": "لاندې خپله پوښتنه ولیکئ، میز به دلته ځواب درکړي.",
     "voiceUploadFailedTitle": "غږیز پیام ونه لیږل شو",
     "voiceUploadFailedBody": "ثبت اپلوډ نه شو. بیا هڅه وکړئ.",
+    "voiceLoadError": "غږیز پیغام ونه غږېد — د بیا هڅې لپاره ټک وکړئ.",
     "recordingTooShortTitle": "ثبت ډیر لنډ دی",
     "recordingTooShortBody": "لږ نور مایک ونیسئ، بیا یې ولیږئ.",
     "recordingFailedTitle": "ثبت ناکام شو",

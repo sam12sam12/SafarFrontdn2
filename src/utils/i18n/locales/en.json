@@ -527,6 +527,7 @@
     "threadEmpty": "Ask a question below and the desk will reply here.",
     "voiceUploadFailedTitle": "Voice message not sent",
     "voiceUploadFailedBody": "The recording could not be uploaded. Please try again.",
+    "voiceLoadError": "Voice message could not play — tap to retry.",
     "recordingTooShortTitle": "Recording too short",
     "recordingTooShortBody": "Hold the mic a little longer, then send.",
     "recordingFailedTitle": "Recording failed",

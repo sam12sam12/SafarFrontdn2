@@ -59,7 +59,6 @@ export function SupportAskPanel({ chat }: Props) {
           stagedImages={chat.stagedImages}
           onPickImages={() => requireAuth(chat.pickImages)()}
           onRemoveImage={chat.removeImage}
-          uploadingImages={chat.uploadingImages}
         />
       </KeyboardStickyView>
     </View>

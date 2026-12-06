@@ -29,7 +29,9 @@ export default function OwnerChatScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [draft, setDraft] = useState("");
+  // Local uris only — uploaded when the message is sent, like Bazar56.
   const [stagedImages, setStagedImages] = useState<string[]>([]);
+  const [uploadingStaged, setUploadingStaged] = useState(false);
 
   const conversationQuery = useSupportConversationQuery(id);
   const conversation = conversationQuery.data;
@@ -42,7 +44,7 @@ export default function OwnerChatScreen() {
   const markRead = useMarkSupportReadMutation();
   const markDelivered = useMarkSupportDeliveredMutation();
   const { upload: uploadVoice } = useVoiceUpload();
-  const { pickAndUpload, isUploading: uploadingImages } = useImageUpload();
+  const { pickImages: pickLocalImages, uploadMany } = useImageUpload();
 
   // Fetching the thread is delivery; opening it is read. Both are once per id.
   const markedRef = useRef<string | null>(null);
@@ -55,15 +57,32 @@ export default function OwnerChatScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  function send() {
+  const sending = sendMessage.isPending || uploadingStaged;
+
+  async function send() {
     const text = draft.trim();
-    if ((!text && stagedImages.length === 0) || sendMessage.isPending) return;
-    setDraft("");
+    if ((!text && stagedImages.length === 0) || sending) return;
+
     const images = stagedImages;
+    setDraft("");
     setStagedImages([]);
+
+    let publicImages: string[] | undefined;
+    if (images.length > 0) {
+      setUploadingStaged(true);
+      publicImages = await uploadMany(images);
+      setUploadingStaged(false);
+      if (!publicImages) {
+        // Keep the message when the upload fails (the toast is already shown).
+        setDraft((current) => current || text);
+        setStagedImages(images);
+        return;
+      }
+    }
+
     sendMessage.mutate({
       text: text || undefined,
-      images: images.length > 0 ? images : undefined,
+      images: publicImages && publicImages.length > 0 ? publicImages : undefined,
     });
   }
 
@@ -75,10 +94,10 @@ export default function OwnerChatScreen() {
 
   async function pickImages() {
     const remaining = MAX_PHOTOS - stagedImages.length;
-    if (remaining <= 0 || uploadingImages) return;
-    const urls = await pickAndUpload(remaining);
-    if (urls.length > 0) {
-      setStagedImages((current) => [...current, ...urls].slice(0, MAX_PHOTOS));
+    if (remaining <= 0) return;
+    const uris = await pickLocalImages(remaining);
+    if (uris.length > 0) {
+      setStagedImages((current) => [...current, ...uris].slice(0, MAX_PHOTOS));
     }
   }
 
@@ -111,13 +130,12 @@ export default function OwnerChatScreen() {
           onChangeText={setDraft}
           onSend={send}
           onSendVoice={sendVoice}
-          sending={sendMessage.isPending}
+          sending={sending}
           stagedImages={stagedImages}
           onPickImages={pickImages}
           onRemoveImage={(uri) =>
             setStagedImages((current) => current.filter((item) => item !== uri))
           }
-          uploadingImages={uploadingImages}
         />
       </KeyboardStickyView>
     </Screen>

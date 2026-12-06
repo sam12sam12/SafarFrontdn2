@@ -11,41 +11,52 @@ import { presignUpload } from "@/lib/api/uploadsApi";
 // which is what the signed URL requires.
 const IMAGE_UPLOAD_CONTENT_TYPE = "image/jpeg";
 
-/** Opens the photo library, then presigns + PUTs each picked photo straight to
- * storage — the same two-round-trip flow as voice notes. Returns the public
- * URLs of whichever photos uploaded successfully. */
+/** Picks photos and later uploads them — two separate steps, exactly like
+ * Bazar56: picking only stages the local uris so the composer can preview
+ * them and the caption can be typed below, and the upload happens once, at
+ * send time. Uploading on pick would waste a real upload for every photo the
+ * user then removes, and would make the tray wait on the network. */
 export function useImageUpload() {
   const { t } = useTranslation();
   const [isUploading, setIsUploading] = useState(false);
 
-  const pickAndUpload = useCallback(
-    async (limit = 4): Promise<string[]> => {
-      if (limit <= 0) return [];
+  /** Opens the photo library and returns the picked local uris. Nothing is
+   * uploaded here. */
+  const pickImages = useCallback(async (limit = 4): Promise<string[]> => {
+    if (limit <= 0) return [];
 
-      let result: ImagePicker.ImagePickerResult;
-      try {
-        result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ["images"],
-          allowsMultipleSelection: limit > 1,
-          selectionLimit: limit,
-          quality: 0.7,
-          preferredAssetRepresentationMode:
-            ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
-        });
-      } catch (error) {
-        console.error("Image picker failed:", error);
-        return [];
-      }
-      if (result.canceled) return [];
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: limit > 1,
+        selectionLimit: limit,
+        quality: 0.7,
+        preferredAssetRepresentationMode:
+          ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+      });
+    } catch (error) {
+      console.error("Image picker failed:", error);
+      return [];
+    }
+    if (result.canceled) return [];
 
-      const assets = result.assets.slice(0, limit);
-      const urls: string[] = [];
+    return result.assets.slice(0, limit).map((asset) => asset.uri);
+  }, []);
+
+  /** Presigns + PUTs each staged photo straight to storage, one at a time.
+   * Returns the public urls, or `undefined` when any of them failed — a
+   * partial gallery is never sent. The failure toast is shown here so every
+   * call site doesn't repeat it. */
+  const uploadMany = useCallback(
+    async (localUris: string[]): Promise<string[] | undefined> => {
+      if (localUris.length === 0) return [];
       setIsUploading(true);
-
       try {
-        for (const asset of assets) {
+        const urls: string[] = [];
+        for (const localUri of localUris) {
           const { uploadUrl, publicUrl } = await presignUpload("image");
-          const blob = await (await fetch(asset.uri)).blob();
+          const blob = await (await fetch(localUri)).blob();
           const putResponse = await fetch(uploadUrl, {
             method: "PUT",
             body: blob,
@@ -62,7 +73,7 @@ export function useImageUpload() {
           t("support.imageUploadFailedTitle"),
           t("support.imageUploadFailedBody"),
         );
-        return urls;
+        return undefined;
       } finally {
         setIsUploading(false);
       }
@@ -70,5 +81,5 @@ export function useImageUpload() {
     [t],
   );
 
-  return { pickAndUpload, isUploading };
+  return { pickImages, uploadMany, isUploading };
 }

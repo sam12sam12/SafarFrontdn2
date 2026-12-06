@@ -29,7 +29,9 @@ export function useSupportChat() {
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  /** Local uris only — uploaded at send time, never on pick. */
   const [stagedImages, setStagedImages] = useState<string[]>([]);
+  const [uploadingStaged, setUploadingStaged] = useState(false);
   /** FAQ answers opened in this session — local bubbles, never a request. */
   const [localFaqs, setLocalFaqs] = useState<SupportMessage[]>([]);
   const markedRef = useRef<string | null>(null);
@@ -47,7 +49,7 @@ export function useSupportChat() {
   const sendMessage = useSendSupportMessageMutation(activeId ?? "");
   const markRead = useMarkSupportReadMutation();
   const { upload: uploadVoice } = useVoiceUpload();
-  const { pickAndUpload, isUploading: uploadingImages } = useImageUpload();
+  const { pickImages: pickLocalImages, uploadMany } = useImageUpload();
 
   // Opening a thread clears the viewer's unread badge and moves the read +
   // delivered watermarks, once per thread.
@@ -80,7 +82,7 @@ export function useSupportChat() {
     [t],
   );
 
-  const sending = startConversation.isPending || sendMessage.isPending;
+  const sending = startConversation.isPending || sendMessage.isPending || uploadingStaged;
 
   function revealFaq(item: FaqItem) {
     setLocalFaqs((prev) => [
@@ -90,16 +92,34 @@ export function useSupportChat() {
     ]);
   }
 
-  function send(text = draft, images = stagedImages) {
+  /** Photos are staged as local uris and only uploaded here, as part of
+   * sending — the same flow as Bazar56, so removing a photo costs nothing and
+   * the tray never waits on the network. */
+  async function send(text = draft, images = stagedImages) {
     const value = text.trim();
     if ((!value && images.length === 0) || sending) return;
+
     setDraft("");
     setStagedImages([]);
+
+    let publicImages: string[] | undefined;
+    if (images.length > 0) {
+      setUploadingStaged(true);
+      publicImages = await uploadMany(images);
+      setUploadingStaged(false);
+      if (!publicImages) {
+        // Nothing left the device — hand the draft back so the message is not
+        // lost (the failure toast is already shown by the upload hook).
+        setDraft((current) => current || value);
+        setStagedImages((current) => [...images, ...current].slice(0, MAX_PHOTOS));
+        return;
+      }
+    }
 
     if (activeId) {
       sendMessage.mutate({
         text: value || undefined,
-        images: images.length > 0 ? images : undefined,
+        images: publicImages && publicImages.length > 0 ? publicImages : undefined,
       });
       return;
     }
@@ -111,7 +131,8 @@ export function useSupportChat() {
       onSuccess: (created) => {
         if (!created) return;
         setActiveId(created.id);
-        if (images.length > 0) void sendIntoNewThread(created.id, { images });
+        if (publicImages && publicImages.length > 0)
+          void sendIntoNewThread(created.id, { images: publicImages });
       },
     });
   }
@@ -139,10 +160,10 @@ export function useSupportChat() {
 
   async function pickImages() {
     const remaining = MAX_PHOTOS - stagedImages.length;
-    if (remaining <= 0 || uploadingImages) return;
-    const urls = await pickAndUpload(remaining);
-    if (urls.length > 0) {
-      setStagedImages((current) => [...current, ...urls].slice(0, MAX_PHOTOS));
+    if (remaining <= 0) return;
+    const uris = await pickLocalImages(remaining);
+    if (uris.length > 0) {
+      setStagedImages((current) => [...current, ...uris].slice(0, MAX_PHOTOS));
     }
   }
 
@@ -169,7 +190,6 @@ export function useSupportChat() {
     stagedImages,
     pickImages,
     removeImage,
-    uploadingImages,
     localFaqs,
     messages: history.messages,
     loading: activeQuery.isLoading,

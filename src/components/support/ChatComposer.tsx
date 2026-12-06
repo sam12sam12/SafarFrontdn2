@@ -15,12 +15,12 @@ type Props = {
   /** Called once a recording finishes; the caller uploads and sends it. */
   onSendVoice: (uri: string, durationSeconds: number) => void | Promise<void>;
   sending?: boolean;
-  /** Local photo URIs already uploaded and waiting in the composer tray. */
+  /** Local photo URIs waiting in the composer tray — nothing is uploaded
+   * until the message is actually sent. */
   stagedImages?: string[];
-  /** Opens the library and appends the uploaded photos to the tray. */
+  /** Opens the library and appends the picked photos to the tray. */
   onPickImages?: () => void;
   onRemoveImage?: (uri: string) => void;
-  uploadingImages?: boolean;
 };
 
 function formatDuration(milliseconds: number) {
@@ -41,7 +41,6 @@ export function ChatComposer({
   stagedImages = [],
   onPickImages,
   onRemoveImage,
-  uploadingImages,
 }: Props) {
   const { t } = useTranslation();
   const recorder = useVoiceRecorder({ onSend: onSendVoice });
@@ -114,15 +113,10 @@ export function ChatComposer({
       <View className="flex-row items-end gap-1.5 px-3">
         <Ripple
           onPress={onPickImages}
-          disabled={uploadingImages}
           accessibilityLabel={t("support.attachPhotos")}
           className="w-10 h-10 rounded-full items-center justify-center"
         >
-          <Icon
-            name={uploadingImages ? "hourglass-empty" : "photo-library"}
-            size={21}
-            color={uploadingImages ? colors.primary : colors.muted}
-          />
+          <Icon name="photo-library" size={21} color={colors.muted} />
         </Ripple>
 
         <Ripple
