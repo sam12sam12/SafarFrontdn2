@@ -44,7 +44,10 @@ export function RouteStrip({
         className,
       )}
     >
-      <View className="flex-1">
+      {/* `items-start` keeps the departure group on the strip's leading corner
+          in both directions — the inner row is forced LTR for the time, so a
+          stretched column would otherwise leave it floating toward the middle. */}
+      <View className="flex-1 items-start">
         <View className="flex-row items-baseline gap-1" style={{ direction: "ltr" }}>
           <Text className={cn("text-xl font-bold", strong)}>{departTime}</Text>
           <Text className={cn("text-sm font-semibold", soft)}>{departPeriod}</Text>

@@ -107,9 +107,10 @@ export function PassengerTripBookingCard({
             </Text>
           )}
         </View>
+        {/* Service type — same soft violet/blue chips as the trip details hero. */}
         <Badge
           label={vip ? t("driver.vipFamily") : t("driver.shared")}
-          tone={featured ? "dark" : vip ? "violet" : "blue"}
+          tone={vip ? "violet" : "blue"}
           compact
         />
       </View>
@@ -204,7 +205,17 @@ export function PassengerTripBookingCard({
 
       <View className="flex-row items-center gap-2">
         <View className="items-center">
-          <MiniCabin seats={booking.seats} width={44} />
+          <View
+            className={cn(
+              featured && "rounded-md border border-card/15 bg-card/10 p-1",
+            )}
+          >
+            <MiniCabin
+              seats={booking.seats}
+              width={44}
+              variant={featured ? "glass" : "default"}
+            />
+          </View>
           <Text className={cn("text-[10px] font-bold mt-0.5", softText)}>{seatText}</Text>
         </View>
 
