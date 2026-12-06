@@ -59,7 +59,6 @@ export default function PaymentsScreen() {
           trip={trip}
           driver={driver ?? undefined}
           form={form}
-          seatFallback={seatIds[0] ?? "02"}
           refreshing={isRefreshing}
           onRefresh={onRefresh}
         />

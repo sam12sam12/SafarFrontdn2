@@ -6,7 +6,6 @@ import { Text, TextInput, View } from "react-native";
 import { CheckoutInputShell } from "@/components/screensSections/CheckoutSections/CheckoutInputShell";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { Field } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { SelectMenuSheet, type SelectOption } from "@/components/ui/SelectMenuSheet";
@@ -20,8 +19,8 @@ type Props = {
   luggageLabel: (luggage: string) => string;
 };
 
-/** Name, phone, luggage and the free-text note — one card, so the checkout
- * screen never holds form JSX. */
+/** Name, phone and luggage — one card, so the checkout screen never holds
+ * form JSX. */
 export function CheckoutPassengerCard({ control, luggageLabel }: Props) {
   const { t } = useTranslation();
   const [luggageSheet, setLuggageSheet] = useState(false);
@@ -111,22 +110,6 @@ export function CheckoutPassengerCard({ control, luggageLabel }: Props) {
           )}
         />
       </View>
-
-      <Controller
-        control={control}
-        name="note"
-        render={({ field }) => (
-          <Field
-            className="mt-3"
-            label={t("payment.note")}
-            placeholder={t("payment.notePlaceholder")}
-            value={field.value ?? ""}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            multiline
-          />
-        )}
-      />
     </Card>
   );
 }
