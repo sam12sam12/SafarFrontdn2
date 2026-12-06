@@ -24,7 +24,7 @@ export function BookingDetailState({ loading }: { loading: boolean }) {
           title={t("owner.bookingNotFound")}
           description={t("owner.bookingNotFoundBody")}
           actionLabel={t("owner.bookingsTitle")}
-          onAction={() => router.replace("/owner/bookings")}
+          onAction={() => router.dismissTo("/owner/bookings")}
         />
       )}
     </Screen>

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { TripSummaryCard } from "@/components/passenger/TripSummaryCard";
+import { BookingSeatsCard } from "@/components/screensSections/BookingConfirmedSections/BookingSeatsCard";
 import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { showToast } from "@/components/ui/Toast";
@@ -14,6 +15,7 @@ import { formatTripDate } from "@/lib/dates";
 import { useCancelBookingMutation } from "@/lib/queries/bookingsQueries";
 import { useDriverQuery } from "@/lib/queries/driversQueries";
 
+import { BookingNotConfirmedContent } from "./BookingNotConfirmedContent";
 import { TicketActions } from "./TicketActions";
 import { TicketCard } from "./TicketCard";
 import { TicketPassengersCard } from "./TicketPassengersCard";
@@ -36,6 +38,12 @@ export function TicketScreenContent({ booking, trip, fromCache }: Props) {
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
   const canCancel = booking.status === "new" || booking.status === "confirmed";
+
+  // The QR pass only exists for an accepted booking — a pending request shows
+  // its own status screen instead of a ticket.
+  if (booking.status !== "confirmed") {
+    return <BookingNotConfirmedContent booking={booking} trip={trip} />;
+  }
 
   const share = () =>
     shareMessage({
@@ -80,6 +88,7 @@ export function TicketScreenContent({ booking, trip, fromCache }: Props) {
       <View className="px-4 gap-3">
         <TicketCard booking={booking} trip={trip} locale={i18n.language} fromCache={fromCache} />
         <TicketPassengersCard booking={booking} />
+        <BookingSeatsCard booking={booking} trip={trip} />
         <TicketPaymentCard booking={booking} />
         <TripSummaryCard trip={trip} driver={driver ?? undefined} />
         <TicketActions
@@ -91,7 +100,7 @@ export function TicketScreenContent({ booking, trip, fromCache }: Props) {
             if (await callPhone(driver?.phone)) return;
             showToast("info", t("common.callDriver"), t("ticket.noDriverPhone"));
           }}
-          onSupport={() => router.push("/passenger/support")}
+          onSupport={() => router.dismissTo("/passenger/support")}
           onTrip={() => router.push({ pathname: "/passenger/trip/[id]", params: { id: trip.id } })}
           onCancel={() => setCancelOpen(true)}
         />

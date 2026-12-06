@@ -106,9 +106,9 @@ export function TripStatusCard(props: Props) {
         <Text className="text-2xs font-bold uppercase tracking-[0.9px] text-muted">
           {myBooking ? t("trip.bookedSeat") : t("trip.noSeat")}
         </Text>
-        <Text className="text-base-lg font-bold text-text mt-0.5">
+        <Text className="text-base-lg font-bold text-text mt-0.5" numberOfLines={1}>
           {myBooking
-            ? t("trip.seatFrontWindow", { seat: myBooking.seats[0] })
+            ? `${t("common.seat")} ${myBooking.seats.join(" · ")}`
             : available > 0
               ? t("trip.chooseSeat")
               : t("trip.allSeatsBooked")}
@@ -119,7 +119,11 @@ export function TripStatusCard(props: Props) {
           {myBooking?.passengerName ?? `${formatNumber(price)} AFN`}
         </Text>
         <Text className="text-2xs text-secText mt-0.5">
-          {myBooking ? t("trip.ticketConfirmed") : t("trip.departsAt", { time: departLabel })}
+          {myBooking
+            ? myBooking.status === "new"
+              ? t("bookings.statusPending")
+              : t("trip.ticketConfirmed")
+            : t("trip.departsAt", { time: departLabel })}
         </Text>
       </View>
     </Card>

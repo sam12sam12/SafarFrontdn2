@@ -52,7 +52,7 @@ export default function BookingConfirmedScreen() {
           <HeaderIcon
             icon="close"
             accessibilityLabel={t("common.close")}
-            onPress={() => router.replace("/passenger")}
+            onPress={() => router.dismissTo("/passenger")}
           />
         }
       />
@@ -75,7 +75,7 @@ export default function BookingConfirmedScreen() {
                   boardingCutoff={`${minusMinutes(trip.departTime, 30)} ${trip.departPeriod}`}
                 />
               )}
-              <ConfirmedActions bookingId={booking.id} />
+              <ConfirmedActions bookingId={booking.id} pending={pending} />
             </View>
           ) : null}
         </View>

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
 import { cn } from "@/utils/cn";
@@ -13,7 +12,6 @@ type Props = {
   className?: string;
   contentClassName?: string;
   scroll?: boolean;
-  topInset?: boolean;
   /** light background screens (hero/onboarding) can opt out */
   background?: string;
   /** Screen chrome pinned above the scroll area — a header passed here never
@@ -32,7 +30,6 @@ export function Screen({
   className,
   contentClassName,
   scroll = true,
-  topInset = true,
   background = "bg-mainBack",
   header,
   refreshing,
@@ -40,14 +37,12 @@ export function Screen({
   footer,
   floatingFooter = false,
 }: Props) {
-  const insets = useSafeAreaInsets();
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
 
+  // Top and bottom system insets are applied once by the root layout / role
+  // stack, so a screen (and the header pinned inside it) never pads again.
   return (
-    <View
-      className={cn("flex-1", background, className)}
-      style={topInset ? { paddingTop: insets.top } : undefined}
-    >
+    <View className={cn("flex-1", background, className)}>
       {header}
 
       {scroll ? (

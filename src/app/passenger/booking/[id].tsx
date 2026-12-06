@@ -44,7 +44,10 @@ export default function BookingTicketScreen() {
 
   return (
     <Screen contentClassName="pb-10">
-      <AppHeader title={t("ticket.title")} subtitle={booking.code} />
+      <AppHeader
+        title={booking.status === "confirmed" ? t("ticket.title") : t("ticket.requestTitle")}
+        subtitle={booking.code}
+      />
       <TicketScreenContent booking={booking} trip={trip} fromCache={ticket.fromCache} />
     </Screen>
   );

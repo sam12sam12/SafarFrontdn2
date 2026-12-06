@@ -83,7 +83,7 @@ export default function OwnerChatScreen() {
   }
 
   return (
-    <Screen scroll={false} topInset={false}>
+    <Screen scroll={false}>
       <AppHeader
         title={conversation?.passengerName ?? t("owner.chat.passenger")}
         subtitle={conversation?.topic}

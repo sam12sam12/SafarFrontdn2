@@ -59,7 +59,7 @@ export default function OwnerSettingsScreen() {
               icon: "forum",
               label: t("owner.chat.title"),
               sub: t("owner.settingsChatsSub"),
-              onPress: () => router.push("/owner/chats"),
+              onPress: () => router.dismissTo("/owner/chats"),
             },
             {
               icon: "support-agent",

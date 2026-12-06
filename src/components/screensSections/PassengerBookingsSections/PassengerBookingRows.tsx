@@ -140,7 +140,7 @@ export function BookingRowItem({
       trip={row.trip}
       rejected={row.kind === "rejected"}
       onBookAgain={() =>
-        router.push({
+        router.navigate({
           pathname: "/passenger",
           params: { from: row.trip.from, to: row.trip.to, date: row.trip.date },
         })
@@ -210,7 +210,7 @@ export function bookingEmptyState(screen: PassengerBookingsScreen) {
         title={t("bookings.emptyTitle")}
         description={t("bookings.emptyMessage")}
         actionLabel={t("common.allTrips")}
-        onAction={() => router.push("/passenger")}
+        onAction={() => router.navigate("/passenger")}
       />
     );
   }

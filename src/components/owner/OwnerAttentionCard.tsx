@@ -72,7 +72,7 @@ export function OwnerAttentionCard({ pendingCount, pendingAmount, cashDue, needs
             label={t("owner.pendingRequests")}
             value={`${pendingCount} · ${formatNumber(pendingAmount)} AFN`}
             tone="warning"
-            onPress={() => router.push("/owner/bookings")}
+            onPress={() => router.navigate("/owner/bookings")}
           />
         </View>
       ) : null}
@@ -83,7 +83,7 @@ export function OwnerAttentionCard({ pendingCount, pendingAmount, cashDue, needs
             label={t("owner.needsDriverTrips")}
             value={String(needsDriverCount)}
             tone="warning"
-            onPress={() => router.push({ pathname: "/owner", params: { status: "needs-driver" } })}
+            onPress={() => router.navigate({ pathname: "/owner", params: { status: "needs-driver" } })}
           />
         </View>
       ) : null}
@@ -93,7 +93,7 @@ export function OwnerAttentionCard({ pendingCount, pendingAmount, cashDue, needs
             icon="payments"
             label={t("owner.cashToCollect")}
             value={`${formatNumber(cashDue)} AFN`}
-            onPress={() => router.push("/owner/bookings")}
+            onPress={() => router.navigate("/owner/bookings")}
           />
         </View>
       ) : null}

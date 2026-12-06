@@ -385,11 +385,11 @@
     "pendingHeader": "Request",
     "pendingBadge": "AWAITING CONFIRMATION",
     "pendingTitle": "Request Sent!",
-    "pendingSubtitle": "We sent your request for {{from}} → {{to}} to the operations desk. Your seats are held until they confirm.",
+    "pendingSubtitle": "We sent your request for {{from}} → {{to}} to the operations desk. The seat is not reserved yet — your ticket appears once the desk confirms it.",
     "pendingHint": "Waiting for the operations desk to accept.",
     "acceptedHint": "Accepted by the operations desk.",
     "pendingNoticeTitle": "Waiting for confirmation",
-    "pendingNoticeBody": "Your seats are held while the desk reviews the request. This page updates as soon as it's accepted or declined.",
+    "pendingNoticeBody": "Your seats stay open to other passengers until the desk accepts the request. This page updates as soon as it is accepted or declined.",
     "hesabpayLegacy": "HesabPay (legacy record)",
     "driverPending": "The driver is confirmed by the desk before departure."
   },
@@ -1439,8 +1439,14 @@
     "calendarFailedSub": "Please try the calendar link again.",
     "noDriverPhone": "The driver phone number is not available yet.",
     "smsBody": "Hello, I am messaging about ticket {{code}}.",
+    "requestTitle": "Booking request",
+    "requestPendingTitle": "Waiting for the desk to confirm",
+    "requestPendingBody": "Your request for seat(s) {{seats}} is with the operations desk. Those seats stay open to other passengers until it is accepted — the ticket appears here the moment it is confirmed.",
     "notValidTitle": "Ticket no longer valid",
-    "notValidBody": "This booking is {{status}}. It cannot be used for boarding."
+    "notValidBody": "This booking is {{status}}. It cannot be used for boarding.",
+    "seatMapTitle": "Seats in this booking",
+    "seatMapPending": "Highlighted seats are the ones you asked for. They stay open to others until the desk accepts your request.",
+    "seatMapConfirmed": "Highlighted seats are reserved for this booking."
   },
   "policies": {
     "title": "Travel terms",

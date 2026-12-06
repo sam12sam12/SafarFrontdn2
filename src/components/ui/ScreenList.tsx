@@ -1,7 +1,6 @@
 import { FlashList, type FlashListProps, type FlashListRef } from "@shopify/flash-list";
 import { useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useScrollDirectionVisible } from "@/hooks/useScrollDirectionVisible";
 import { useScrollToTopOnChange } from "@/hooks/useScrollToTopOnChange";
@@ -30,7 +29,6 @@ type Props<T> = Pick<
   contentContainerClassName?: string;
   className?: string;
   background?: string;
-  topInset?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
   /** Changes whenever the main filters/sort/search change: the list jumps back
@@ -62,13 +60,11 @@ export function ScreenList<T>({
   contentContainerClassName,
   className,
   background = "bg-mainBack",
-  topInset = true,
   refreshing,
   onRefresh,
   scrollKey,
   keyboardShouldPersistTaps = "handled",
 }: Props<T>) {
-  const insets = useSafeAreaInsets();
   const { visible: footerVisible, handleScroll } = useScrollDirectionVisible();
   const listRef = useRef<FlashListRef<T>>(null);
   useScrollToTopOnChange(listRef, scrollKey);
@@ -92,10 +88,8 @@ export function ScreenList<T>({
   }, [itemGap]);
 
   return (
-    <View
-      className={cn("flex-1", background, className)}
-      style={topInset ? { paddingTop: insets.top } : undefined}
-    >
+    // Top and bottom system insets come from the root layout / role stack.
+    <View className={cn("flex-1", background, className)}>
       {header}
 
       <FlashList

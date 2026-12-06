@@ -17,7 +17,7 @@ import { colors } from "@/utils/theme";
  * code, matching the bazar56 flow. */
 function handleBack() {
   if (router.canGoBack()) router.back();
-  else router.replace("/passenger");
+  else router.dismissTo("/passenger");
 }
 
 export default function SignInScreen() {

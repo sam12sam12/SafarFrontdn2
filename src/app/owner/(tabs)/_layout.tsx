@@ -22,14 +22,13 @@ export default function OwnerTabsLayout() {
     0,
   );
 
-  const [primary, card, mainBack, secondaryText, onPrimary, primarySoft, primaryBorder] =
+  const [primary, card, mainBack, secondaryText, onPrimary, primaryBorder] =
     useCSSVariable([
       "--color-primary",
       "--color-card",
       "--color-mainBack",
       "--color-secText",
       "--color-onPrimary",
-      "--color-primarySoft",
       "--color-primaryBorder",
     ]) as string[];
 
@@ -47,8 +46,10 @@ export default function OwnerTabsLayout() {
         selected: { fontSize: 11, fontWeight: "600", color: primary },
       }}
       // Material's default selected pill is the theme's purple secondary
-      // container; tint it with the brand wash instead.
-      indicatorColor={primarySoft}
+      // container, and the prop that recolours it is not honoured on every
+      // platform build — so the pill is off and the selected tab is marked by
+      // the brand-tinted icon and label instead.
+      disableIndicator
       rippleColor={primaryBorder}
       disableTransparentOnScrollEdge
     >

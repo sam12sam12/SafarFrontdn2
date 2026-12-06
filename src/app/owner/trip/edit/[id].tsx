@@ -42,7 +42,7 @@ export default function EditTripScreen() {
           }
           actionLabel={edit.tripQuery.isError ? edit.t("common.retry") : edit.t("owner.tripsTitle")}
           onAction={() =>
-            edit.tripQuery.isError ? edit.tripQuery.refetch() : router.replace("/owner")
+            edit.tripQuery.isError ? edit.tripQuery.refetch() : router.dismissTo("/owner")
           }
         />
       ) : (

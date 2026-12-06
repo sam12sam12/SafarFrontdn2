@@ -43,7 +43,7 @@ export default function OwnerTripDetailsScreen() {
           title={t("owner.tripUnavailable")}
           description={t("owner.tripUnavailableBody")}
           actionLabel={t("owner.tripsTitle")}
-          onAction={() => router.replace("/owner")}
+          onAction={() => router.dismissTo("/owner")}
         />
       ) : (
         <View className="px-4 gap-3">

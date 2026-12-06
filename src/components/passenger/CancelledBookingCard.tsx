@@ -66,17 +66,19 @@ export function CancelledBookingCard({ booking, trip, rejected = false, onBookAg
         dateText={formatDateWithYear(trip.date, i18n.language)}
       />
 
-      <View className="flex-row items-center justify-between gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-3 py-2.5">
-        <View className="flex-row items-center gap-1.5 flex-1">
-          <Icon
-            name={refunded ? "check-circle" : refundPending ? "hourglass-top" : "schedule"}
-            size={14}
-            color={refunded ? colors.success : refundPending ? colors.warning : colors.secText}
-          />
-          <Text className="text-xs font-semibold text-secText" numberOfLines={2}>
-            {rejected
-              ? t("bookings.rejectedNote")
-              : refunded
+      {/* A declined request closes on its own terms: no refund line and no
+          "book again" prompt under it. Only a passenger cancellation keeps the
+          refund state and the one-tap rebook. */}
+      {!rejected && (
+        <View className="flex-row items-center justify-between gap-2 mt-3 rounded-base bg-elevated border border-secBorder px-3 py-2.5">
+          <View className="flex-row items-center gap-1.5 flex-1">
+            <Icon
+              name={refunded ? "check-circle" : refundPending ? "hourglass-top" : "schedule"}
+              size={14}
+              color={refunded ? colors.success : refundPending ? colors.warning : colors.secText}
+            />
+            <Text className="text-xs font-semibold text-secText" numberOfLines={2}>
+              {refunded
                 ? t("bookings.refunded", {
                     amount: `${booking.amount.toLocaleString("en-US")} ${t("common.afn")}`,
                   })
@@ -85,17 +87,18 @@ export function CancelledBookingCard({ booking, trip, rejected = false, onBookAg
                       amount: `${booking.amount.toLocaleString("en-US")} ${t("common.afn")}`,
                     })
                   : t("bookings.noCharge")}
-          </Text>
+            </Text>
+          </View>
+          <AppButton
+            label={t("bookings.bookAgain")}
+            onPress={onBookAgain}
+            variant="ghost"
+            size="xs"
+            icon="replay"
+            iconPosition="left"
+          />
         </View>
-        <AppButton
-          label={t("bookings.bookAgain")}
-          onPress={onBookAgain}
-          variant="ghost"
-          size="xs"
-          icon="replay"
-          iconPosition="left"
-        />
-      </View>
+      )}
     </Card>
   );
 }

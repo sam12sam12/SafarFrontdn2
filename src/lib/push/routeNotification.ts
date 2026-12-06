@@ -24,15 +24,15 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
     } else if (role === "driver") {
       router.push("/driver/support");
     } else {
-      router.push(role === "owner" ? "/owner/chats" : "/passenger/support");
+      // Tab destinations switch tabs instead of stacking a route on top.
+      router.navigate(role === "owner" ? "/owner/chats" : "/passenger/support");
     }
     return;
   }
 
   if (type === "support_reply") {
-    router.push(
-      role === "owner" ? "/owner/chats" : role === "driver" ? "/driver/support" : "/passenger/support",
-    );
+    if (role === "driver") router.push("/driver/support");
+    else router.navigate(role === "owner" ? "/owner/chats" : "/passenger/support");
     return;
   }
 
@@ -44,11 +44,11 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
     } else if (role === "driver" && tripId) {
       router.push({ pathname: "/driver/trip/[id]", params: { id: tripId } });
     } else if (role === "driver") {
-      router.push("/driver");
+      router.navigate("/driver");
     } else if (bookingId) {
       router.push({ pathname: "/passenger/booking/[id]", params: { id: bookingId } });
     } else {
-      router.push("/passenger/bookings");
+      router.navigate("/passenger/bookings");
     }
     return;
   }
@@ -59,17 +59,17 @@ export function routeNotification(router: Router, data: Record<string, unknown>)
     } else if (role === "owner" && tripId) {
       router.push({ pathname: "/owner/trip/[id]", params: { id: tripId } });
     } else if (role === "driver") {
-      router.push("/driver");
+      router.navigate("/driver");
     } else if (tripId) {
       router.push({ pathname: "/passenger/trip/[id]", params: { id: tripId } });
     } else {
-      router.push("/passenger/bookings");
+      router.navigate("/passenger/bookings");
     }
     return;
   }
 
   if (type === "payout_paid") {
-    router.push("/driver/stats");
+    router.navigate("/driver/stats");
     return;
   }
 

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { BookingSeatsCard } from "@/components/screensSections/BookingConfirmedSections/BookingSeatsCard";
 import { TripMilestonesCard } from "@/components/screensSections/PassengerTripSections/TripMilestonesCard";
 import { TripStatusCard } from "@/components/screensSections/PassengerTripSections/TripStatusCard";
 import { TripTicketActions } from "@/components/screensSections/PassengerTripSections/TripTicketActions";
@@ -12,7 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import type { useTripDetail } from "@/hooks/useTripDetail";
 import { formatTripDate } from "@/lib/dates";
 
-/** Hero → own-ticket actions → map → live status → corridor milestones. */
+/** Hero → own seats → own-ticket actions → map → live status → milestones. */
 export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDetail> }) {
   const router = useRouter();
   const { i18n } = useTranslation();
@@ -33,10 +34,15 @@ export function TripDetailBody({ detail }: { detail: ReturnType<typeof useTripDe
         dateText={formatTripDate(trip.date, i18n.language)}
       />
 
+      {/* A booking on this departure — confirmed or still a request — shows
+       * which seats it holds, so the ticket never has to be opened to know. */}
+      {myBooking ? <BookingSeatsCard booking={myBooking} trip={trip} /> : null}
+
       {myBooking ? (
         <TripTicketActions
           trip={trip}
           driverPhone={driver?.phone}
+          seats={myBooking.seats}
           canCancel={detail.status === "scheduled"}
           onCancel={() => detail.setCancelOpen(true)}
         />

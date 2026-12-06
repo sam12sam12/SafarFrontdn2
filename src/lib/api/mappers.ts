@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from "react-native";
 
-import { absoluteUrl } from "./client";
+import { absoluteUrl } from "./absoluteUrl";
 import type { Driver, Trip, TripDriver } from "./types";
 
 /** A driver as the API sends it: the same record, but the photo is a URL the
@@ -26,8 +26,11 @@ export type TripDTO = Omit<Trip, "driver"> & { driver?: TripDriverDTO };
 
 /** Wrap the embedded captain's photo URL once, same as the roster mapper. */
 export function toTrip(dto: TripDTO): Trip {
-  if (!dto.driver) return dto;
-  const { photoUrl, ...driver } = dto.driver;
+  const source = dto.driver;
+  // The captain is embedded data, not a guarantee: an older API build can
+  // send just an id here, and a spread of a non-object would throw mid-render.
+  if (!source || typeof source !== "object") return dto as Trip;
+  const { photoUrl, ...driver } = source as TripDriverDTO;
   const uri = absoluteUrl(photoUrl);
   return { ...dto, driver: { ...driver, photo: uri ? { uri } : undefined } };
 }

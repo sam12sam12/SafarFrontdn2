@@ -36,7 +36,7 @@ export function CabinManifest({
   const bookingFor = (id: string) =>
     bookings.find(
       (booking) =>
-        (booking.status === "confirmed" || booking.status === "new") &&
+        booking.status === "confirmed" &&
         booking.seats.includes(id),
     );
   const captain = driverName?.replace(/^Ustad\s+/, "");

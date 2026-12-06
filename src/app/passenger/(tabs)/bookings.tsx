@@ -71,7 +71,7 @@ export default function PassengerBookingsScreen() {
       getItemType={(row) => row.kind}
       itemGap={12}
       contentContainerClassName="px-4 pb-8"
-      listFooter={<AppButton label={t("home.checkAvailable")} onPress={() => router.push("/passenger")} variant="outline" size="sm" pill icon="search" iconPosition="left" className="mt-1" />}
+      listFooter={<AppButton label={t("home.checkAvailable")} onPress={() => router.navigate("/passenger")} variant="outline" size="sm" pill icon="search" iconPosition="left" className="mt-1" />}
       empty={bookingEmptyState(screen)}
       renderItem={({ item }) => <BookingRowItem row={item} screen={screen} />}
       refreshing={refreshing}

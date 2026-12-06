@@ -40,7 +40,7 @@ export default function OwnerDriverProfileScreen() {
           title={t("owner.driverNotFound")}
           description={t("owner.driverNotFoundBody")}
           actionLabel={t("owner.driversTitle")}
-          onAction={() => router.replace("/owner/drivers")}
+          onAction={() => router.dismissTo("/owner/drivers")}
         />
       </Screen>
     );

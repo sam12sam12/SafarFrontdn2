@@ -90,7 +90,7 @@ export function AboutConnectCard() {
         size="sm"
         icon="support-agent"
         iconPosition="left"
-        onPress={() => router.push("/passenger/support")}
+        onPress={() => router.dismissTo("/passenger/support")}
       />
     </Card>
   );

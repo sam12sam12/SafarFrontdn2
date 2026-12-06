@@ -39,12 +39,8 @@ api.interceptors.request.use(async (config) => {
 
 type Envelope<T> = { success: boolean; data: T; message?: string };
 
-/** Absolute URL for a path the API returned (e.g. a driver photo). */
-export function absoluteUrl(path?: string | null) {
-  if (!path) return undefined;
-  if (path.startsWith("http")) return path;
-  return `${API_BASE_URL}${path}`;
-}
+// Lives in its own leaf module so mappers never depend on this one.
+export { absoluteUrl } from "./absoluteUrl";
 
 export async function getData<T>(
   url: string,

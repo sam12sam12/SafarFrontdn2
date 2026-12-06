@@ -14,6 +14,8 @@ export default function TripDetailsScreen() {
   const detail = useTripDetail(id);
   const { t, trip, tripQuery, myBooking } = detail;
 
+  // The sticky fare bar only exists while there is something to book; a
+  // passenger who already holds this trip sees their seats instead.
   return (
     <Screen
       refreshing={tripQuery.isRefetching}
@@ -21,9 +23,9 @@ export default function TripDetailsScreen() {
         tripQuery.refetch();
         detail.bookingsQuery.refetch();
       }}
-      contentClassName="pb-28"
+      contentClassName={myBooking ? "pb-8" : "pb-28"}
       footer={
-        trip ? (
+        trip && !myBooking ? (
           <TripFooter
             tripId={trip.id}
             price={trip.price}
