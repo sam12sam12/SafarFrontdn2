@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { showToast } from "@/components/ui/Toast";
+import { callPhone, sendSms } from "@/lib/actions";
 import type { Driver } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
@@ -40,8 +41,10 @@ export function DriverRow({ driver, onPress }: Props) {
   const status = STATUS[driver.status];
   // Drivers added without a car carry the roster placeholder; the tile is
   // then dropped instead of printing two em dashes.
-  const hasCar = driver.plate !== "—" && driver.vehicleModel !== "—";
-  const car = driver.vehicleModel.replace(/\s+\d{4}$/, "");
+  	const hasCar = driver.plate !== "—" && driver.vehicleModel !== "—";
+	const car = driver.vehicleModel.replace(/\s+\d{4}$/, "");
+	const contactFailed = () =>
+		showToast("error", t("owner.contactFailed"), t("owner.contactFailedBody"));
 
   return (
     <Card className="p-0 overflow-hidden">
@@ -110,8 +113,10 @@ export function DriverRow({ driver, onPress }: Props) {
           variant="secondary"
           size="sm"
           className="flex-1"
-          onPress={() => showToast("info", t("owner.calling"), driver.phone)}
-        />
+          		  onPress={async () => {
+			if (!(await callPhone(driver.phone))) contactFailed();
+		  }}
+		/>
         <AppButton
           label={t("owner.message")}
           icon="sms"
@@ -119,8 +124,10 @@ export function DriverRow({ driver, onPress }: Props) {
           variant="ghost"
           size="sm"
           className="flex-1"
-          onPress={() => showToast("success", t("owner.smsSent"), driver.phone)}
-        />
+          		  onPress={async () => {
+			if (!(await sendSms(driver.phone))) contactFailed();
+		  }}
+		/>
       </View>
     </Card>
   );

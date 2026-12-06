@@ -158,7 +158,16 @@ export type Booking = {
 
 export type OwnerStats = {
   monthLabel: string;
+  booked: number;
+  collected: number;
+  pendingAmount: number;
+  pendingBookings: number;
+  driverShare: number;
+  payoutsPaid: number;
+  driverBalance: number;
+  /** @deprecated use `booked` */
   revenue: number;
+  /** @deprecated use `driverShare` */
   driverPay: number;
   trips: number;
   seatsSold: number;
@@ -167,12 +176,25 @@ export type OwnerStats = {
   avgBookingValue: number;
   carsFullPct: number;
   cancelled: number;
+  rejected: number;
   cancelledPct: number;
   weekly: { label: string; value: number; date?: string }[];
   byService: { label: string; value: number; pct: number }[];
   byPayment: { label: string; value: number; pct: number }[];
   byDirection: { label: string; value: number; pct: number }[];
   topDrivers: { driverId: string; value: number; revenue: number }[];
+};
+
+export type DriverPayout = {
+  id: string;
+  label: string;
+  meta: string;
+  amount: number;
+  status: "pending" | "paid";
+  periodStart: string;
+  paidAt: string | null;
+  tripsCount: number;
+  note: string | null;
 };
 
 export type DriverStats = {
@@ -193,7 +215,7 @@ export type DriverStats = {
   weekly: { label: string; value: number }[];
   byDirection: { label: string; value: number }[];
   byService: { label: string; value: number }[];
-  payouts: { id: string; label: string; meta: string; amount: number }[];
+  payouts: DriverPayout[];
   lifetimeTrips: number;
   lifetimeKm: number;
 };

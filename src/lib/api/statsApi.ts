@@ -13,6 +13,14 @@ export async function getDriverStats(range: StatsRange): Promise<DriverStats> {
   return getData<DriverStats>("/stats/driver", { range });
 }
 
+/** One roster driver's month, for an owner/admin. */
+export async function getDriverStatsForOwner(
+  driverId: string,
+  range: StatsRange,
+): Promise<DriverStats> {
+  return getData<DriverStats>(`/stats/drivers/${driverId}`, { range });
+}
+
 // ── The signed-in account's own profile ──
 export async function getProfile(): Promise<PassengerProfile> {
   return getData<PassengerProfile>("/users/me");

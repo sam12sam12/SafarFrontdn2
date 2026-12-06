@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
 import { OwnerBookingFilters } from "@/components/owner/OwnerBookingFilters";
+import { OwnerSettingsButton } from "@/components/owner/OwnerSettingsButton";
 import { OwnerTripBookingsCard } from "@/components/owner/OwnerTripBookingsCard";
 import { OwnerBookingsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -20,6 +21,7 @@ export default function OwnerBookingsScreen() {
         title={t("owner.bookingsTitle")}
         subtitle={t("owner.bookingsSubtitle")}
         showBack={false}
+        right={<OwnerSettingsButton />}
       />
       <View className="px-4 pt-1">
         <Field
@@ -47,6 +49,23 @@ export default function OwnerBookingsScreen() {
 
   // Cards are grouped by departure, so a loaded bookings page with the trips
   // query still in flight would render an empty board with no skeleton.
+  if (board.bookingsQuery.isError || board.tripsQuery.isError) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => {
+            board.bookingsQuery.refetch();
+            board.tripsQuery.refetch();
+          }}
+        />
+      </Screen>
+    );
+  }
+
   if (board.bookingsQuery.isLoading || board.tripsQuery.isLoading) {
     return (
       <Screen contentClassName="pb-8" header={header}>

@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { DriverRow } from "@/components/owner/DriverRow";
+import { OwnerSettingsButton } from "@/components/owner/OwnerSettingsButton";
 import { OwnerDriversSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -24,6 +25,7 @@ export default function OwnerDriversScreen() {
         title={t("owner.driversTitle")}
         subtitle={t("owner.driversSubtitle")}
         showBack={false}
+        right={<OwnerSettingsButton />}
       />
       <View className="px-4 pt-1">
         <Field
@@ -42,6 +44,20 @@ export default function OwnerDriversScreen() {
       </View>
     </View>
   );
+
+  if (board.driversQuery.isError) {
+    return (
+      <Screen contentClassName="pb-8" header={header}>
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => board.driversQuery.refetch()}
+        />
+      </Screen>
+    );
+  }
 
   if (board.driversQuery.isLoading) {
     return (

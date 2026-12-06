@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { OwnerAttentionCard } from "@/components/owner/OwnerAttentionCard";
 import { OwnerNextTripCard } from "@/components/owner/OwnerNextTripCard";
 import { OwnerTripsFilters } from "@/components/screensSections/OwnerTripsSections/OwnerTripsFilters";
 import { Card } from "@/components/ui/Card";
@@ -41,17 +42,23 @@ export function OwnerTripsListHeader({ board }: { board: Board }) {
   const router = useRouter();
   const { upcoming } = board;
 
-  if (!upcoming) return null;
-
   return (
     <View className="mt-3 mb-3">
+      <OwnerAttentionCard
+        pendingCount={board.pendingCount}
+        pendingAmount={board.pendingAmount}
+        cashDue={board.cashDue}
+        needsDriverCount={board.needsDriverCount}
+      />
+      {!upcoming ? null : (
       <OwnerNextTripCard
         trip={upcoming}
         driver={board.driverOf(upcoming.driverId)}
-        onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })}
-      />
-    </View>
-  );
+        		  onPress={() => router.push({ pathname: "/owner/trip/[id]", params: { id: upcoming.id } })}
+		/>
+      )}
+	  </View>
+	);
 }
 
 export function OwnerTripsEmptyCard({ board }: { board: Board }) {

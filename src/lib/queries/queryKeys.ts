@@ -18,6 +18,7 @@ export const QUERY_KEYS = {
     list: (filter?: TripFilter) => ["trips", "list", filter ?? {}] as const,
     detail: (tripId: string) => ["trips", "detail", tripId] as const,
     seats: (tripId: string) => ["trips", "seats", tripId] as const,
+    bookings: (tripId: string) => ["trips", "bookings", tripId] as const,
   },
   bookings: {
     all: ["bookings"] as const,
@@ -36,8 +37,13 @@ export const QUERY_KEYS = {
     trip: (tripId: string) => ["driverApp", "trip", tripId] as const,
   },
   stats: {
+    all: ["stats"] as const,
     owner: (range: string) => ["stats", "owner", range] as const,
-    driver: (range: string) => ["stats", "driver", range] as const,
+    driver: (range: string, driverId = "me") => ["stats", "driver", driverId, range] as const,
+  },
+  payouts: {
+    all: ["payouts"] as const,
+    driver: (driverId: string) => ["payouts", "driver", driverId] as const,
   },
   profile: ["profile"] as const,
   savedPassengers: ["passengers", "saved"] as const,

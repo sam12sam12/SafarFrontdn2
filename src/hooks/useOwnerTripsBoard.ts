@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +8,7 @@ import type {
   StatusFilter,
 } from "@/components/owner/OwnerTripFilterSheets";
 import { useRefreshQueries } from "@/hooks/useRefreshQueries";
+import { useBookingsQuery } from "@/lib/queries/bookingsQueries";
 import { useDriversQuery } from "@/lib/queries/driversQueries";
 import { useUnreadCountQuery } from "@/lib/queries/notificationsQueries";
 import { useTripsQuery } from "@/lib/queries/tripsQueries";
@@ -24,6 +26,7 @@ const STATUS_LABEL_KEY: Record<Exclude<StatusFilter, "all">, string> = {
   boarding: "owner.filterBoarding",
   scheduled: "owner.filterScheduled",
   full: "owner.filterFull",
+  "needs-driver": "owner.filterNeedsDriver",
 };
 
 /**
@@ -32,11 +35,14 @@ const STATUS_LABEL_KEY: Record<Exclude<StatusFilter, "all">, string> = {
  */
 export function useOwnerTripsBoard() {
   const { t, i18n } = useTranslation();
+  const { status: statusParam } = useLocalSearchParams<{ status?: string }>();
 
   const [day, setDay] = useState(DEMO_TODAY);
   const [routeFilter, setRouteFilter] = useState<RouteFilter>("all");
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+    statusParam === "needs-driver" ? "needs-driver" : "all",
+  );
 
   const [dateSheet, setDateSheet] = useState(false);
   const [routeSheet, setRouteSheet] = useState(false);
@@ -46,14 +52,27 @@ export function useOwnerTripsBoard() {
   const [search, setSearch] = useState("");
 
   const tripsQuery = useTripsQuery({
-    status: ["scheduled", "boarding", "on-road", "full", "draft"],
+    status: ["scheduled", "boarding", "on-road", "full", "needs-driver", "draft"],
   });
   const driversQuery = useDriversQuery();
+  const bookingsQuery = useBookingsQuery("owner");
   const { isRefreshing, onRefresh } = useRefreshQueries(refreshOwnerTripsBoard());
   const { count: unread } = useUnreadCountQuery("owner");
 
   const trips = tripsQuery.data;
   const drivers = driversQuery.data;
+  const bookings = bookingsQuery.data;
+  const pending = (bookings ?? []).filter((booking) => booking.status === "new");
+  const pendingAmount = pending.reduce((sum, booking) => sum + booking.amount, 0);
+  const cashDue = (bookings ?? [])
+    .filter(
+      (booking) =>
+        (booking.status === "confirmed" || booking.status === "completed") &&
+        booking.paymentStatus === "unpaid" &&
+        !booking.paymentCollectedAt,
+    )
+    .reduce((sum, booking) => sum + booking.amount, 0);
+  const needsDriverCount = (trips ?? []).filter((trip) => trip.status === "needs-driver").length;
 
   const onDay = useMemo(
     () => (trips ?? []).filter((trip) => trip.date === day && trip.status !== "completed"),
@@ -122,7 +141,12 @@ export function useOwnerTripsBoard() {
     tripsQuery,
     driversQuery,
     unread,
-    tripCount: (trips ?? []).length,
+    tripCount: onDay.length,
+    bookingsQuery,
+    pendingCount: pending.length,
+    pendingAmount,
+    cashDue,
+    needsDriverCount,
     day,
     setDay,
     search,

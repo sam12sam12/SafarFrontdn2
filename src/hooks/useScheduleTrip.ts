@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -21,6 +21,7 @@ export const LAST_STEP = 3;
 
 export function useScheduleTrip() {
   const router = useRouter();
+  const { driverId } = useLocalSearchParams<{ driverId?: string }>();
   const { t, i18n } = useTranslation();
   const schedule = useScheduleTripMutation();
   const schema = useScheduleTripSchema();
@@ -39,6 +40,12 @@ export function useScheduleTrip() {
 
   const values = useWatch({ control });
   const hasChanges = useHasChanges(values, defaultValues);
+
+  // Opening "Give trip" from a driver profile carries the driver into the
+  // form, so the owner does not have to pick the same person twice.
+  useEffect(() => {
+    if (driverId) setValue("driverId", driverId, { shouldValidate: true });
+  }, [driverId, setValue]);
 
   const cityName = (city: City) => t(`common.${city.toLowerCase()}`);
 

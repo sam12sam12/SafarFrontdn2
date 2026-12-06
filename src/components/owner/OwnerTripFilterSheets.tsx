@@ -5,7 +5,13 @@ import type { IconName } from "@/components/ui/Icon";
 
 export type RouteFilter = "all" | "to-kabul" | "to-kandahar";
 export type KindFilter = "all" | "shared" | "vip";
-export type StatusFilter = "all" | "on-road" | "boarding" | "scheduled" | "full";
+export type StatusFilter =
+  | "all"
+  | "on-road"
+  | "boarding"
+  | "scheduled"
+  | "full"
+  | "needs-driver";
 
 type Spec<T extends string> = { value: T; labelKey: string; icon: IconName };
 
@@ -27,6 +33,7 @@ const STATUS_SPEC: Spec<StatusFilter>[] = [
   { value: "boarding", labelKey: "owner.filterBoarding", icon: "login" },
   { value: "scheduled", labelKey: "owner.filterScheduled", icon: "schedule" },
   { value: "full", labelKey: "owner.filterFull", icon: "event-seat" },
+  { value: "needs-driver", labelKey: "owner.filterNeedsDriver", icon: "person-search" },
 ];
 
 function useOptions<T extends string>(spec: Spec<T>[]): SelectOption<T>[] {

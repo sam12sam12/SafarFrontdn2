@@ -1,11 +1,17 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
 
+import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
 import { AppButton } from "@/components/ui/AppButton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { showToast } from "@/components/ui/Toast";
 import type { useOwnerDriverProfile } from "@/hooks/useOwnerDriverProfile";
+import { sendSms } from "@/lib/actions";
+import { apiErrorMessage } from "@/lib/api/client";
+import { useDeleteDriverMutation } from "@/lib/queries/driversQueries";
 import { formatNumber } from "@/lib/format";
 import { colors } from "@/utils/theme";
 
@@ -15,8 +21,35 @@ export function OwnerDriverDocumentsCard({
 }: {
   profile: ReturnType<typeof useOwnerDriverProfile>;
 }) {
-  const { t, driver, permitDays } = profile;
-  if (!driver) return null;
+  	const { t, driver, permitDays } = profile;
+	const router = useRouter();
+	const [confirming, setConfirming] = useState(false);
+	const remove = useDeleteDriverMutation();
+	if (!driver) return null;
+
+	const remind = async () => {
+		if (!(await sendSms(driver.phone))) {
+			showToast("error", t("owner.contactFailed"), t("owner.contactFailedBody"));
+		}
+	};
+
+	const confirmRemove = () => {
+		remove.mutate(driver.id, {
+			onSuccess: () => {
+				setConfirming(false);
+				showToast(
+					"success",
+					t("owner.driverDeleted"),
+					t("owner.driverDeletedSub", { name: driver.name }),
+				);
+				router.back();
+			},
+			onError: (error) => {
+				setConfirming(false);
+				showToast("error", t("owner.couldNotDeleteDriver"), apiErrorMessage(error));
+			},
+		});
+	};
 
   const documents = [
     {
@@ -70,13 +103,13 @@ export function OwnerDriverDocumentsCard({
             <Badge label={row.badge} tone={row.tone} compact />
           </View>
         ))}
-        <AppButton
-          label={t("owner.remindRenew")}
-          onPress={() => showToast("info", t("owner.remindRenew"), driver.phone)}
-          variant="warning"
-          size="sm"
-          className="mt-2"
-        />
+        		<AppButton
+		  label={t("owner.remindRenew")}
+		  onPress={remind}
+		  variant="warning"
+		  size="sm"
+		  className="mt-2"
+		/>
       </Card>
 
       {driver.review ? (
@@ -99,11 +132,23 @@ export function OwnerDriverDocumentsCard({
         </Card>
       ) : null}
 
-      <AppButton
-        label={t("owner.removeFleet")}
-        variant="danger"
-        onPress={() => showToast("warning", t("owner.removeFleet"), t("owner.mockDisclaimer"))}
-      />
-    </>
-  );
+      		<AppButton
+		  label={t("owner.removeFleet")}
+		  variant="danger"
+		  onPress={() => setConfirming(true)}
+		/>
+
+		<ConfirmationModal
+		  visible={confirming}
+		  danger
+		  loading={remove.isPending}
+		  title={t("owner.deleteDriverTitle")}
+		  description={t("owner.deleteDriverBody", { name: driver.name })}
+		  confirmLabel={t("owner.deleteDriver")}
+		  cancelLabel={t("common.cancel")}
+		  onConfirm={confirmRemove}
+		  onCancel={() => setConfirming(false)}
+		/>
+	</>
+	);
 }

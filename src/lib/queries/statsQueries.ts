@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   deleteAccount,
-  getDriverStats,
-  getOwnerStats,
+  	getDriverStats,
+	getDriverStatsForOwner,
+	getOwnerStats,
   getProfile,
   updateProfile,
   type StatsRange,
@@ -24,6 +25,15 @@ export function useDriverStatsQuery(range: StatsRange = "month") {
   return useQuery({
     queryKey: QUERY_KEYS.stats.driver(range),
     queryFn: () => getDriverStats(range),
+  });
+}
+
+export function useOwnerDriverStatsQuery(driverId?: string, range: StatsRange = "month") {
+  return useQuery({
+    queryKey: QUERY_KEYS.stats.driver(range, driverId ?? "none"),
+    queryFn: () => getDriverStatsForOwner(driverId as string, range),
+    enabled: Boolean(driverId),
+    gcTime: 30 * 60_000,
   });
 }
 

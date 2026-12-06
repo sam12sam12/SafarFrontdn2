@@ -50,6 +50,20 @@ export default function OwnerChatsScreen() {
     </View>
   );
 
+  if (conversationsQuery.isError) {
+    return (
+      <Screen background="bg-card" contentClassName="pb-8" header={header}>
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => conversationsQuery.refetch()}
+        />
+      </Screen>
+    );
+  }
+
   if (conversationsQuery.isLoading) {
     return (
       <Screen background="bg-card" contentClassName="pb-8" header={header}>

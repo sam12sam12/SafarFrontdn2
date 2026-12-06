@@ -12,6 +12,7 @@ import { OwnerTripsHeader } from "@/components/screensSections/OwnerTripsSection
 import { OwnerTripsSheets } from "@/components/screensSections/OwnerTripsSections/OwnerTripsSheets";
 import { OwnerTripsSkeleton } from "@/components/skeletons/OwnerSkeletons";
 import { AppButton } from "@/components/ui/AppButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenList } from "@/components/ui/ScreenList";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -34,6 +35,28 @@ export default function OwnerTripsScreen() {
       />
     </View>
   );
+
+  if (board.tripsQuery.isError) {
+    return (
+      <Screen
+        contentClassName="pb-8"
+        header={
+          <>
+            <OwnerTripsHeader board={board} />
+            <OwnerTripsFiltersHeader board={board} />
+          </>
+        }
+      >
+        <EmptyState
+          icon="cloud-off"
+          title={t("common.loadFailedTitle")}
+          description={t("common.loadFailedBody")}
+          actionLabel={t("common.retry")}
+          onAction={() => board.tripsQuery.refetch()}
+        />
+      </Screen>
+    );
+  }
 
   if (board.tripsQuery.isLoading) {
     return (

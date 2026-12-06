@@ -6,7 +6,7 @@ import { DetailRow } from "@/components/ui/DetailRow";
 import type { OwnerTripDetailScreen } from "@/hooks/useOwnerTripDetail";
 
 export function OwnerTripMoneyCard({ screen }: { screen: OwnerTripDetailScreen }) {
-  const { t, booked, paid, allSold } = screen;
+  const { t, booked, pendingAmount, pendingCount, paid, allSold } = screen;
 
   return (
     <Card>
@@ -17,9 +17,17 @@ export function OwnerTripMoneyCard({ screen }: { screen: OwnerTripDetailScreen }
         label={t("owner.bookedSoFar")}
         value={`${booked.toLocaleString("en-US")} ${t("common.afn")}`}
       />
+      {pendingCount > 0 ? (
+        <DetailRow
+          className="border-t border-border"
+          label={t("owner.pendingRequestsCount", { count: pendingCount })}
+          value={`${pendingAmount.toLocaleString("en-US")} ${t("common.afn")}`}
+          tone="warning"
+        />
+      ) : null}
       <DetailRow
         className="border-t border-border"
-        label={t("owner.paidByHesabpay")}
+        		label={t("owner.collected")}
         value={`${paid.toLocaleString("en-US")} ${t("common.afn")}`}
       />
       <DetailRow
@@ -45,8 +53,12 @@ export function OwnerTripMilestonesCard({ screen }: { screen: OwnerTripDetailScr
     <Card>
       <View className="flex-row items-center justify-between mb-1">
         <Text className="text-lg font-bold text-text">{t("trip.milestones")}</Text>
-        <Text className="text-sm font-semibold text-primary">
-          {live ? t("trip.liveLog") : done ? t("trip.completed") : t("trip.scheduled")}
+        		<Text className="text-sm font-semibold text-primary">
+          {done
+            ? t("trip.completed")
+            : live
+              ? t("owner.statusOnRoad")
+              : t("trip.scheduled")}
         </Text>
       </View>
       <RouteTimeline stops={stops} />

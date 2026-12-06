@@ -28,10 +28,15 @@ export function useOwnerStatsOverview() {
   const drivers = driversQuery.data;
   const bookings = bookingsQuery.data;
 
-  const revenue = stats?.revenue ?? 0;
-  const driverPay = stats?.driverPay ?? 0;
-  const net = revenue - driverPay;
-  const netMarginPct = revenue > 0 ? Math.round((net / revenue) * 100) : 0;
+  	const booked = stats?.booked ?? stats?.revenue ?? 0;
+	const collected = stats?.collected ?? 0;
+	const pendingAmount = stats?.pendingAmount ?? 0;
+	const pendingBookings = stats?.pendingBookings ?? 0;
+	const driverShare = stats?.driverShare ?? stats?.driverPay ?? 0;
+	const payoutsPaid = stats?.payoutsPaid ?? 0;
+	const driverBalance = stats?.driverBalance ?? driverShare - payoutsPaid;
+	const net = collected - driverShare;
+	const netMarginPct = collected > 0 ? Math.round((net / collected) * 100) : 0;
 
   const seatsSold = stats?.seatsSold ?? 0;
   const seatsCapacity = stats?.seatsCapacity ?? 0;
@@ -61,13 +66,19 @@ export function useOwnerStatsOverview() {
   const money = useMemo(() => {
     const all = bookings ?? [];
     const pending = all.filter((booking) => booking.status === "new");
-    return {
-      pending: pending.length,
-      confirmed: all.filter((booking) => booking.status === "confirmed").length,
-      toCollect: pending
-        .filter((booking) => booking.paymentStatus === "unpaid")
-        .reduce((sum, booking) => sum + booking.amount, 0),
-    };
+    		const accepted = all.filter(
+			(booking) => booking.status === "confirmed" || booking.status === "completed",
+		);
+		return {
+			pending: pending.length,
+			pendingAmount: pending.reduce((sum, booking) => sum + booking.amount, 0),
+			confirmed: accepted.length,
+			toCollect: accepted
+				.filter(
+					(booking) => booking.paymentStatus === "unpaid" && !booking.paymentCollectedAt,
+				)
+				.reduce((sum, booking) => sum + booking.amount, 0),
+		};
   }, [bookings]);
 
   // Fleet readiness — what the Drivers tab used to headline.
@@ -88,12 +99,19 @@ export function useOwnerStatsOverview() {
     t,
     range,
     setRange,
-    statsQuery,
-    stats,
-    drivers,
-    revenue,
-    driverPay,
-    net,
+    		statsQuery,
+		stats,
+		drivers,
+		booked,
+		collected,
+		pendingAmount,
+		pendingBookings,
+		driverShare,
+		payoutsPaid,
+		driverBalance,
+		revenue: booked,
+		driverPay: driverShare,
+		net,
     netMarginPct,
     seatsSold,
     seatsCapacity,

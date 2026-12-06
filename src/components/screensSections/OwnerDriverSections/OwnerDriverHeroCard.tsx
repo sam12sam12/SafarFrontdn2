@@ -5,6 +5,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Card } from "@/components/ui/Card";
 import { Toggle } from "@/components/ui/Toggle";
 import { showToast } from "@/components/ui/Toast";
+import { callPhone, sendSms } from "@/lib/actions";
 import type { useOwnerDriverProfile } from "@/hooks/useOwnerDriverProfile";
 
 /** The identity card, its call/message/give-trip actions, and the roster's
@@ -15,7 +16,7 @@ export function OwnerDriverHeroCard({
   profile: ReturnType<typeof useOwnerDriverProfile>;
 }) {
   const router = useRouter();
-  const { t, driver, joinedYear, canTakeTrips, setCanTakeTrips } = profile;
+  const { t, driver, joinedYear, canTakeTrips, setCanTakeTrips, availabilityError } = profile;
   if (!driver) return null;
 
   const statusLabel =
@@ -27,23 +28,30 @@ export function OwnerDriverHeroCard({
           ? t("owner.statusFree")
           : t("owner.statusRest");
 
-  const actions = [
-    {
-      icon: "phone" as const,
-      label: t("owner.call"),
-      onPress: () => showToast("info", t("owner.calling"), driver.phone),
-    },
-    {
-      icon: "sms" as const,
-      label: t("owner.message"),
-      onPress: () => showToast("success", t("owner.smsSent"), driver.phone),
-    },
-    {
-      icon: "add" as const,
-      label: t("owner.giveTrip"),
-      onPress: () => router.push("/owner/schedule"),
-    },
-  ];
+  	const failed = () =>
+		showToast("error", t("owner.contactFailed"), t("owner.contactFailedBody"));
+	const actions = [
+		{
+			icon: "phone" as const,
+			label: t("owner.call"),
+			onPress: async () => {
+				if (!(await callPhone(driver.phone))) failed();
+			},
+		},
+		{
+			icon: "sms" as const,
+			label: t("owner.message"),
+			onPress: async () => {
+				if (!(await sendSms(driver.phone))) failed();
+			},
+		},
+		{
+			icon: "add" as const,
+			label: t("owner.giveTrip"),
+			onPress: () =>
+				router.push({ pathname: "/owner/schedule", params: { driverId: driver.id } }),
+		},
+	];
 
   return (
     <>
@@ -97,12 +105,16 @@ export function OwnerDriverHeroCard({
           <Text className="text-base-lg font-bold text-text">{t("owner.canTakeTrips")}</Text>
           <Text className="text-sm text-secText mt-0.5">{t("owner.canTakeTripsSub")}</Text>
         </View>
-        <Toggle
-          value={canTakeTrips}
-          onChange={setCanTakeTrips}
-          accessibilityLabel={t("owner.canTakeTrips")}
-        />
+        		<Toggle
+			value={canTakeTrips}
+			onChange={setCanTakeTrips}
+			disabled={profile.isTogglingAvailability}
+			accessibilityLabel={t("owner.canTakeTrips")}
+		/>
       </Card>
+      {availabilityError ? (
+        <Text className="text-2xs text-error px-1">{t("owner.availabilityFailed")}</Text>
+      ) : null}
     </>
   );
 }

@@ -5,8 +5,9 @@ import {
   deleteDriver,
   getDriver,
   getDrivers,
-  updateDriver,
-  type AddDriverInput,
+  	updateDriver,
+	updateDriverAvailability,
+	type AddDriverInput,
   type UpdateDriverInput,
 } from "../api/driversApi";
 import type { DriverStatus } from "../api/types";
@@ -46,6 +47,19 @@ export function useUpdateDriverMutation() {
   return useMutation({
     mutationFn: (input: UpdateDriverInput) => updateDriver(input),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drivers.all });
+    },
+  });
+}
+
+export function useUpdateDriverAvailabilityMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ driverId, canTakeTrips }: { driverId: string; canTakeTrips: boolean }) =>
+      updateDriverAvailability(driverId, canTakeTrips),
+    onSuccess: (driver) => {
+      queryClient.setQueryData(QUERY_KEYS.drivers.detail(driver.id), driver);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drivers.all });
     },
   });

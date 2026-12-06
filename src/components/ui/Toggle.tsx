@@ -16,6 +16,7 @@ export function Toggle({ value, onChange, disabled, accessibilityLabel }: Props)
       disabled={disabled}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
+      aria-checked={value}
       accessibilityLabel={accessibilityLabel}
       className="py-1"
     >

@@ -21,7 +21,7 @@ export function OwnerStatsTrend({ overview }: { overview: ReturnType<typeof useO
   const rangeLabel = first && last ? `${formatDayMonth(first)} – ${formatDayMonth(last)}` : null;
 
   return (
-    <Section title={t("owner.revenueTrend")}>
+    <Section title={t("owner.bookedTrend")}>
       <Card>
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 min-w-0">

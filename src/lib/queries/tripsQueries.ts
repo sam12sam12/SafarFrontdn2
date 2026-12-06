@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   assignTripDriver,
-  getTrip,
-  getTrips,
-  getTripSeats,
-  scheduleTrip,
+  	getTrip,
+	getTripBookings,
+	getTrips,
+	getTripSeats,
+	scheduleTrip,
+	setTripStatus,
   updateTrip,
   type ScheduleTripInput,
   type TripFilter,
@@ -40,6 +42,29 @@ export function useTripQuery(tripId?: string, refetchIntervalMs?: number) {
     initialData: () => findCachedTrip(queryClient, tripId),
     initialDataUpdatedAt: 0,
     gcTime: 30 * 60_000,
+  });
+}
+
+export function useTripBookingsQuery(tripId?: string) {
+  return useQuery({
+    queryKey: QUERY_KEYS.trips.bookings(tripId ?? "none"),
+    queryFn: () => getTripBookings(tripId as string),
+    enabled: Boolean(tripId),
+  });
+}
+
+export function useSetTripStatusMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ tripId, status }: { tripId: string; status: Parameters<typeof setTripStatus>[1] }) =>
+      setTripStatus(tripId, status),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.trips.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.bookings.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drivers.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stats.all });
+    },
   });
 }
 

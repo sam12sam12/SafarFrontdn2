@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -13,6 +13,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Screen } from "@/components/ui/Screen";
 import { showToast } from "@/components/ui/Toast";
 import { useOwnerBookingDetail } from "@/hooks/useOwnerBookingDetail";
+import { callPhone, sendSms } from "@/lib/actions";
 import { formatTripDate } from "@/lib/dates";
 
 /**
@@ -22,9 +23,13 @@ import { formatTripDate } from "@/lib/dates";
  */
 export default function OwnerBookingDetailsScreen() {
   const { i18n } = useTranslation();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const detail = useOwnerBookingDetail(id);
   const { t, booking, trip, driver, bookingQuery } = detail;
+
+  const contactFailed = () =>
+    showToast("error", t("owner.contactFailed"), t("owner.contactFailedBody"));
 
   if (bookingQuery.isLoading || !booking) {
     return <BookingDetailState loading={bookingQuery.isLoading} />;
@@ -38,21 +43,29 @@ export default function OwnerBookingDetailsScreen() {
       footer={
         // Pending requests are accepted/declined individually in the list
         // below — no page-level confirm action duplicating that.
-        booking.status !== "new" ? (
-          <View className="flex-row gap-2.5 px-4 py-3 bg-mainBack border-t border-border">
-            <AppButton
-              label={t("owner.messagePassenger")}
-              onPress={() =>
-                showToast(
-                  "success",
-                  t("owner.smsSent"),
-                  t("owner.smsSentSub", { phone: booking.phone }),
-                )
-              }
-              className="flex-1"
-            />
-          </View>
-        ) : undefined
+        		booking.status !== "new" ? (
+		  <View className="flex-row gap-2.5 px-4 py-3 bg-mainBack border-t border-border">
+			<AppButton
+			  label={t("owner.call")}
+			  icon="phone"
+			  iconPosition="left"
+			  variant="secondary"
+			  onPress={async () => {
+				if (!(await callPhone(booking.phone))) contactFailed();
+			  }}
+			  className="flex-1"
+			/>
+			<AppButton
+			  label={t("owner.messagePassenger")}
+			  icon="sms"
+			  iconPosition="left"
+			  onPress={async () => {
+				if (!(await sendSms(booking.phone))) contactFailed();
+			  }}
+			  className="flex-1"
+			/>
+		  </View>
+		) : undefined
       }
     >
       <BookingDetailHeader detail={detail} />
@@ -70,11 +83,12 @@ export default function OwnerBookingDetailsScreen() {
           <TripRouteHero
             trip={trip}
             driver={driver}
-            onDriverPress={
-              trip.driverId
-                ? () => showToast("info", driver?.name ?? "", driver?.vehicleModel)
-                : undefined
-            }
+            			onDriverPress={
+			  trip.driverId
+				? () =>
+					router.push({ pathname: "/owner/driver/[id]", params: { id: trip.driverId! } })
+				: undefined
+			}
             dateText={formatTripDate(trip.date, i18n.language)}
           />
         ) : null}

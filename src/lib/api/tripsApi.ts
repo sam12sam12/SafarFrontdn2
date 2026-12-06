@@ -1,5 +1,5 @@
 import { getData, patchData, postData } from "./client";
-import type { City, Seat, ServiceType, Trip } from "./types";
+import type { Booking, City, Seat, ServiceType, Trip, TripStatus } from "./types";
 
 export type TripFilter = {
   from?: City;
@@ -25,6 +25,15 @@ export async function getTrip(tripId: string): Promise<Trip> {
 
 export async function getTripSeats(tripId: string): Promise<Seat[]> {
   return getData<Seat[]>(`/trips/${tripId}/seats`);
+}
+
+/** Owner manifest for one departure, scoped by the API. */
+export async function getTripBookings(tripId: string): Promise<Booking[]> {
+  return getData<Booking[]>(`/trips/${tripId}/bookings`);
+}
+
+export async function setTripStatus(tripId: string, status: TripStatus): Promise<Trip> {
+  return patchData<Trip>(`/trips/${tripId}`, { status });
 }
 
 export type ScheduleTripInput = {

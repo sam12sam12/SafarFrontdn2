@@ -40,7 +40,7 @@ export function TripCard({
   const vip = trip.service === "vip";
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const vehicleModel = (driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "");
+  const vehicleModel = (driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "");
   const plate = driver?.plate ?? trip.vehiclePlate;
   const action = onAction ?? onPress;
   const bookingOpen = trip.status === "scheduled" && freeSeats > 0;

@@ -47,6 +47,14 @@ export type UpdateDriverInput = {
   canTakeTrips?: boolean;
 };
 
+export async function updateDriverAvailability(
+  driverId: string,
+  canTakeTrips: boolean,
+): Promise<Driver> {
+  const dto = await patchData<DriverDTO>(`/drivers/${driverId}`, { canTakeTrips });
+  return toDriver(dto);
+}
+
 export async function updateDriver({ driverId, ...input }: UpdateDriverInput): Promise<Driver> {
   const dto = await patchData<DriverDTO>(
     driverId === "me" ? "/drivers/me" : `/drivers/${driverId}`,

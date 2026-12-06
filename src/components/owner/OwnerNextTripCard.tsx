@@ -32,7 +32,7 @@ export function OwnerNextTripCard({ trip, driver, onPress }: Props) {
 
   const from = t(`common.${trip.from.toLowerCase()}`);
   const to = t(`common.${trip.to.toLowerCase()}`);
-  const boarding = trip.boardingPoint.split("·")[1]?.trim() || trip.gate || "3";
+  	const boarding = trip.boardingPoint.split("·")[1]?.trim() || trip.gate || "—";
 
   return (
     <Ripple
@@ -141,8 +141,8 @@ export function OwnerNextTripCard({ trip, driver, onPress }: Props) {
               {driver?.name ?? t("owner.noDriverAssigned")}
             </Text>
             <Text className="text-2xs text-onPrimary/70 mt-0.5" numberOfLines={1}>
-              {(driver?.vehicleModel ?? "Toyota Fielder").replace(/\s+\d{4}$/, "")} •{" "}
-              {driver?.plate ?? trip.vehiclePlate}
+              			  {(driver?.vehicleModel ?? "—").replace(/\s+\d{4}$/, "")} •{" "}
+			  {driver?.plate ?? trip.vehiclePlate}
             </Text>
           </View>
           <View className="flex-row items-center gap-1">

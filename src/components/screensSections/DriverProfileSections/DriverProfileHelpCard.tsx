@@ -10,13 +10,13 @@ type Row = { icon: IconName; label: string; sub: string; onPress: () => void };
 
 /** Support, policies, reviews and the statement — real destinations, never
  * placeholder toasts. */
-export function DriverProfileHelpCard({ rows }: { rows: Row[] }) {
+export function DriverProfileHelpCard({ rows, title }: { rows: Row[]; title?: string }) {
   const { t } = useTranslation();
 
   return (
     <Card className="mt-3">
       <Text className="text-2xs font-bold uppercase tracking-[1px] text-muted">
-        {t("driver.sections.help")}
+        {title ?? t("driver.sections.help")}
       </Text>
       {rows.map((row, index) => (
         <View key={row.label}>

@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 
+import { OwnerSettingsButton } from "@/components/owner/OwnerSettingsButton";
 import { HeaderIcon } from "@/components/ui/HeaderIcon";
 import { RoleMenu } from "@/components/ui/RoleMenu";
 import type { useOwnerTripsBoard } from "@/hooks/useOwnerTripsBoard";
@@ -28,6 +29,7 @@ export function OwnerTripsHeader({ board }: { board: ReturnType<typeof useOwnerT
         </View>
       </View>
       <View className="flex-row items-center gap-1">
+        <OwnerSettingsButton />
         <HeaderIcon
           icon="admin-panel-settings"
           accessibilityLabel={t("owner.adminsTitle")}
