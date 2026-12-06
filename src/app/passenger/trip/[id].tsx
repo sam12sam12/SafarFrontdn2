@@ -8,7 +8,6 @@ import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { useTripDetail } from "@/hooks/useTripDetail";
-import LazyMountView from "@/components/ui/LazyMountView";
 
 export default function TripDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -53,9 +52,7 @@ export default function TripDetailsScreen() {
       ) : tripQuery.isLoading || !trip ? (
         <TripDetailsSkeleton />
       ) : (
-        <LazyMountView>
-          <TripDetailBody detail={detail} />
-        </LazyMountView>
+        <TripDetailBody detail={detail} />
       )}
 
       {myBooking ? (
