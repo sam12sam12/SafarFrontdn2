@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
 import type { Driver, Trip } from "@/lib/api/types";
-import { formatRelativeDay } from "@/lib/dates";
+import { formatRelativeDayWithDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
@@ -61,7 +61,7 @@ export function OwnerNextTripCard({ trip, driver, onPress }: Props) {
           <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
             <Icon name="event" size={11} color={colors.primary} />
             <Text className="text-2xs font-bold text-text">
-              {formatRelativeDay(trip.date, i18n.language)}
+              {formatRelativeDayWithDate(trip.date, i18n.language)}
             </Text>
           </View>
         </View>

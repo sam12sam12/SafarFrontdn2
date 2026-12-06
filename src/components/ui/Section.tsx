@@ -6,6 +6,8 @@ import { Ripple } from "./Ripple";
 
 type Props = {
   title: string;
+  /** Small secondary text after the title, e.g. a "(19)" count. */
+  suffix?: string;
   action?: string;
   onAction?: () => void;
   children?: ReactNode;
@@ -15,6 +17,7 @@ type Props = {
 /** Page section: a prominent title with an optional trailing action. */
 export function Section({
   title,
+  suffix,
   action,
   onAction,
   children,
@@ -27,6 +30,11 @@ export function Section({
           <Text className="text-xl font-bold text-text" numberOfLines={1}>
             {title}
           </Text>
+          {suffix ? (
+            <Text className="text-base-lg font-semibold text-secText" numberOfLines={1}>
+              {suffix}
+            </Text>
+          ) : null}
         </View>
         {action ? (
           <Ripple

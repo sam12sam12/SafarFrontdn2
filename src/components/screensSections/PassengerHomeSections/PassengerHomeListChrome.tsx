@@ -20,16 +20,12 @@ export function PassengerHomeListHeader({ search }: { search: PassengerSearch })
   return (
     <>
       <PassengerHomeBanner />
-      <Section title={t("common.allTrips")} className="mt-5 mb-3">
+      <Section
+        title={t("common.allTrips")}
+        suffix={`(${search.results.length})`}
+        className="mt-5 mb-3"
+      >
         <PassengerSearchFilters search={search} />
-        <View className="flex-row items-center justify-between mt-3">
-          <Text className="text-sm font-semibold text-secText">
-            {t("search.results", { count: search.results.length })}
-          </Text>
-          {search.anyFilterActive ? (
-            <Text className="text-xs text-primary font-semibold">{t("search.filtersApplied")}</Text>
-          ) : null}
-        </View>
       </Section>
     </>
   );

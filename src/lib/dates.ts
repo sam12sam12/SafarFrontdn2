@@ -251,6 +251,26 @@ export function formatRelativeDay(dateISO: string, lng?: string) {
   return formatTripDate(dateISO, lng);
 }
 
+/** "Today · 6 Dec" / "Tomorrow · 7 Dec" — the relative word kept, plus the
+ * actual day it refers to, for cards where a bare "Today" is ambiguous. Days
+ * that are neither today, tomorrow nor yesterday fall back to "Thu 8 Dec". */
+export function formatRelativeDayWithDate(dateISO: string, lng?: string) {
+  const day = parseDate(dateISO);
+  const today = parseDate(DEMO_TODAY);
+  const options = lng ? { lng } : undefined;
+
+  const relative = day.isSame(today, "day")
+    ? i18n.t("common.today", options)
+    : day.isSame(today.add(1, "day"), "day")
+      ? i18n.t("common.tomorrow", options)
+      : day.isSame(today.subtract(1, "day"), "day")
+        ? i18n.t("common.yesterday", options)
+        : null;
+
+  if (!relative) return formatTripDate(dateISO, lng);
+  return `${relative} · ${formatDayMonth(dateISO, lng)}`;
+}
+
 /** WhatsApp-style inbox timestamp: clock time today, "Yesterday", the weekday
  * within the past week, and the day + month for anything older. */
 export function formatChatTimestamp(isoDateTime: string, lng?: string) {

@@ -171,21 +171,22 @@ export function WhenFilterSheet({ visible, onClose, value, onApply }: Props) {
         }}
       />
 
-      <AppButton label={t("common.apply")} icon="check" iconPosition="left" className="mt-4" onPress={close} />
-
-      {dirty ? (
+      <View className="flex-row items-center gap-4 mt-4">
         <AppButton
-          label={t("common.clearFilter")}
-          onPress={clearAll}
-          variant="danger"
-          size="sm"
-          icon="restart-alt"
+          label={t("common.apply")}
+          icon="check"
           iconPosition="left"
-          iconColor={colors.error}
-          textClassName="text-error"
-          className="mt-2"
+          onPress={close}
+          className="flex-1"
         />
-      ) : null}
+        <AppButton
+          label={t("common.reset")}
+          onPress={clearAll}
+          variant="secondary"
+          disabled={!dirty}
+          className="flex-1"
+        />
+      </View>
     </BottomSheet>
   );
 }

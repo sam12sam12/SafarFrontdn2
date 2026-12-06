@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { TripCard } from "@/components/trip/TripCard";
 import type { Driver, Trip } from "@/lib/api/types";
-import { formatRelativeDay } from "@/lib/dates";
+import { formatRelativeDayWithDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 
 /* ------------------------------------------------------------------ hero */
@@ -63,7 +63,7 @@ export function DriverHeroCard({ trip, driver, onPress }: HeroProps) {
           <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
             <Icon name="event" size={11} color={colors.primary} />
             <Text className="text-2xs font-bold text-text">
-              {formatRelativeDay(trip.date, i18n.language)}
+              {formatRelativeDayWithDate(trip.date, i18n.language)}
             </Text>
           </View>
         </View>

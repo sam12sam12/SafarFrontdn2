@@ -101,20 +101,16 @@ export function SeatsPicker({ visible, onClose, value, onChange }: Props) {
         <Text className="text-sm text-secText mt-2">{t("home.seatsHint")}</Text>
       </View>
 
-      <AppButton label={t("common.done")} onPress={close} />
-
-      {draft > MIN_SEATS || value > MIN_SEATS ? (
+      <View className="flex-row items-center gap-4 mt-4">
+        <AppButton label={t("common.done")} onPress={close} className="flex-1" />
         <AppButton
-          label={t("common.clearFilter")}
+          label={t("common.reset")}
           onPress={reset}
-          variant="text"
-          icon="restart-alt"
-          iconPosition="left"
-          iconColor={colors.error}
-          textClassName="text-error"
-          className="mt-1"
+          variant="secondary"
+          disabled={draft === MIN_SEATS && value === MIN_SEATS}
+          className="flex-1"
         />
-      ) : null}
+      </View>
     </BottomSheet>
   );
 }

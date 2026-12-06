@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import type { Driver, Trip } from "@/lib/api/types";
-import { formatRelativeDay } from "@/lib/dates";
+import { formatRelativeDayWithDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
@@ -52,7 +52,7 @@ export function TripSummaryCard({ trip, driver, className }: Props) {
         arriveTime={trip.arriveTime}
         arrivePeriod={trip.arrivePeriod}
         duration={trip.duration}
-        dateText={formatRelativeDay(trip.date, i18n.language)}
+        dateText={formatRelativeDayWithDate(trip.date, i18n.language)}
       />
 
       <View className="flex-row items-center justify-between mt-3">

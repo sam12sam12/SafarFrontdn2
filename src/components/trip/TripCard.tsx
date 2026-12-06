@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
 import type { Driver, Trip } from "@/lib/api/types";
-import { formatRelativeDay } from "@/lib/dates";
+import { formatRelativeDayWithDate } from "@/lib/dates";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
 import { AppButton } from "../ui/AppButton";
@@ -46,7 +46,7 @@ export function TripCard({
   const bookingOpen = trip.status === "scheduled" && freeSeats > 0;
 
   // localized weekday + day + month, with Today / Tomorrow short-circuited
-  const dateText = formatRelativeDay(trip.date, i18n.language);
+  const dateText = formatRelativeDayWithDate(trip.date, i18n.language);
 
   // Seats-remaining reads the same everywhere now — a soft-red pill like the
   // passenger home card — with on-road / boarding / sold-out as the exceptions.
