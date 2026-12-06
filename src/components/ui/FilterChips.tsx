@@ -30,7 +30,7 @@ export function FilterChips({ options, value, onChange, className }: Props) {
             accessibilityLabel={option.label}
             className={cn(
               "rounded-full px-4 py-1.5 border",
-              active ? "bg-primarySolid border-primarySolid" : "bg-mainBack border-secBorder",
+              active ? "bg-primarySolid border-primarySolid" : "bg-card border-secBorder",
             )}
           >
             <Text

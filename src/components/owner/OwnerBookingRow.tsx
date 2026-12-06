@@ -12,7 +12,8 @@ import { Ripple } from "../ui/Ripple";
 type Props = {
   booking: Booking;
   busy?: boolean;
-  onOpen: () => void;
+  /** omit when the whole surrounding card already opens the booking */
+  onOpen?: () => void;
   onAccept: () => void;
   onDecline: () => void;
 };
@@ -35,14 +36,9 @@ export function OwnerBookingRow({
   const last = booking.seats[booking.seats.length - 1];
   const seatText = booking.seats.length > 1 ? `${first}–${last}` : first;
 
-  return (
-    <View className="flex-row items-center gap-2 py-2.5 border-t border-secBorder">
-      <Ripple
-        onPress={onOpen}
-        accessibilityLabel={`${booking.seats.join(", ")} ${booking.passengerName}`}
-        className="flex-1 flex-row items-center gap-3 rounded-base"
-      >
-        <View className="items-center">
+  const identity = (
+    <>
+      <View className="items-center">
           <MiniCabin seats={booking.seats} width={44} muted={inactive} />
           <Text className="text-[10px] font-bold text-muted mt-0.5">{seatText}</Text>
         </View>
@@ -78,7 +74,22 @@ export function OwnerBookingRow({
                 : t("owner.collectAtGate", { amount: booking.amount.toLocaleString("en-US") })}
           </Text>
         </View>
-      </Ripple>
+    </>
+  );
+
+  return (
+    <View className="flex-row items-center gap-2 py-2.5 border-t border-secBorder">
+      {onOpen ? (
+        <Ripple
+          onPress={onOpen}
+          accessibilityLabel={`${booking.seats.join(", ")} ${booking.passengerName}`}
+          className="flex-1 flex-row items-center gap-3 rounded-base"
+        >
+          {identity}
+        </Ripple>
+      ) : (
+        <View className="flex-1 flex-row items-center gap-3">{identity}</View>
+      )}
 
       <View className="items-end gap-1">
         <Text
@@ -94,6 +105,7 @@ export function OwnerBookingRow({
             <AppButton
               label={t("owner.cancel")}
               onPress={onDecline}
+              stopPropagation
               disabled={busy}
               variant="danger"
               size="xs"
@@ -102,6 +114,7 @@ export function OwnerBookingRow({
             <AppButton
               label={t("owner.acceptShort")}
               onPress={onAccept}
+              stopPropagation
               disabled={busy}
               size="xs"
               pill

@@ -24,6 +24,8 @@ type Size = "xs" | "sm" | "md";
 type Props = {
   label: string;
   onPress?: () => void;
+  /** for a button inside a pressable card — the tap must not open the card */
+  stopPropagation?: boolean;
   variant?: Variant;
   size?: Size;
   /** fully rounded chip/pill shape instead of the default rounded-base corners */
@@ -77,6 +79,7 @@ const SIZE: Record<Size, { shell: string; text: string; icon: number; gap: strin
 export function AppButton({
   label,
   onPress,
+  stopPropagation,
   variant = "primary",
   size = "md",
   pill,
@@ -139,6 +142,7 @@ export function AppButton({
   return (
     <Ripple
       onPress={onPress}
+      stopPropagation={stopPropagation}
       disabled={disabled || loading}
       accessibilityLabel={label}
       className={cn(

@@ -6,6 +6,7 @@ import { DriverCaptainCard } from "@/components/screensSections/PassengerDriverS
 import { DriverComplianceCard } from "@/components/screensSections/PassengerDriverSections/DriverComplianceCard";
 import { DriverContactCard } from "@/components/screensSections/PassengerDriverSections/DriverContactCard";
 import { DriverReviewsCard } from "@/components/screensSections/PassengerDriverSections/DriverReviewsCard";
+import { DriverVehicleCard } from "@/components/screensSections/PassengerDriverSections/DriverVehicleCard";
 import { DriverDetailsSkeleton as DriverSkeleton } from "@/components/skeletons/PassengerSkeletons";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Icon } from "@/components/ui/Icon";
@@ -35,6 +36,7 @@ export default function DriverDetailsScreen() {
       ) : (
         <View className="px-4">
           <DriverCaptainCard driver={driver} reviewCount={reviewCount} />
+          <DriverVehicleCard driver={driver} />
           <DriverContactCard driver={driver} />
           <DriverComplianceCard driver={driver} />
           <DriverReviewsCard reviews={reviews} driverName={driver.name} />

@@ -66,7 +66,7 @@ export default function DriverTripsScreen() {
       header={
         <>
           {header}
-          <View className="px-4 pt-2">
+          <View className="pl-4 pb-2 pt-2">
             <DriverTripsTabs board={board} />
           </View>
         </>
@@ -74,7 +74,7 @@ export default function DriverTripsScreen() {
       data={visible}
       keyExtractor={(trip) => trip.id}
       itemGap={12}
-      contentContainerClassName="px-4 pb-8"
+      contentContainerClassName="px-4 pb-28"
       listHeader={
         /* Next departure — leads the trip cards, under the pinned tabs */
         tab === "upcoming" && nextTrip ? (

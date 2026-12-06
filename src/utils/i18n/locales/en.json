@@ -434,7 +434,9 @@
     "licence": "Driving licence",
     "licenceDetail": "Valid to {{date}}",
     "notOnFile": "Not on file",
-    "onFile": "On file"
+    "onFile": "On file",
+    "verifiedCaptain": "Verified captain",
+    "vehicle": "Vehicle"
   },
   "tracking": {
     "title": "Live Highway Tracking",
@@ -1316,7 +1318,10 @@
     "bookedTrend": "Booked trend",
     "pendingRequestsCount": "Pending requests ({{count}})",
     "availabilityFailed": "Could not update availability. Try again.",
-    "cancelledOfWithRejected": "{{pct}}% of {{count}} bookings · {{rejected}} rejected"
+    "cancelledOfWithRejected": "{{pct}}% of {{count}} bookings · {{rejected}} rejected",
+    "monthTrips": "This month",
+    "totalTrips": "Total trips",
+    "bookingCode": "Booking code"
   },
   "editProfile": {
     "title": "Edit Profile",

@@ -434,7 +434,9 @@
     "licence": "جواز رانندگی",
     "licenceDetail": "اعتبار تا {{date}}",
     "notOnFile": "در سیستم ثبت نشده",
-    "onFile": "موجود"
+    "onFile": "موجود",
+    "verifiedCaptain": "کاپیتان تأییدشده",
+    "vehicle": "خودرو"
   },
   "tracking": {
     "title": "ردیابی زنده شاهراه",
@@ -1316,7 +1318,10 @@
     "bookedTrend": "روند رزرو",
     "pendingRequestsCount": "درخواست‌های در انتظار ({{count}})",
     "availabilityFailed": "تغییر دسترسی انجام نشد. دوباره تلاش کنید.",
-    "cancelledOfWithRejected": "{{pct}}٪ از {{count}} رزرو · {{rejected}} رد شده"
+    "cancelledOfWithRejected": "{{pct}}٪ از {{count}} رزرو · {{rejected}} رد شده",
+    "monthTrips": "این ماه",
+    "totalTrips": "کل سفرها",
+    "bookingCode": "کد رزرو"
   },
   "editProfile": {
     "title": "ویرایش پروفایل",

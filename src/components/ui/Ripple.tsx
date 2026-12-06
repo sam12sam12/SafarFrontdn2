@@ -14,6 +14,8 @@ type Props = {
   children: ReactNode;
   className?: string;
   onPress?: (event: GestureResponderEvent) => void;
+  /** keeps a press inside a pressable card from also opening the card */
+  stopPropagation?: boolean;
   onLongPress?: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
@@ -28,6 +30,7 @@ export function Ripple({
   children,
   className,
   onPress,
+  stopPropagation,
   onLongPress,
   disabled,
   accessibilityLabel,
@@ -39,7 +42,14 @@ export function Ripple({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={
+        stopPropagation
+          ? (event) => {
+              event.stopPropagation?.();
+              onPress?.(event);
+            }
+          : onPress
+      }
       onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole={accessibilityRole}

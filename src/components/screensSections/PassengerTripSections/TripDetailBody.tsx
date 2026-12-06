@@ -1,17 +1,15 @@
 import { useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { BookingSeatsCard } from "@/components/screensSections/BookingConfirmedSections/BookingSeatsCard";
 import { TripMilestonesCard } from "@/components/screensSections/PassengerTripSections/TripMilestonesCard";
 import { TripStatusCard } from "@/components/screensSections/PassengerTripSections/TripStatusCard";
 import { TripTicketActions } from "@/components/screensSections/PassengerTripSections/TripTicketActions";
+import { TripCard } from "@/components/trip/TripCard";
 import { TripMap } from "@/components/trip/TripMap";
-import { TripRouteHero } from "@/components/trip/TripRouteHero";
 import { LazyMountView } from "@/components/ui/LazyMountView";
-import { Skeleton } from "@/components/ui/Skeleton";
 import type { useTripDetail } from "@/hooks/useTripDetail";
-import { formatTripDate, hasDeparted } from "@/lib/dates";
+import { hasDeparted } from "@/lib/dates";
 
 /** Hero → own seats → own-ticket actions → map → live status → milestones. */
 export function TripDetailBody({
@@ -20,15 +18,19 @@ export function TripDetailBody({
   detail: ReturnType<typeof useTripDetail>;
 }) {
   const router = useRouter();
-  const { i18n } = useTranslation();
   const { trip, driver, myBooking } = detail;
   if (!trip) return null;
 
   return (
     <View className="px-4 gap-3">
-      <TripRouteHero
+      {/* The same highlighted card the owner/driver boards lead with, minus
+       * fare and actions — this screen is already the trip. */}
+      <TripCard
         trip={trip}
         driver={driver}
+        variant="passenger"
+        featured
+        showFooter={false}
         onDriverPress={
           trip.driverId
             ? () =>
@@ -38,7 +40,6 @@ export function TripDetailBody({
                 })
             : undefined
         }
-        dateText={formatTripDate(trip.date, i18n.language)}
       />
 
       {/* A booking on this departure — confirmed or still a request — shows

@@ -17,6 +17,8 @@ type Props = {
   /** Shows a compact driver row on top of the gradient. */
   driver?: TripDriver;
   onDriverPress?: () => void;
+  /** Makes the whole hero open the trip (the driver row keeps its own press). */
+  onPress?: () => void;
   /** Up to three stat tiles under the route (service, vehicle, distance…). */
   tiles?: HeroTile[];
   /** Localized trip date, shown centered below the route line. */
@@ -30,7 +32,15 @@ type Props = {
  * a row of stat tiles. One shared header for the driver manifest, the passenger
  * trip details and the seat-selection screens.
  */
-export function TripRouteHero({ trip, driver: driverProp, onDriverPress, tiles, dateText, className }: Props) {
+export function TripRouteHero({
+  trip,
+  driver: driverProp,
+  onDriverPress,
+  onPress,
+  tiles,
+  dateText,
+  className,
+}: Props) {
   const { t } = useTranslation();
   const driver = driverProp ?? trip.driver;
   const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
@@ -45,7 +55,7 @@ export function TripRouteHero({ trip, driver: driverProp, onDriverPress, tiles, 
   const vip = trip.service === "vip";
   const vehicleModel = driver?.vehicleModel?.replace(/\s+\d{4}$/, "");
 
-  return (
+  const hero = (
     <LinearGradient
       colors={[brandFrom, brandMid, brandTo]}
       start={{ x: 0, y: 0 }}
@@ -56,6 +66,7 @@ export function TripRouteHero({ trip, driver: driverProp, onDriverPress, tiles, 
       {driver ? (
         <Ripple
           onPress={onDriverPress}
+          stopPropagation
           disabled={!onDriverPress}
           accessibilityLabel={driver.name}
           className="flex-row items-center gap-2.5 mb-3 pb-3 border-b border-card/15"
@@ -177,5 +188,17 @@ export function TripRouteHero({ trip, driver: driverProp, onDriverPress, tiles, 
         </View>
       </View>
     </LinearGradient>
+  );
+
+  if (!onPress) return hero;
+
+  return (
+    <Ripple
+      onPress={onPress}
+      accessibilityLabel={`${trip.code} ${from} ${to}`}
+      className="rounded-[18px]"
+    >
+      {hero}
+    </Ripple>
   );
 }

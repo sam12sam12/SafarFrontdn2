@@ -2,41 +2,20 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
 import { Card } from "@/components/ui/Card";
+import { FilterChips } from "@/components/ui/FilterChips";
 import { Icon } from "@/components/ui/Icon";
-import { Ripple } from "@/components/ui/Ripple";
-import type { DriverTripsBoard } from "@/hooks/useDriverTripsBoard";
-import { cn } from "@/utils/cn";
+import type { DriverTripsBoard, TabKey } from "@/hooks/useDriverTripsBoard";
 import { colors } from "@/utils/theme";
 
+/** Upcoming / Completed / All as the same pick-one pills the notifications
+ * screen uses — no sliding segmented control. */
 export function DriverTripsTabs({ board }: { board: DriverTripsBoard }) {
-  const { tab, setTab, tabs } = board;
-
   return (
-    <View className="flex-row items-center bg-disable rounded-full p-1">
-      {tabs.map((item) => {
-        const active = tab === item.key;
-        return (
-          <Ripple
-            key={item.key}
-            onPress={() => setTab(item.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={item.label}
-            className={cn(
-              "flex-1 rounded-full py-1.5 items-center justify-center",
-              active && "bg-card shadow-sm shadow-shadowColor",
-            )}
-          >
-            <Text
-              className={cn("text-sm font-semibold", active ? "text-primary" : "text-secText")}
-              numberOfLines={1}
-            >
-              {item.label}
-            </Text>
-          </Ripple>
-        );
-      })}
-    </View>
+    <FilterChips
+      options={board.tabs.map((item) => ({ label: item.label, value: item.key }))}
+      value={board.tab}
+      onChange={(value) => board.setTab(value as TabKey)}
+    />
   );
 }
 

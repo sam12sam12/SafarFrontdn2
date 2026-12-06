@@ -434,7 +434,9 @@
     "licence": "د موټر چلوونې جواز",
     "licenceDetail": "اعتبار تر {{date}}",
     "notOnFile": "په سیستم کې نه دی ثبت",
-    "onFile": "موجود"
+    "onFile": "موجود",
+    "verifiedCaptain": "تصدیق شوی کاپتان",
+    "vehicle": "موټر"
   },
   "tracking": {
     "title": "د لویې لارې ژوندی ردیابی",
@@ -1316,7 +1318,10 @@
     "bookedTrend": "د نوم لیکنې روند",
     "pendingRequestsCount": "په تمه غوښتنې ({{count}})",
     "availabilityFailed": "د لاسرسی بدلون ونه شو. بیا هڅه وکړئ.",
-    "cancelledOfWithRejected": "{{pct}}٪ د {{count}} بکینګونو · {{rejected}} رد شوې"
+    "cancelledOfWithRejected": "{{pct}}٪ د {{count}} بکینګونو · {{rejected}} رد شوې",
+    "monthTrips": "دا میاشت",
+    "totalTrips": "ټول سفرونه",
+    "bookingCode": "د بکینګ کوډ"
   },
   "editProfile": {
     "title": "پروفایل سمون",

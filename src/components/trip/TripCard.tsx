@@ -23,11 +23,15 @@ type Props = {
   /** same card everywhere; only the footer action changes with the role */
   variant?: TripCardVariant;
   seatsAvailable?: number;
-  onPress: () => void;
+  onPress?: () => void;
   /** footer pill — manifest / manage; passengers always open the trip */
   onAction?: () => void;
   /** paints the same card on the brand gradient (owner's next departure) */
   featured?: boolean;
+  /** drops the fare / status / action row — for a card that is the screen */
+  showFooter?: boolean;
+  /** makes only the driver row pressable (trip details → captain profile) */
+  onDriverPress?: () => void;
   className?: string;
 };
 
@@ -39,6 +43,8 @@ export function TripCard({
   onPress,
   onAction,
   featured,
+  showFooter = true,
+  onDriverPress,
   className,
 }: Props) {
   const { t, i18n } = useTranslation();
@@ -103,7 +109,7 @@ export function TripCard({
   // trip details screen for passengers, so a card never jumps into booking.
   const actionLabel = variant === "owner" ? t("trip.manage") : t("trip.viewTrip");
 
-  const body = (
+  const driverRow = (
     <>
       {/* driver — name + rating on the left, service badge on the far right */}
       <View className="flex-row items-center gap-3">
@@ -137,6 +143,18 @@ export function TripCard({
           compact
         />
       </View>
+    </>
+  );
+
+  const body = (
+    <>
+      {onDriverPress ? (
+        <Ripple onPress={onDriverPress} accessibilityLabel={captain?.name} className="rounded-base">
+          {driverRow}
+        </Ripple>
+      ) : (
+        driverRow
+      )}
 
       <RouteStrip
         className="mt-3"
@@ -181,6 +199,7 @@ export function TripCard({
       </View>
 
       {/* fare + free seats, same row in every role */}
+      {showFooter ? (
       <View className="flex-row items-end justify-between gap-2 mt-3.5">
         <View>
           <View className="flex-row items-baseline gap-1">
@@ -206,10 +225,22 @@ export function TripCard({
           icon="chevron-right"
         />
       </View>
+      ) : null}
     </>
   );
 
   if (featured) {
+    const surface = (
+      <LinearGradient
+        colors={[brandFrom, brandMid, brandTo]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="p-4"
+      >
+        {body}
+      </LinearGradient>
+    );
+    if (!onPress) return <View style={{ borderRadius: 20, overflow: "hidden" }}>{surface}</View>;
     return (
       <Ripple
         onPress={onPress}
@@ -217,14 +248,7 @@ export function TripCard({
         className="rounded-xl"
         style={{ borderRadius: 20 }}
       >
-        <LinearGradient
-          colors={[brandFrom, brandMid, brandTo]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          className="p-4"
-        >
-          {body}
-        </LinearGradient>
+        {surface}
       </Ripple>
     );
   }

@@ -64,16 +64,16 @@ export function OwnerTripBookingsCard({
   const rows = sorted.slice(0, VISIBLE_ROWS);
   const hidden = sorted.length - rows.length;
   const firstHidden = sorted[VISIBLE_ROWS];
+  const primary = rows[0] ?? sorted[0];
 
   return (
     <Card className="p-0 overflow-hidden">
-      {/* Trip identity — tapping it opens this trip's top booking, same as a
-          booking row. The Bookings tab never links to the trip screen; that
-          lives in the Trips tab. */}
+      {/* One press for the whole card — it opens this departure's booking
+          details. Accept/decline stay their own operations. */}
       <Ripple
-        onPress={() => onOpenBooking(rows[0])}
+        onPress={() => primary && onOpenBooking(primary)}
         accessibilityLabel={`${trip.code} ${trip.from} ${trip.to}`}
-        className="p-4 pb-3"
+        className="p-4 pb-1"
       >
         <View className="flex-row items-center gap-3">
           <Avatar initials={driver?.initials ?? "—"} photo={driver?.photo} size="md" />
@@ -139,11 +139,8 @@ export function OwnerTripBookingsCard({
             <Icon name="chevron-right" size={18} color={colors.primary} />
           </View>
         </View>
-      </Ripple>
-
-      {/* Manifest — cabin on the left, customer on the right */}
-      <View className="px-4 pb-1">
-        <View className="flex-row items-center justify-between pb-2">
+        {/* Manifest — cabin on the left, customer on the right */}
+        <View className="flex-row items-center justify-between pb-2 pt-2">
           <Text className="text-2xs font-bold uppercase tracking-[1.2px] text-muted">
             {t("owner.passengers")}
           </Text>
@@ -164,25 +161,20 @@ export function OwnerTripBookingsCard({
             key={booking.id}
             booking={booking}
             busy={busy}
-            onOpen={() => onOpenBooking(booking)}
             onAccept={() => onAccept(booking)}
             onDecline={() => onDecline(booking)}
           />
         ))}
 
         {hidden > 0 && firstHidden ? (
-          <Ripple
-            onPress={() => onOpenBooking(firstHidden)}
-            accessibilityLabel={t("owner.moreBookings", { count: hidden })}
-            className="flex-row items-center justify-between border-t border-secBorder py-2.5"
-          >
+          <View className="flex-row items-center justify-between border-t border-secBorder py-2.5">
             <Text className="text-sm font-semibold text-primary">
               {t("owner.moreBookings", { count: hidden })}
             </Text>
             <Icon name="chevron-right" size={16} color={colors.primary} />
-          </Ripple>
+          </View>
         ) : null}
-      </View>
+      </Ripple>
     </Card>
   );
 }
