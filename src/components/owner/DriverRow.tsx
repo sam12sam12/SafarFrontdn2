@@ -50,6 +50,10 @@ export function DriverRow({ driver, onPress }: Props) {
   // then dropped instead of printing two em dashes.
   const hasCar = driver.plate !== "—" && driver.vehicleModel !== "—";
   const car = driver.vehicleModel.replace(/\s+\d{4}$/, "");
+  // Only a permit about to lapse deserves a line here; a year out it is noise
+  // on every card.
+  const permitDays = driver.permitEndsInDays ?? 0;
+  const permitSoon = permitDays > 0 && permitDays <= 30;
   const contactFailed = () =>
     showToast("error", t("owner.contactFailed"), t("owner.contactFailedBody"));
 
@@ -100,26 +104,26 @@ export function DriverRow({ driver, onPress }: Props) {
               <Text className="text-xs text-secText shrink" numberOfLines={1}>
                 {driver.homeTerminal}
               </Text>
-              {hasCar ? (
-                <>
-                  <Text className="text-xs text-muted">·</Text>
-                  <Icon name="directions-car" size={11} color={colors.muted} />
-                  <Text className="text-xs text-secText shrink" numberOfLines={1}>
-                    {car} · {driver.plate}
-                  </Text>
-                </>
-              ) : null}
             </View>
+
+            {hasCar ? (
+              <View className="flex-row items-center gap-1 mt-0.5">
+                <Icon name="directions-car" size={11} color={colors.muted} />
+                <Text className="text-xs text-secText shrink" numberOfLines={1}>
+                  {car} · {driver.plate}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           <DriverRowMenu driver={driver} />
         </View>
 
-        {driver.permitEndsInDays ? (
-          <View className="flex-row items-center gap-1.5 mt-2.5 rounded-base bg-warningSoft px-2 py-1.5">
+        {permitSoon ? (
+          <View className="flex-row items-center gap-1.5 mt-2">
             <Icon name="error-outline" size={12} color={colors.warning} />
             <Text className="text-2xs font-semibold text-warning" numberOfLines={1}>
-              {t("owner.permitEnds", { count: driver.permitEndsInDays })}
+              {t("owner.permitEnds", { count: permitDays })}
             </Text>
           </View>
         ) : null}
