@@ -3,14 +3,14 @@ import { CompletedBookingCard } from "@/components/passenger/CompletedBookingCar
 import { NextTripCard } from "@/components/passenger/NextTripCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { PassengerBookingsScreen } from "@/hooks/usePassengerBookings";
-import type { Booking, Driver, Trip } from "@/lib/api/types";
+import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { tripStart } from "@/lib/dates";
 
 /** One row of the bookings list. Every lifecycle state is its own row kind so
  * FlashList recycles the card shapes separately. */
 export type BookingRow =
-  | { kind: "active"; booking: Booking; trip: Trip; driver?: Driver; featured: boolean }
-  | { kind: "completed"; booking: Booking; trip: Trip; driver?: Driver }
+  | { kind: "active"; booking: Booking; trip: Trip; driver?: TripDriver; featured: boolean }
+  | { kind: "completed"; booking: Booking; trip: Trip; driver?: TripDriver }
   | { kind: "rejected"; booking: Booking; trip: Trip }
   | { kind: "cancelled"; booking: Booking; trip: Trip };
 
@@ -58,7 +58,7 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
       kind: "active",
       booking,
       trip,
-      driver: drivers?.find((driver) => driver.id === trip.driverId),
+      driver: drivers?.find((driver) => driver.id === trip.driverId) ?? trip.driver,
       // Exactly one future departure wears the "Next trip" ribbon.
       featured: booking.id === nextBookingId,
     });
@@ -72,7 +72,7 @@ export function toBookingRows(screen: PassengerBookingsScreen): BookingRow[] {
           kind: "completed",
           booking,
           trip,
-          driver: drivers?.find((driver) => driver.id === trip.driverId),
+          driver: drivers?.find((driver) => driver.id === trip.driverId) ?? trip.driver,
         });
       }
     }

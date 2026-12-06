@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { Booking, Driver, Trip } from "@/lib/api/types";
+import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { AppButton } from "../ui/AppButton";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
@@ -14,13 +14,14 @@ import { colors } from "@/utils/theme";
 type Props = {
   booking: Booking;
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   onRate?: () => void;
   onReceipt?: () => void;
 };
 
-export function CompletedBookingCard({ booking, trip, driver, onRate, onReceipt }: Props) {
+export function CompletedBookingCard({ booking, trip, driver: driverProp, onRate, onReceipt }: Props) {
   const { t, i18n } = useTranslation();
+  const driver = driverProp ?? trip.driver;
 
   return (
     <Card className="p-3.5">

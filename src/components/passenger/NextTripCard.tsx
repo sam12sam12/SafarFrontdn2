@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
-import type { Booking, Driver, Trip } from "@/lib/api/types";
+import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { daysUntil, formatTripDate, isPastDay } from "@/lib/dates";
 import { to24Hour } from "@/lib/format";
 import { cn } from "@/utils/cn";
@@ -14,7 +14,7 @@ import { Ripple } from "../ui/Ripple";
 type Props = {
   booking: Booking;
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   /** Only one active booking — the next departure — wears the coloured
    * highlight. Everything else stays a neutral card. */
   featured?: boolean;
@@ -24,8 +24,10 @@ type Props = {
 /** One active booking. The next upcoming departure is the single coloured
  * card; later requests reuse the same information on a quiet surface so the
  * list has one obvious focus instead of a wall of gradients. */
-export function NextTripCard({ booking, trip, driver, featured = false, onPress }: Props) {
+export function NextTripCard({ booking, trip, driver: driverProp, featured = false, onPress }: Props) {
   const { t, i18n } = useTranslation();
+  // The roster is optional: the trip payload already carries its captain.
+  const driver = driverProp ?? trip.driver;
   const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
     "--color-brandFrom",

@@ -2,6 +2,8 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 const DEFAULT_MOUNT_DELAY_MS = 100;
+/** Hard cap on waiting for an idle window before the section mounts anyway. */
+const IDLE_FALLBACK_MS = 600;
 
 /** true once the screen holding this hook has been focused at least once, and
  * stays true forever after — the "load once, then keep mounted" pattern.
@@ -20,15 +22,20 @@ export function useLazyMount(duration: number = DEFAULT_MOUNT_DELAY_MS) {
 
   useFocusEffect(
     useCallback(() => {
-      let timeoutId: ReturnType<typeof setTimeout>;
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
       const idleHandle = requestIdleCallback(() => {
         timeoutId = setTimeout(() => setHasMounted(true), duration);
       });
+      // A browser tab that is hidden or throttled can hold idle callbacks back
+      // indefinitely — never leave a section unmounted because the main thread
+      // never reported itself idle.
+      const fallbackId = setTimeout(() => setHasMounted(true), duration + IDLE_FALLBACK_MS);
 
       return () => {
         cancelIdleCallback(idleHandle);
-        clearTimeout(timeoutId);
+        if (timeoutId) clearTimeout(timeoutId);
+        clearTimeout(fallbackId);
       };
     }, [duration]),
   );

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 
-import type { Driver, Trip } from "@/lib/api/types";
+import type { Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
@@ -13,12 +13,13 @@ import { RouteStrip } from "../ui/RouteStrip";
 
 type Props = {
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   className?: string;
 };
 
-export function TripSummaryCard({ trip, driver, className }: Props) {
+export function TripSummaryCard({ trip, driver: driverProp, className }: Props) {
   const { t, i18n } = useTranslation();
+  const driver = driverProp ?? trip.driver;
 
   return (
     <Card className={className}>

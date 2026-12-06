@@ -196,7 +196,16 @@ export type OwnerStats = {
   byService: { label: string; value: number; pct: number }[];
   byPayment: { label: string; value: number; pct: number }[];
   byDirection: { label: string; value: number; pct: number }[];
-  topDrivers: { driverId: string; value: number; revenue: number }[];
+  /** Name and rating ride along, so the card renders without the roster. */
+  topDrivers: {
+    driverId: string;
+    name?: string;
+    initials?: string;
+    rating?: number;
+    photoUrl?: string;
+    value: number;
+    revenue: number;
+  }[];
 };
 
 export type DriverPayout = {

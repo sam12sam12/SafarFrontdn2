@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import type { Driver, Trip } from "@/lib/api/types";
+import type { Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
 import { cn } from "@/utils/cn";
 import { colors } from "@/utils/theme";
@@ -16,7 +16,7 @@ type TripCardVariant = "passenger" | "driver" | "owner";
 
 type Props = {
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   /** same card everywhere; only the footer action changes with the role */
   variant?: TripCardVariant;
   seatsAvailable?: number;

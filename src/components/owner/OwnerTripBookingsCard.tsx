@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 
-import type { Booking, Driver, Trip } from "@/lib/api/types";
+import type { Booking, Trip, TripDriver } from "@/lib/api/types";
 import { formatRelativeDayWithDate } from "@/lib/dates";
 import { colors } from "@/utils/theme";
 import { Avatar } from "../ui/Avatar";
@@ -13,7 +13,7 @@ import { RouteStrip } from "../ui/RouteStrip";
 
 type Props = {
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   bookings: Booking[];
   /** Trip-wide totals, so a search/filter never changes the card's load. */
   bookedSeats?: number;
@@ -34,7 +34,7 @@ const VISIBLE_ROWS = 4;
  */
 export function OwnerTripBookingsCard({
   trip,
-  driver,
+  driver: driverProp,
   bookings,
   bookedSeats: bookedSeatsProp,
   tripRevenue: tripRevenueProp,
@@ -44,6 +44,7 @@ export function OwnerTripBookingsCard({
   onDecline,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const driver = driverProp ?? trip.driver;
   const vip = trip.service === "vip";
   const bookedSeats =
     bookedSeatsProp ?? new Set(bookings.flatMap((booking) => booking.seats)).size;

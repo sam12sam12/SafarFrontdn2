@@ -9,11 +9,11 @@ import { CheckoutPolicyCard } from "@/components/screensSections/CheckoutSection
 import { CheckoutPriceCard } from "@/components/screensSections/CheckoutSections/CheckoutPriceCard";
 import { CheckoutSeatPassengers } from "@/components/screensSections/CheckoutSections/CheckoutSeatPassengers";
 import type { useCheckoutForm } from "@/hooks/useCheckoutForm";
-import type { Driver, Trip } from "@/lib/api/types";
+import type { Trip, TripDriver } from "@/lib/api/types";
 
 type Props = {
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   form: ReturnType<typeof useCheckoutForm>;
   seatFallback: string;
   refreshing: boolean;

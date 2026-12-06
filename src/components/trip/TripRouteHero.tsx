@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 
-import type { Driver, Trip } from "@/lib/api/types";
+import type { Trip, TripDriver } from "@/lib/api/types";
 import { cn } from "@/utils/cn";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
@@ -15,7 +15,7 @@ export type HeroTile = { label: string; value: string };
 type Props = {
   trip: Trip;
   /** Shows a compact driver row on top of the gradient. */
-  driver?: Driver;
+  driver?: TripDriver;
   onDriverPress?: () => void;
   /** Up to three stat tiles under the route (service, vehicle, distance…). */
   tiles?: HeroTile[];
@@ -30,8 +30,9 @@ type Props = {
  * a row of stat tiles. One shared header for the driver manifest, the passenger
  * trip details and the seat-selection screens.
  */
-export function TripRouteHero({ trip, driver, onDriverPress, tiles, dateText, className }: Props) {
+export function TripRouteHero({ trip, driver: driverProp, onDriverPress, tiles, dateText, className }: Props) {
   const { t } = useTranslation();
+  const driver = driverProp ?? trip.driver;
   const [onPrimary, brandFrom, brandMid, brandTo] = useCSSVariable([
     "--color-onPrimary",
     "--color-brandFrom",

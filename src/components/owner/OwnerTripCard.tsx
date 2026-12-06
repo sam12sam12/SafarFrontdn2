@@ -1,10 +1,10 @@
-import type { Driver, Trip } from "@/lib/api/types";
+import type { Trip, TripDriver } from "@/lib/api/types";
 
 import { TripCard } from "../trip/TripCard";
 
 type Props = {
   trip: Trip;
-  driver?: Driver;
+  driver?: TripDriver;
   onPress: () => void;
 };
 

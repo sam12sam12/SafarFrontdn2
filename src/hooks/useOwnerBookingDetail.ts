@@ -26,7 +26,7 @@ export function useOwnerBookingDetail(id: string) {
   const decline = useDeclineBookingMutation();
 
   const trip = trips?.find((entry) => entry.id === booking?.tripId);
-  const driver = drivers?.find((entry) => entry.id === trip?.driverId);
+  const driver = drivers?.find((entry) => entry.id === trip?.driverId) ?? trip?.driver;
   const paid = booking?.paymentStatus === "paid" || Boolean(booking?.paymentCollectedAt);
   const createdLabel = booking ? formatRelativeDateTime(booking.createdAt, i18n.language) : "";
 

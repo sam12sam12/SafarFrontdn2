@@ -5,7 +5,7 @@ import { CarCabin } from "@/components/passenger/CarCabin";
 import { CabinSeat } from "@/components/screensSections/SeatSelectionSections/CabinSeat";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
-import type { Driver, Seat, Trip } from "@/lib/api/types";
+import type { Seat, Trip, TripDriver } from "@/lib/api/types";
 import { colors } from "@/utils/theme";
 
 function LegendItem({ color, label }: { color: string; label: string }) {
@@ -18,7 +18,7 @@ function LegendItem({ color, label }: { color: string; label: string }) {
 }
 
 type Props = {
-  driver?: Driver;
+  driver?: TripDriver;
   trip?: Trip;
   selected: string[];
   seatById: (id: string) => Seat | undefined;
@@ -26,8 +26,9 @@ type Props = {
 };
 
 /** The car cabin with seat 01's legroom premium in front and 02–04 behind. */
-export function SeatCabinCard({ driver, trip, selected, seatById, onToggle }: Props) {
+export function SeatCabinCard({ driver: driverProp, trip, selected, seatById, onToggle }: Props) {
   const { t } = useTranslation();
+  const driver = driverProp ?? trip?.driver;
   const frontSeat = seatById("01");
   // The premium comes from the seat the API priced, never a hardcoded +150.
   const frontPremium =

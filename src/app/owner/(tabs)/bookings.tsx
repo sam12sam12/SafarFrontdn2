@@ -97,7 +97,7 @@ export default function OwnerBookingsScreen() {
       renderItem={({ item }) => (
         <OwnerTripBookingsCard
           trip={item.trip}
-          driver={board.findDriver(item.trip.driverId)}
+          driver={board.findDriver(item.trip.driverId) ?? item.trip.driver}
           bookings={item.bookings}
           {...board.tripMetrics(item.trip.id)}
           busy={board.busy}

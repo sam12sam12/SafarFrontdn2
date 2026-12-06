@@ -102,11 +102,12 @@ export function useOwnerTripsBoard() {
 
       if (!needle) return true;
       const driver = drivers?.find((item) => item.id === trip.driverId);
+      const captain = driver?.name ?? trip.driver?.name ?? "";
       return (
         trip.code.toLowerCase().includes(needle) ||
         trip.from.toLowerCase().includes(needle) ||
         trip.to.toLowerCase().includes(needle) ||
-        Boolean(driver?.name.toLowerCase().includes(needle))
+        captain.toLowerCase().includes(needle)
       );
     });
   }, [onDay, routeFilter, kindFilter, statusFilter, search, drivers]);

@@ -22,7 +22,12 @@ export function OwnerStatsTopDrivers({
     <Section title={t("owner.topDrivers")}>
       <Card className="p-0 overflow-hidden">
         {topDrivers.map((item, index) => {
+          // The stats payload names each captain; the roster is only a fallback
+          // for older responses while it loads.
           const driver = drivers?.find((entry) => entry.id === item.driverId);
+          const name = item.name ?? driver?.name;
+          const initials = item.initials ?? driver?.initials;
+          const rating = item.rating ?? driver?.rating;
           return (
             <View
               key={item.driverId}
@@ -32,15 +37,15 @@ export function OwnerStatsTopDrivers({
               )}
             >
               <Text className="w-4 text-sm font-bold text-muted">{index + 1}</Text>
-              <Avatar initials={driver?.initials ?? "—"} size="sm" />
+              <Avatar initials={initials ?? "—"} size="sm" />
               <View className="flex-1">
                 <Text className="text-base-lg font-semibold text-text" numberOfLines={1}>
-                  {driver?.name ?? t("seats.driver")}
+                  {name ?? t("seats.driver")}
                 </Text>
                 <View className="flex-row items-center gap-1 mt-0.5">
                   <Icon name="star" size={11} color={colors.warning} />
                   <Text className="text-2xs text-secText">
-                    {driver?.rating.toFixed(1) ?? "—"} · {item.value} {t("owner.tripsSuffix")}
+                    {rating ? rating.toFixed(1) : "—"} · {item.value} {t("owner.tripsSuffix")}
                   </Text>
                 </View>
               </View>
