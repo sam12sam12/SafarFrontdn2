@@ -6,11 +6,14 @@ import { Text, View } from "react-native";
 
 import { AppButton } from "@/components/ui/AppButton";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
+import { Icon } from "@/components/ui/Icon";
 import { Ripple } from "@/components/ui/Ripple";
 import { showToast } from "@/components/ui/Toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteAccountMutation } from "@/lib/queries/statsQueries";
+import { colors } from "@/utils/theme";
 
+/** Same closing block as the passenger profile: log out, delete, version. */
 export function DriverProfileFooter() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -32,35 +35,37 @@ export function DriverProfileFooter() {
   return (
     <>
       <AppButton
-        label={t("driver.signOut")}
+        label={t("profile.logout")}
         variant="danger"
         icon="logout"
         iconPosition="left"
-        className="mt-4"
+        className="mt-5"
         onPress={async () => {
           await signOut();
           router.replace("/");
         }}
       />
 
-      <Ripple
-        onPress={() => setDeleteOpen(true)}
-        accessibilityLabel={t("driver.sections.delete")}
-        className="items-center rounded-full py-2 mt-3"
-      >
-        <Text className="text-sm font-semibold text-error">{t("driver.sections.delete")}</Text>
-      </Ripple>
-
-      <View className="flex-row items-center justify-center gap-1.5 mt-1">
-        <Text className="text-2xs text-muted">
-          {t("driver.version", {
-            version: Constants.expoConfig?.version ?? "—",
-            build:
-              Constants.expoConfig?.ios?.buildNumber ??
-              Constants.expoConfig?.android?.versionCode ??
-              "—",
-          })}
-        </Text>
+      <View className="items-center mt-4 gap-1">
+        <Ripple
+          onPress={() => setDeleteOpen(true)}
+          accessibilityLabel={t("profile.delete")}
+          className="rounded-full px-3 py-1.5"
+        >
+          <Text className="text-sm font-semibold text-error">{t("profile.delete")}</Text>
+        </Ripple>
+        <View className="flex-row items-center gap-1.5">
+          <Icon name="route" size={11} color={colors.muted} />
+          <Text className="text-2xs text-muted">
+            {t("driver.version", {
+              version: Constants.expoConfig?.version ?? "—",
+              build:
+                Constants.expoConfig?.ios?.buildNumber ??
+                Constants.expoConfig?.android?.versionCode ??
+                "—",
+            })}
+          </Text>
+        </View>
       </View>
 
       <ConfirmationModal
